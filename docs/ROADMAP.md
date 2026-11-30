@@ -354,17 +354,16 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   - [ ] Otros agentes (p. ej. resumen semanal, avisos de tareas atascadas): fuera de esta sesión; el mismo esquema sirve
 
 ## Inversiones (submódulo de Finanzas)
-> **Estado:** en diseño desde el 10 de noviembre (decisión de Alex: adelantarlo de la 0.17 a la 0.12). Dos ADRs **aceptados** ese
-> día, aún sin código: [ADR-0085](adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md) (divisas) y
-> [ADR-0086](adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md) (cartera). Diseño:
-> [lienzo «Muninn — Inversiones»](https://claude.ai/artifact/7YFqY6PCJEQ1k6eHCz6cer), en revisión. El lienzo trae un estilo nuevo
-> (barra en cápsula, radios, márgenes) que afecta a toda la app: [ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md),
-> aceptado, con el paso 1 hecho.
+> **Estado:** **Inversiones I publicada en la v0.12.0** (30-11-2026): cartera, posiciones, operaciones, precios, panel de divisas y
+> herramientas del MCP ([ADR-0085](adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md),
+> [ADR-0086](adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md)). Diseño:
+> [lienzo «Muninn — Inversiones»](https://claude.ai/artifact/7YFqY6PCJEQ1k6eHCz6cer), pendiente de que Alex lo revise. Los flecos
+> (gráfica de la evolución del valor y cargar las dos cuentas) van en la 0.13; Inversiones II, en la 0.18.
 
 Que la cuenta de inversión enseñe lo que vale, como en el bróker, y saber cuánto de una subida o una bajada es del mercado y cuánto
 del cambio. Muninn lee y enseña: no envía órdenes ni tiene precios en tiempo real.
 
-- [ ] **Inversiones I** (0.12): divisas y cartera
+- [ ] **Inversiones I** (0.12, flecos en la 0.13): divisas y cartera
   - [x] Diseño: ADR-0085 y ADR-0086, aceptados ([#151](https://github.com/lopezz-dev/muninn/pull/151))
   - [ ] Lienzo «Muninn — Inversiones» (teléfono y ordenador): hecho, falta que Alex lo revise
   - [x] Estilo nuevo en toda la app ([ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md)), paso 1: radios nuevos,
@@ -390,7 +389,7 @@ del cambio. Muninn lee y enseña: no envía órdenes ni tiene precios en tiempo 
   - [x] Guías en inglés y en español ([Inversiones](user/es/15-inversiones.md))
   - [ ] Gráfica de la evolución del valor (1D · 1S · 1M · 3M · 1A · Máx del lienzo): necesita valorar la cartera día a día
   - [ ] Alex: redesplegar `mcp` y cargar las posiciones iniciales de las dos cuentas de IBKR
-- [ ] **Inversiones II** (0.17): lo que se apoya en la primera
+- [ ] **Inversiones II** (0.18): lo que se apoya en la primera
   - [ ] Sincronización automática con IBKR (informes Flex), con las dos cuentas: el conector de IBKR solo ve una
   - [ ] Rendimiento: evolución del valor, rentabilidad por periodos y comparación con un índice
   - [ ] Dividendos, comisiones, retenciones y ganancia realizada por lotes, con resumen anual
@@ -450,7 +449,7 @@ Inglés por defecto y español con prefijo `/es`, i18next y rutas en inglés (AD
 - [x] Fase 4: guías en los dos idiomas (`docs/user/en` y `docs/user/es`, emparejadas por número), `/docs/notes` y
   `/es/docs/notas`, prerender por idioma con `hreflang`, `og:locale` y sitemap, y el aviso «Esta página también está en
   español» para quien entra sin sesión (abajo a la derecha; en el móvil, abajo)
-- [ ] Fase 5 (0.12): correos de Supabase, avisos push y lo que escriben el asistente y el MCP para el usuario
+- [ ] Fase 5 (0.13): correos de Supabase, avisos push y lo que escriben el asistente y el MCP para el usuario
 
 ## Backlog
 - GitHub para varios usuarios: GitHub App con instalación por usuario en lugar de un token personal (ADR-0031, consecuencias)
