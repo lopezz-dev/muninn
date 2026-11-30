@@ -91,6 +91,10 @@ main.tsx ── RouterProvider ── rootRoute (beforeLoad: getAuth → user | 
 | `invest_instruments` | Instrumentos de Inversiones: símbolo, ISIN, clase, divisa de cotización y reparto de exposición por divisa en tanto por diez mil ([ADR-0086](adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md), [ADR-0085](adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md)). |
 | `invest_trades` | Operaciones (compra, venta o posición inicial) de una cuenta `investment`: cantidad en millonésimas e importe y comisión en centésimas de la divisa del instrumento. Son la verdad: la cartera se deriva. `external_id` único por cuenta. |
 | `invest_prices` | Cierres por instrumento y día (millonésimas), del usuario; un precio nuevo del mismo día sustituye al anterior. |
+
+La cartera no se guarda: `m.invest.portfolio()` (`packages/core/src/invest.ts`) la deriva de las operaciones, los cierres y los
+tipos del BCE, y `m.finance.accounts.list` añade `value` (lo que vale una cuenta de inversión con operaciones) junto a `balance` (lo
+aportado). La pantalla está en `apps/web/src/screens/finanzas/Investments.tsx`.
 | `fx_rates` | Tipos de referencia del BCE (unidades por 1 EUR, en millonésimas) por divisa y día. **Compartida, sin `owner_id`**: la leen los autenticados y solo la escribe la Edge Function `fx` ([ADR-0085](adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md)). |
 | `github_outbox` | Cola de salida hacia GitHub: tareas de una issue que se completaron o reabrieron en Muninn (`kind = 'state'`, [ADR-0031](adr/0031-sync-github-issues-tareas.md)) o que entraron o salieron de la columna del agente (`kind = 'agent'`, ADR-0032). |
 | Storage `project-images` | Logo y portada de cada proyecto (`projects.image_path` y `cover_path` guardan las rutas, [ADR-0056](adr/0056-logo-y-portada-de-proyecto-con-color-del-logo.md)), privados, en `<owner_id>/<project_id>/…` y leída con URL firmadas ([ADR-0055](adr/0055-imagen-de-proyecto-en-storage.md)). |
