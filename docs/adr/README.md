@@ -79,6 +79,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0083](0083-notas-en-arbol-con-un-espacio-por-proyecto.md) — Notas en árbol (páginas con hijas, carpetas incluidas) y un espacio por proyecto
 - [ADR-0085](0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md) — Divisas: tipos de cambio diarios del BCE en una tabla compartida, y dos divisas por instrumento (cotización y exposición)
 - [ADR-0086](0086-inversiones-libro-de-operaciones-y-cartera-derivada.md) — Inversiones: libro de operaciones con la cartera derivada, y la cuenta de inversión vale lo que vale su cartera
+- [ADR-0089](0089-ahorro-inversion-y-libre-como-variacion-neta.md) — Ahorro, inversión y libre como la variación neta de sus cuentas en el mes *(propuesto; reemplazaría en parte a ADR-0037 y ADR-0039)*
 
 ### db
 - [ADR-0003](0003-stores-intercambiables-supabase.md) — Stores intercambiables, con Supabase como backend inicial
