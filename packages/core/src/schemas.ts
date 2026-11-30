@@ -19,7 +19,8 @@ export type ActorKind = z.infer<typeof actorKind>
 export type ModuleName = z.infer<typeof moduleName>
 
 const id = z.uuid()
-const isoDate = z.iso.date()
+/** Fecha `AAAA-MM-DD`. */
+export const isoDate = z.iso.date()
 export const githubRepo = z
   .string()
   .regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, 'Formato esperado: owner/repo')
@@ -395,7 +396,23 @@ export interface FinanceAccount {
 }
 
 /** Cuenta con su saldo derivado de los movimientos (ADR-0037). */
-export type AccountWithBalance = FinanceAccount & { balance: number }
+export type AccountWithBalance = FinanceAccount & {
+  /** Saldo inicial + movimientos. En una cuenta de inversión, lo aportado. */
+  balance: number
+  /**
+   * Lo que vale (ADR-0086): en una cuenta de inversión con operaciones, efectivo + posiciones; en las demás, `balance`.
+   * Quien sume cuentas suma esto.
+   */
+  value: number
+  /** Solo en las cuentas de inversión con operaciones: el desglose de `value`. */
+  investment?: {
+    contributed: number
+    cash: number
+    positionsValue: number
+    gain: number
+    gainPct: number | null
+  }
+}
 
 export interface FinanceCategory {
   id: string

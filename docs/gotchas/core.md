@@ -245,6 +245,24 @@
 - Los ficheros del MCP de antes de Inversiones no traen estas listas: el store de memoria las crea vacías.
 - **Ref:** [ADR-0086](../adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md)
 
+### Inversiones: suma `value`, no `balance`, y la cartera se deriva siempre
+
+- **Síntoma:** el total de cuentas no cuadra con lo que dice el bróker, o una cuenta de inversión sale con lo aportado en vez de
+  con lo que vale. O una venta que el bróker aceptó aquí da «No puedes vender más participaciones de las que tienes».
+- **Causa:** en una cuenta de inversión **con operaciones**, `balance` es lo aportado (saldo inicial + traspasos, ADR-0037) y
+  `value` es efectivo + posiciones (ADR-0086). Sin operaciones, los dos son iguales. Y el core comprueba el libro en orden de
+  fecha y alta: una venta no puede ir antes de su compra, ni archivar una compra puede dejar una venta sin participaciones.
+- **Solución:**
+  - Para totales y «¿cuánto tengo?», `value`; para «¿cuánto he metido?», `balance` (o `investment.contributed`).
+  - `m.finance.accounts.list` solo valora la cartera si hay alguna cuenta de inversión entre las pedidas, y `accountValues`
+    no lee nada más si no hay ninguna operación: quien no use Inversiones no paga la lectura.
+  - Si el bróker registra la venta antes de la compra el mismo día, pon la compra con una fecha anterior o créala antes.
+  - Una operación en otra divisa guarda el tipo del BCE de su fecha (o el último anterior) si no se da otro: el coste en euros
+    no cambia aunque cambie el tipo. Sin tipo del BCE para esa fecha, la operación se rechaza hasta que se indique.
+  - El efecto divisa (`fxEffect`) es `valor × (1 − tipo final ÷ tipo inicial)` por divisa de **exposición**: el tipo va
+    «por 1 EUR», así que si baja, el euro compra menos dólares y la parte en dólares sube.
+- **Ref:** [ADR-0086](../adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md), `packages/core/src/invest.ts`
+
 ### Borrar en el store de memoria: la cascada es a mano
 
 - **Síntoma:** en la demo o en los tests, tras eliminar una tarea quedan subtareas huérfanas, notas que apuntan a una tarea que no
