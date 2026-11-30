@@ -229,3 +229,107 @@ describe('comentarios de notas (ADR-0079)', () => {
     ).rejects.toThrow(/no está en la nota/)
   })
 })
+
+describe('herramientas de Inversiones', () => {
+  const NOW = '2026-11-10T18:00:00Z'
+  const invest = async () => {
+    const app = createMuninn(
+      createMemoryStore(undefined, {
+        now: () => NOW,
+        fxRates: [{ currency: 'USD', date: '2026-11-06', rate: 1_140_000, source: 'ecb' }],
+      }),
+      { actor: 'mcp', timeZone: 'UTC', now: () => new Date(NOW), locale: () => 'es' },
+    )
+    await app.finance.accounts.create({ name: 'IBKR', kind: 'investment', initialBalance: 150_000 })
+    return app
+  }
+
+  it('alta de instrumento, operación sin duplicar, precios y resumen en unidades naturales', async () => {
+    const app = await invest()
+    const { result: up } = await call(app, 'upsert_instrument', {
+      symbol: 'vwce',
+      name: 'Vanguard FTSE All-World',
+      assetClass: 'etf',
+      currency: 'EUR',
+      exposure: { USD: 63.5, JPY: 6 },
+      externalId: '128831206',
+    })
+    expect(up).toMatchObject({
+      created: true,
+      instrument: { symbol: 'VWCE', exposure: { USD: 6350, JPY: 600 } },
+    })
+
+    const trade = {
+      account: 'ibkr',
+      instrument: '128831206',
+      kind: 'opening',
+      date: '2026-11-02',
+      quantity: '2,5',
+      amount: '300,00',
+      externalId: 'T1',
+    }
+    const first = await call(app, 'record_trade', trade)
+    expect(first.result).toMatchObject({
+      duplicate: false,
+      trade: { symbol: 'VWCE', quantity: '2.5' },
+    })
+    expect(first.changes[0]?.summary).toMatch(/Posición inicial de 2.5 VWCE/)
+    expect((await call(app, 'record_trade', trade)).result).toMatchObject({ duplicate: true })
+
+    await call(app, 'set_prices', {
+      prices: [{ instrument: 'VWCE', date: '2026-11-10', price: '140,5' }],
+    })
+    const { result: positions } = await call(app, 'list_positions', {})
+    expect(positions).toEqual([
+      expect.objectContaining({
+        account: 'IBKR',
+        symbol: 'VWCE',
+        quantity: '2.5',
+        lastPrice: '140.5',
+        priced: true,
+      }),
+    ])
+    const { result: summary } = (await call(app, 'portfolio_summary', {})) as {
+      result: { totals: { value: string }; byExposure: { key: string }[] }
+    }
+    // 1.200 € de efectivo + 351,25 € en posiciones.
+    expect(summary.totals.value).toMatch(/^1\.551,25\s€$/)
+    expect(summary.byExposure.map((b) => b.key)).toEqual(['USD', 'EUR', 'JPY'])
+
+    // list_finance_accounts dice lo aportado y lo que vale.
+    const { result: accounts } = await call(app, 'list_finance_accounts', {})
+    expect(accounts).toEqual([expect.objectContaining({ balance: 150_000, value: 155_125 })])
+  })
+
+  it('una venta de más se explica; archivar una operación se deshace restaurándola', async () => {
+    const app = await invest()
+    await call(app, 'upsert_instrument', {
+      symbol: 'AAPL',
+      name: 'Apple',
+      assetClass: 'stock',
+      currency: 'USD',
+    })
+    const { result } = (await call(app, 'record_trade', {
+      account: 'IBKR',
+      instrument: 'aapl',
+      kind: 'buy',
+      date: '2026-11-07',
+      quantity: 1,
+      amount: 114,
+    })) as { result: { trade: { id: string; fxRate: string } } }
+    expect(result.trade.fxRate).toBe('1.14')
+    await expect(
+      call(app, 'record_trade', {
+        account: 'IBKR',
+        instrument: 'AAPL',
+        kind: 'sell',
+        date: '2026-11-08',
+        quantity: 2,
+        amount: 230,
+      }),
+    ).rejects.toThrow(/vender más/)
+    const { changes } = await call(app, 'archive_trade', { tradeId: result.trade.id })
+    await changes[0]?.undo(app)
+    expect((await app.invest.trades.get(result.trade.id)).archivedAt).toBeNull()
+  })
+})
