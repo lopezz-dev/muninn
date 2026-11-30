@@ -24,6 +24,9 @@ export type Table =
   | 'finance_categories'
   | 'finance_transactions'
   | 'finance_subscriptions'
+  | 'invest_instruments'
+  | 'invest_trades'
+  | 'invest_prices'
   | 'news_sources'
   | 'news_items'
   | 'news_digests'
@@ -40,6 +43,9 @@ export const SYNC_TABLES: Table[] = [
   'finance_categories',
   'finance_transactions',
   'finance_subscriptions',
+  'invest_instruments',
+  'invest_trades',
+  'invest_prices',
   'news_sources',
   'news_items',
   'news_digests',
@@ -97,6 +103,10 @@ export function scopesOf({ table, row, old }: Change): Scope[] {
     case 'finance_categories':
     case 'finance_transactions':
     case 'finance_subscriptions':
+    // Inversiones vive en Finanzas: una operación o un precio cambian lo que vale la cuenta.
+    case 'invest_instruments':
+    case 'invest_trades':
+    case 'invest_prices':
       return ['finance']
     // Fuentes, artículos (los trae el cron) y el resumen: Noticias se refresca entera.
     case 'news_sources':

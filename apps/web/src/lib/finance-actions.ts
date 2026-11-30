@@ -273,6 +273,7 @@ export async function updateAccount(
             ...a,
             ...patch,
             balance: a.balance + (patch.initialBalance ?? a.initialBalance) - a.initialBalance,
+            value: a.value + (patch.initialBalance ?? a.initialBalance) - a.initialBalance,
           }
         : a,
     ),

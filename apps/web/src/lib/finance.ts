@@ -212,7 +212,8 @@ export function applyToBalances(
     let delta = 0
     if (a.id === t.accountId) delta += t.kind === 'income' ? t.amount : -t.amount
     if (t.kind === 'transfer' && a.id === t.toAccountId) delta += t.amount
-    return delta ? { ...a, balance: a.balance + sign * delta } : a
+    // `value` se mueve igual: en una cuenta de inversión, lo que entra o sale es efectivo (ADR-0086).
+    return delta ? { ...a, balance: a.balance + sign * delta, value: a.value + sign * delta } : a
   })
 }
 

@@ -190,14 +190,20 @@ const noteRoute = createRoute({
   component: screen(() => import('./screens/NotaDetalle'), 'NotaDetalle', ['notes']),
 })
 
-export type FinanceView = 'overview' | 'transactions' | 'subscriptions' | 'accounts'
+export type FinanceView = 'overview' | 'investments' | 'transactions' | 'subscriptions' | 'accounts'
 
 export interface FinanceSearch {
   /** Pestaña de Finanzas; sin ella, «Resumen». */
   view?: FinanceView
 }
 
-const FINANCE_VIEWS: FinanceView[] = ['overview', 'transactions', 'subscriptions', 'accounts']
+const FINANCE_VIEWS: FinanceView[] = [
+  'overview',
+  'investments',
+  'transactions',
+  'subscriptions',
+  'accounts',
+]
 
 const financeRoute = createRoute({
   getParentRoute: () => appRoute,

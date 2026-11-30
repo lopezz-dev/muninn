@@ -380,12 +380,16 @@ del cambio. Muninn lee y enseña: no envía órdenes ni tiene precios en tiempo 
       único por cuenta, más `invest_latest_prices`), zod en `schemas.ts` y las tres tablas en los stores de memoria, fichero y Supabase
       ([#155](https://github.com/lopezz-dev/muninn/pull/155))
     - [x] Aplicar la migración (12-11-2026)
-  - [ ] Core: posiciones derivadas, valor, ganancia no realizada y exposición por divisa, con tests
-  - [ ] La cuenta de inversión vale su cartera: valor, aportado y ganancia en Resumen y Cuentas
-  - [ ] MCP y asistente: herramientas de cartera, y Claude como puente con el conector de IBKR
-  - [ ] Pantalla Finanzas › Inversiones: cartera, posiciones, detalle, alta de operación y reparto
-  - [ ] Panel de divisas: exposición, efecto divisa frente a mercado y simulador
-  - [ ] Guías en inglés y en español
+  - [x] Core: `m.invest` (instrumentos, operaciones, precios), `portfolio()` con coste medio, valor, ganancia y repartos, y
+    `fxEffect` (divisa frente a mercado), con tests ([#158](https://github.com/lopezz-dev/muninn/pull/158))
+  - [x] La cuenta de inversión vale su cartera: `value` en `accounts.list`, y valor, aportado y ganancia en Resumen y Cuentas
+  - [x] MCP y asistente: `portfolio_summary`, `list_positions`, `list_trades`, `upsert_instrument`, `record_trade`,
+    `archive_trade` y `set_prices` ([#159](https://github.com/lopezz-dev/muninn/pull/159)). Falta redesplegar `mcp`
+  - [x] Pantalla Finanzas › Inversiones: cartera, posiciones, detalle, alta de operación (con instrumento nuevo) y cierre del día
+  - [x] Panel de divisas: exposición, efecto divisa frente a mercado por semana, mes y año, y simulador
+  - [x] Guías en inglés y en español ([Inversiones](user/es/15-inversiones.md))
+  - [ ] Gráfica de la evolución del valor (1D · 1S · 1M · 3M · 1A · Máx del lienzo): necesita valorar la cartera día a día
+  - [ ] Alex: redesplegar `mcp` y cargar las posiciones iniciales de las dos cuentas de IBKR
 - [ ] **Inversiones II** (0.17): lo que se apoya en la primera
   - [ ] Sincronización automática con IBKR (informes Flex), con las dos cuentas: el conector de IBKR solo ve una
   - [ ] Rendimiento: evolución del valor, rentabilidad por periodos y comparación con un índice
