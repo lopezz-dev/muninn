@@ -24,6 +24,8 @@ export const financeKeys = {
   trades: (accountId: string | null) => ['finance', 'invest', 'trades', accountId] as const,
   fxEffect: (accountId: string | null, from: string) =>
     ['finance', 'invest', 'fx', accountId, from] as const,
+  history: (accountId: string | null, from: string | null) =>
+    ['finance', 'invest', 'history', accountId, from] as const,
   prices: (instrumentId: string, from: string) =>
     ['finance', 'invest', 'prices', instrumentId, from] as const,
 }
@@ -102,6 +104,13 @@ export const fxEffectQuery = (m: Muninn, accountId: string | null, from: string)
   queryOptions({
     queryKey: financeKeys.fxEffect(accountId, from),
     queryFn: () => m.invest.fxEffect({ from, accountId: accountId ?? undefined }),
+  })
+
+/** La evolución del valor de la cartera desde `from` (`null`: desde la primera operación). */
+export const historyQuery = (m: Muninn, accountId: string | null, from: string | null) =>
+  queryOptions({
+    queryKey: financeKeys.history(accountId, from),
+    queryFn: () => m.invest.history({ accountId: accountId ?? undefined, from: from ?? undefined }),
   })
 
 /** Cierres de un instrumento desde `from` (para su gráfica). */

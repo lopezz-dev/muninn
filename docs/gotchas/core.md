@@ -261,6 +261,10 @@
     no cambia aunque cambie el tipo. Sin tipo del BCE para esa fecha, la operación se rechaza hasta que se indique.
   - El efecto divisa (`fxEffect`) es `valor × (1 − tipo final ÷ tipo inicial)` por divisa de **exposición**: el tipo va
     «por 1 EUR», así que si baja, el euro compra menos dólares y la parte en dólares sube.
+  - La evolución (`history`) no llama a `portfolio` por día: lee una vez operaciones, cierres, tipos y movimientos y recorre los
+    días. Cada punto tiene que dar lo mismo que `portfolio({ date })` (los tests lo comprueban día a día): si cambias cómo se
+    valora una posición, cámbialo en los dos (`applyTrade` ya es común). `portfolio` con una fecha pasada descuenta de lo aportado
+    los movimientos posteriores (`contributionsAt`); sin fecha, o con la de hoy, no lee nada más.
 - **Ref:** [ADR-0086](../adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md), `packages/core/src/invest.ts`
 
 ### Borrar en el store de memoria: la cascada es a mano
