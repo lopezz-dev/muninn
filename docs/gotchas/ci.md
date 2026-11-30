@@ -154,10 +154,14 @@
 
 ### Al fusionar `develop` → `main`, GitHub borra `develop`
 
-- **Síntoma:** tras fusionar el PR de `develop` a `main`, `git ls-remote origin develop` no devuelve nada y crear un PR contra
-  `develop` falla con «Base ref must be a branch».
+- **Síntoma:** tras fusionar el PR de `develop` a `main`, `git ls-remote origin develop` no devuelve nada, crear un PR contra
+  `develop` falla con «Base ref must be a branch» y el job `back-merge` del workflow Release falla con
+  `pathspec 'develop' did not match any file(s) known to git`.
 - **Causa:** el repo tiene activado **Settings › General › Automatically delete head branches**, y en ese PR la rama de origen es
   `develop`. Pasó el 29 de octubre con #79.
 - **Solución:** volver a subirla desde una copia al día (`git push origin develop`, en el mismo commit que se fusionó). Para que no
   vuelva a pasar, protege `develop` (**Settings › Branches**: una regla para `develop` impide borrarla) o desactiva el borrado
   automático.
+- **Estado:** volvió a pasar con la 0.12.0 (#161, 30-11-2026): se restauró `develop` en su último commit, la vuelta de `main` fue
+  por PR (#163) y ese día se **desactivó** el borrado automático (`delete_branch_on_merge = false`). Las ramas `feat/*` ya no se
+  borran solas al fusionar: bórralas a mano si molestan. Si `back-merge` vuelve a fallar así, mira primero si alguien lo reactivó.
