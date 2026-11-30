@@ -64,6 +64,13 @@ export function accountDetail(a: AccountWithBalance) {
       pct: percentText(pct / 100),
     })
   }
+  if (a.investment) {
+    return tr('accounts.investDetail', {
+      ns: 'finance',
+      contributed: amountText(a.investment.contributed, 'none'),
+      gain: amountText(a.investment.gain),
+    })
+  }
   return accountKindLabel(a.kind)
 }
 
@@ -332,7 +339,7 @@ export function Accounts({
   const m = useMuninn()
   const qc = useQueryClient()
   const open = accounts.filter((a) => !a.archivedAt)
-  const total = open.reduce((s, a) => s + a.balance, 0)
+  const total = open.reduce((s, a) => s + a.value, 0)
   return (
     <div className="flex flex-col gap-4">
       <Card>
@@ -379,10 +386,8 @@ export function Accounts({
                     />
                   ) : null}
                 </span>
-                <span
-                  className={`font-mono text-base tabular ${a.balance < 0 ? 'text-danger' : ''}`}
-                >
-                  {a.balance < 0 ? amountText(a.balance) : amountText(a.balance, 'none')}
+                <span className={`font-mono text-base tabular ${a.value < 0 ? 'text-danger' : ''}`}>
+                  {a.value < 0 ? amountText(a.value) : amountText(a.value, 'none')}
                 </span>
               </button>
               <IconButton
