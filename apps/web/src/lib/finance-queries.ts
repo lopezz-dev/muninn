@@ -17,6 +17,15 @@ export const financeKeys = {
   report: (month: string) => ['finance', 'report', month] as const,
   /** Los cobros que hay que avisar (Inicio y Resumen). */
   upcoming: ['finance', 'upcoming'] as const,
+  /** Inversiones (ADR-0086): cuelgan de `finance` para refrescarse con el resto. */
+  invest: ['finance', 'invest'] as const,
+  portfolio: (accountId: string | null) => ['finance', 'invest', 'portfolio', accountId] as const,
+  instruments: ['finance', 'invest', 'instruments'] as const,
+  trades: (accountId: string | null) => ['finance', 'invest', 'trades', accountId] as const,
+  fxEffect: (accountId: string | null, from: string) =>
+    ['finance', 'invest', 'fx', accountId, from] as const,
+  prices: (instrumentId: string, from: string) =>
+    ['finance', 'invest', 'prices', instrumentId, from] as const,
 }
 
 /** Suscripciones sin archivar, por próximo cobro (ADR-0038). */
@@ -65,4 +74,39 @@ export const monthReportQuery = (m: Muninn, month: string) =>
   queryOptions({
     queryKey: financeKeys.report(month),
     queryFn: () => m.finance.report.month(month),
+  })
+
+/** La cartera de hoy: todas las cuentas de inversión (`null`) o una. */
+export const portfolioQuery = (m: Muninn, accountId: string | null) =>
+  queryOptions({
+    queryKey: financeKeys.portfolio(accountId),
+    queryFn: () => m.invest.portfolio({ accountId: accountId ?? undefined }),
+  })
+
+/** Instrumentos, con los archivados (para nombrar operaciones antiguas). */
+export const instrumentsQuery = (m: Muninn) =>
+  queryOptions({
+    queryKey: financeKeys.instruments,
+    queryFn: () => m.invest.instruments.list({ includeArchived: true }),
+  })
+
+/** Operaciones sin archivar, de la más reciente a la más antigua. */
+export const tradesQuery = (m: Muninn, accountId: string | null) =>
+  queryOptions({
+    queryKey: financeKeys.trades(accountId),
+    queryFn: () => m.invest.trades.list({ accountId: accountId ?? undefined }),
+  })
+
+/** Efecto divisa frente a mercado desde `from` hasta hoy. */
+export const fxEffectQuery = (m: Muninn, accountId: string | null, from: string) =>
+  queryOptions({
+    queryKey: financeKeys.fxEffect(accountId, from),
+    queryFn: () => m.invest.fxEffect({ from, accountId: accountId ?? undefined }),
+  })
+
+/** Cierres de un instrumento desde `from` (para su gráfica). */
+export const pricesQuery = (m: Muninn, instrumentId: string, from: string) =>
+  queryOptions({
+    queryKey: financeKeys.prices(instrumentId, from),
+    queryFn: () => m.invest.prices.list({ instrumentId, from, to: m.today() }),
   })

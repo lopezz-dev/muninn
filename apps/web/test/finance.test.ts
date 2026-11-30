@@ -54,6 +54,7 @@ const account = (
   createdAt: '',
   updatedAt: '',
   balance,
+  value: balance,
 })
 
 const accounts = new Map([

@@ -24,7 +24,8 @@ Start by creating your accounts in the **Accounts** tab (or with the button that
 
 - **Checking**, **Cash** or **Other**: your day-to-day money.
 - **Savings**: a savings jar. You can give it a **goal** and you'll see how far along you are ("Goal €12,000 · 78%").
-- **Investment**: a fund or a portfolio.
+- **Investment**: a broker account. With trades, it shows what it's **worth**, with what you contributed beside it: see
+  [Investments](15-investments.md).
 
 The **opening balance** is what's in the account today. If it starts below zero (an overdraft), tick the box. From then on,
 **the balance works itself out** from your transactions: you never have to touch it by hand.
@@ -104,5 +105,5 @@ delete anything either: at most, it archives.
 ## What's not here yet
 
 - Importing transactions from the bank (Imagin CSV) or connecting it directly.
-- More than one currency: everything is in euros.
-- Logging that an investment has gone up or down in value: for now, log it as income or an expense in that account.
+- More than one currency in your everyday accounts: they're in euros. Investments can be in another currency
+  ([Investments](15-investments.md)).

@@ -20,6 +20,7 @@ import { useMuninn } from '../lib/muninn'
 import { useIsDesktop } from '../lib/use-media'
 import type { FinanceView } from '../router'
 import { AccountDialog, Accounts } from './finanzas/Accounts'
+import { Investments } from './finanzas/Investments'
 import { Movements } from './finanzas/Movements'
 import { Overview } from './finanzas/Overview'
 import { SubscriptionsCard, SubscriptionsView, UpcomingCharges } from './finanzas/Subscriptions'
@@ -29,7 +30,13 @@ import { useFinanceBase } from './finanzas/use-finance'
 const route = getRouteApi('/_app/finance')
 
 // Los valores van en la URL y no se traducen; las etiquetas, al pintar.
-const VIEWS: FinanceView[] = ['overview', 'transactions', 'subscriptions', 'accounts']
+const VIEWS: FinanceView[] = [
+  'overview',
+  'investments',
+  'transactions',
+  'subscriptions',
+  'accounts',
+]
 
 /**
  * Finanzas (Finanzas.dc.html, Movimientos.dc.html y sus versiones móviles; ADR-0037): cuentas con su saldo,
@@ -74,7 +81,7 @@ export function Finanzas() {
         <button
           type="button"
           aria-label={t('month.pick', { month: monthLabel(month) })}
-          className="inline-flex h-11 min-w-[100px] cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium outline-none transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent data-[state=open]:bg-surface-hover md:h-8 md:min-w-[120px]"
+          className="inline-flex h-11 min-w-[100px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent data-[state=open]:bg-surface-hover md:h-8 md:min-w-[120px]"
         >
           <span aria-live="polite">{monthLabel(month)}</span>
           <icons.chevronDown size={12} className="text-fg-subtle" />
@@ -131,6 +138,14 @@ export function Finanzas() {
       >
         {t('empty.text')}
       </EmptyState>
+    )
+  } else if (view === 'investments') {
+    body = (
+      <Investments
+        accounts={accounts}
+        today={today}
+        onNewAccount={() => setAccountDialog({ open: true })}
+      />
     )
   } else if (view === 'subscriptions') {
     body = <SubscriptionsView accounts={accounts} categories={categories} today={today} />
@@ -200,7 +215,7 @@ export function Finanzas() {
           hasAccounts ? (
             <>
               {view === 'transactions' || view === 'overview' ? monthNav : null}
-              {inlineForm ? null : (
+              {inlineForm || view === 'investments' ? null : (
                 <Button variant="primary" size={desktop ? 'md' : 'lg'} onClick={() => openTx()}>
                   <Icon name="plus" />
                   {t('transactionButton')}
@@ -211,15 +226,17 @@ export function Finanzas() {
         }
       />
       {hasAccounts ? (
-        <SegmentedControl
-          aria-label={t('sectionNav')}
-          value={view}
-          onValueChange={setView}
-          options={VIEWS.map((v) => ({ value: v, label: t(`views.${v}`) }))}
-          fill={!desktop}
-          size={desktop ? 'md' : 'lg'}
-          className="self-start"
-        />
+        // Cinco pestañas no caben en un teléfono: la tira se desliza de lado sin mover la página.
+        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0">
+          <SegmentedControl
+            aria-label={t('sectionNav')}
+            value={view}
+            onValueChange={setView}
+            options={VIEWS.map((v) => ({ value: v, label: t(`views.${v}`) }))}
+            size={desktop ? 'md' : 'lg'}
+            className="w-max"
+          />
+        </div>
       ) : null}
       {body}
 

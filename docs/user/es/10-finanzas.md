@@ -24,7 +24,8 @@ Empieza creando tus cuentas en la pestaña **Cuentas** (o con el botón que sale
 
 - **Corriente**, **Efectivo** u **Otra**: el dinero del día a día.
 - **Ahorro**: una hucha. Puedes ponerle un **objetivo** y verás cuánto llevas («Objetivo 12.000 € · 78 %»).
-- **Inversión**: un fondo o una cartera.
+- **Inversión**: una cuenta del bróker. Con operaciones, enseña lo que **vale** y lo aportado al lado: mira
+  [Inversiones](15-inversiones.md).
 
 El **saldo inicial** es lo que hay hoy en la cuenta. Si empieza en negativo (un descubierto), marca la casilla. A partir de ahí,
 **el saldo se calcula solo** con los movimientos: no hay que tocarlo nunca a mano.
@@ -104,5 +105,5 @@ puede borrar nada: como mucho, archivar.
 ## Lo que aún no hay
 
 - Importar los movimientos del banco (CSV de Imagin) o conectarlo directamente.
-- Más de una moneda: todo va en euros.
-- Apuntar que una inversión ha subido o bajado de valor: de momento, apúntalo como un ingreso o un gasto en esa cuenta.
+- Más de una moneda en las cuentas del día a día: van en euros. Las inversiones sí pueden estar en otra divisa
+  ([Inversiones](15-inversiones.md)).

@@ -3,6 +3,8 @@ import { createAccount } from './account'
 import { type DataLocale, defaultColumns, isDataLocale } from './defaults'
 import { ValidationError } from './errors'
 import { createFinance } from './finance'
+import { createFx } from './fx'
+import { createInvest } from './invest'
 import { DEFAULT_SETTINGS } from './memory-store'
 import { createNews } from './news'
 import { createNoteComments } from './note-comments'
@@ -292,7 +294,19 @@ export function createMuninn(store: Store, options: MuninnOptions = {}) {
     return isDataLocale(locale) ? locale : 'en'
   }
 
-  const finance = createFinance({ store, nowIso, today, parse, log, dataLocale })
+  /** Tipos de cambio del BCE (ADR-0085), solo lectura. */
+  const fx = createFx({ store, today, parse })
+  /** Inversiones (ADR-0086): instrumentos, operaciones, precios y la cartera derivada. */
+  const invest = createInvest({ store, actor, nowIso, today, parse, log, fx })
+  const finance = createFinance({
+    store,
+    nowIso,
+    today,
+    parse,
+    log,
+    dataLocale,
+    valuation: invest.accountValues,
+  })
   const news = createNews({ store, nowIso, today, parse, log })
   const push = createPush({ store, nowIso, today, parse })
   const account = createAccount({ store, parse })
@@ -1696,6 +1710,8 @@ export function createMuninn(store: Store, options: MuninnOptions = {}) {
       },
     },
     finance,
+    fx,
+    invest,
     news,
     push,
     account,

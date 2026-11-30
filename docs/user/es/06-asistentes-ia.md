@@ -129,6 +129,8 @@ args = ["C:/sourcecode/muninn/packages/mcp/dist/index.js"]
 | `list_note_comments`: los hilos de una nota o los encargos «Para Claude» | `comment_on_note`, `reply_to_comment`, `resolve_comment` (también reabrir) |
 | `list_finance_accounts`, `list_transactions`, `finance_month_report` | `create_transaction`, `update_transaction`, `archive_transaction` |
 | `list_news`, `news_digest` (con Noticias) | |
+| `fx_rate`: tipo de cambio del BCE de una divisa frente al euro (con Finanzas) | |
+| `portfolio_summary`, `list_positions`, `list_trades`: tu cartera ([Inversiones](15-inversiones.md)) | `upsert_instrument`, `record_trade`, `archive_trade`, `set_prices` |
 | `list_finance_categories`, `list_subscriptions` | `create_finance_account`, `update_finance_account`, `archive_finance_account` |
 | | `create_finance_category` (las categorías aún no se editan ni se archivan) |
 | | `create_subscription`, `record_subscription_charge`, `skip_subscription_charge`, `archive_subscription` |

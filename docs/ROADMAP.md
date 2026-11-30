@@ -280,7 +280,8 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
     en céntimos; migración `20261021120000_finance` aplicada el 21 de octubre; core con tests y herramientas del MCP sin borrados
   - [x] Pantalla Finanzas: Resumen (cuentas y últimos movimientos), Movimientos (mes, filtros, alta fija en escritorio y hoja en móvil)
     y Cuentas (cuentas y categorías editables), con escrituras optimistas, «Deshacer» y tiempo real; guía [Finanzas](user/es/10-finanzas.md)
-  - [ ] Ajuste de valor de una inversión (hoy, un ingreso o gasto en esa cuenta) y multidivisa: fuera de esta fase
+  - [ ] Ajuste de valor de una inversión (hoy, un ingreso o gasto en esa cuenta) y multidivisa: fuera de esta fase; pasa a
+    [Inversiones](#inversiones-submódulo-de-finanzas)
 - [ ] Suscripciones recurrentes con aviso antes del cobro
   - [x] Suscripciones semanales, mensuales y anuales (ADR-0038): al llegar la fecha la app **avisa** (Inicio y Finanzas) y el cobro se
     apunta o se salta con un toque, con «Deshacer»; nunca se apunta solo. Migración `20261021140000_finance_subscriptions` aplicada el
@@ -308,6 +309,9 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
     en lugar de «Más» y de la pantalla de Ajustes en el móvil, y menú de usuario (⌘⇧U) y «Plegar barra» en el ordenador
     ([ADR-0072](adr/0072-dock-configurable-hoja-de-cuenta-y-menu-de-usuario.md); 30 de octubre)
   - [ ] Fase 4: Finanzas, Notas y el Asistente como hoja; repasar todas las pantallas a 390, 820 y 1280 px
+  - [ ] Estilo nuevo, paso 2 ([ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md)): rehacer cada pantalla con la cifra
+    protagonista, las listas de filas altas y las tarjetas sin borde. El paso 1 (tokens, componentes y la barra en cápsula) está
+    hecho
 
 ## F4 · Jarvis
 > **Estado:** en código, salvo la voz. Cerebro, Asistente, Noticias e informe de la mañana están en `develop` desde el 26 de octubre
@@ -348,6 +352,51 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
     fijada** con actor `assistant`. Si el ordenador estaba apagado, se hace al abrir Muninn ese día y lo dice; no recupera días pasados.
     Sale arriba en la lista del Asistente. Probado en la demo y con tests
   - [ ] Otros agentes (p. ej. resumen semanal, avisos de tareas atascadas): fuera de esta sesión; el mismo esquema sirve
+
+## Inversiones (submódulo de Finanzas)
+> **Estado:** en diseño desde el 10 de noviembre (decisión de Alex: adelantarlo de la 0.17 a la 0.12). Dos ADRs **aceptados** ese
+> día, aún sin código: [ADR-0085](adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md) (divisas) y
+> [ADR-0086](adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md) (cartera). Diseño:
+> [lienzo «Muninn — Inversiones»](https://claude.ai/artifact/7YFqY6PCJEQ1k6eHCz6cer), en revisión. El lienzo trae un estilo nuevo
+> (barra en cápsula, radios, márgenes) que afecta a toda la app: [ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md),
+> aceptado, con el paso 1 hecho.
+
+Que la cuenta de inversión enseñe lo que vale, como en el bróker, y saber cuánto de una subida o una bajada es del mercado y cuánto
+del cambio. Muninn lee y enseña: no envía órdenes ni tiene precios en tiempo real.
+
+- [ ] **Inversiones I** (0.12): divisas y cartera
+  - [x] Diseño: ADR-0085 y ADR-0086, aceptados ([#151](https://github.com/lopezz-dev/muninn/pull/151))
+  - [ ] Lienzo «Muninn — Inversiones» (teléfono y ordenador): hecho, falta que Alex lo revise
+  - [x] Estilo nuevo en toda la app ([ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md)), paso 1: radios nuevos,
+    `text-4xl`, botones y chips en píldora, `Card` sin borde, la barra del teléfono en cápsula y una pasada por las pantallas en
+    la demo. El paso 2 (rehacer el resto de pantallas), con el rediseño responsive
+  - [x] Divisas: tabla `fx_rates`, Edge Function `fx` con cron (tipos del BCE) y `m.fx` en el core
+    - [x] Código: migración `20261110120000_fx_rates`, función `fx`, `m.fx` (`rate`, `series`, `convert`) con tipos
+      fijos en la demo, y `fx_rate` en el catálogo del MCP y el asistente ([#154](https://github.com/lopezz-dev/muninn/pull/154))
+    - [x] Aplicar la migración, desplegar `fx`, cargar el histórico desde 2015 y crear sus dos crons (12-11-2026)
+    - [x] Redesplegar `mcp` para que llegue `fx_rate` (12-11-2026): [gotchas/db](gotchas/db.md#divisas-tipos-del-bce-con-la-edge-function-pasos-manuales)
+  - [x] Modelo de cartera: instrumentos, operaciones y precios (migración con RLS y Realtime)
+    - [x] Código: migración `20261110180000_inversiones` (tres tablas con RLS, `require_mfa`, Realtime, triggers y `external_id`
+      único por cuenta, más `invest_latest_prices`), zod en `schemas.ts` y las tres tablas en los stores de memoria, fichero y Supabase
+      ([#155](https://github.com/lopezz-dev/muninn/pull/155))
+    - [x] Aplicar la migración (12-11-2026)
+  - [x] Core: `m.invest` (instrumentos, operaciones, precios), `portfolio()` con coste medio, valor, ganancia y repartos, y
+    `fxEffect` (divisa frente a mercado), con tests ([#158](https://github.com/lopezz-dev/muninn/pull/158))
+  - [x] La cuenta de inversión vale su cartera: `value` en `accounts.list`, y valor, aportado y ganancia en Resumen y Cuentas
+  - [x] MCP y asistente: `portfolio_summary`, `list_positions`, `list_trades`, `upsert_instrument`, `record_trade`,
+    `archive_trade` y `set_prices` ([#159](https://github.com/lopezz-dev/muninn/pull/159)). Falta redesplegar `mcp`
+  - [x] Pantalla Finanzas › Inversiones: cartera, posiciones, detalle, alta de operación (con instrumento nuevo) y cierre del día
+  - [x] Panel de divisas: exposición, efecto divisa frente a mercado por semana, mes y año, y simulador
+  - [x] Guías en inglés y en español ([Inversiones](user/es/15-inversiones.md))
+  - [ ] Gráfica de la evolución del valor (1D · 1S · 1M · 3M · 1A · Máx del lienzo): necesita valorar la cartera día a día
+  - [ ] Alex: redesplegar `mcp` y cargar las posiciones iniciales de las dos cuentas de IBKR
+- [ ] **Inversiones II** (0.17): lo que se apoya en la primera
+  - [ ] Sincronización automática con IBKR (informes Flex), con las dos cuentas: el conector de IBKR solo ve una
+  - [ ] Rendimiento: evolución del valor, rentabilidad por periodos y comparación con un índice
+  - [ ] Dividendos, comisiones, retenciones y ganancia realizada por lotes, con resumen anual
+  - [ ] Alertas de cartera, de precio y de divisa
+  - [ ] Pesos objetivo y reparto de la próxima aportación
+  - [ ] Cuentas en otra divisa fuera de Inversiones
 
 ## Acceso y seguridad
 Hoy se entra con un código por correo o con GitHub ([ADR-0022](adr/0022-auth-y-sesion.md)). Siguientes pasos,

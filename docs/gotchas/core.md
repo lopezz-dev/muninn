@@ -219,6 +219,50 @@
   bloquee rangos privados (ADR nuevo).
 - **Ref:** [ADR-0042](../adr/0042-noticias-rss-con-descarga-en-servidor.md)
 
+### Divisas: `rate` va «por 1 EUR», y para pasar a euros se divide
+
+- **Síntoma:** 100 $ salen como 112,14 € en vez de 89,17 €, o un importe grande en millonésimas pierde el último dígito.
+- **Causa:** los tipos del BCE son **unidades de la divisa por 1 EUR** (1 EUR = 1,1214 USD), en millonésimas
+  ([ADR-0085](../adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md)). Pasar a euros es dividir, no multiplicar. Y
+  cantidad × precio o importe × tipo, los dos en millonésimas, se salen de 2^53 enseguida.
+- **Solución:** usa `m.fx.convert(importe, de, a, fecha)` o, sin store, `convertCents`/`toEuroCents` de `fx.ts`: hacen el producto con
+  `BigInt` y redondean **una vez** (`divRound`, el medio lejos de cero). Para leer un tipo escrito (`'1,0876'` no; `'1.0876'` sí), usa
+  `millionthsFromDecimal`, que no pasa por coma flotante. `safeNumber` lanza antes que devolver un número redondeado sin avisar.
+- **Ojo:** `m.fx.rate` devuelve el del día **o el último anterior**, con su fecha: enséñala. `convert` devuelve `null` si falta alguna de
+  las dos divisas (el BCE no publica TWD, por ejemplo): no la cambies por 0 ni por el tipo de otro día lejano. El euro no tiene serie
+  (`series` devuelve `[]`).
+- **Demo y tests:** el store de memoria (y el de fichero, que se apoya en él) trae tipos generados (`demoFxRate`, deterministas,
+  ±5 % de los del BCE del 10-11-2026, sin fines de semana ni los festivos fijos, nunca del futuro). En un test, pasa los tuyos con
+  `createMemoryStore(undefined, { fxRates })` y fija `now`. No van en el snapshot: el fichero del MCP no guarda tipos.
+
+### Inversiones en los stores: el índice único también en memoria
+
+- `investTrades` e `investInstruments` imitan en el store de memoria (y en el de fichero) los índices únicos de `external_id` de Supabase:
+  una repetida rechaza la promesa con `DuplicateError` (código `23505`, el de Postgres) y el lote entero no escribe nada. Comprueba con
+  `isDuplicate(err)`, que vale para los dos stores; no compares el mensaje.
+- `investPrices` no es una colección: no se archiva ni deja actividad. `upsert` sustituye el del mismo instrumento y día, y
+  `latest(ids, fecha, n)` da los `n` últimos de cada uno en una lectura (en Supabase, la RPC `invest_latest_prices`).
+- Los ficheros del MCP de antes de Inversiones no traen estas listas: el store de memoria las crea vacías.
+- **Ref:** [ADR-0086](../adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md)
+
+### Inversiones: suma `value`, no `balance`, y la cartera se deriva siempre
+
+- **Síntoma:** el total de cuentas no cuadra con lo que dice el bróker, o una cuenta de inversión sale con lo aportado en vez de
+  con lo que vale. O una venta que el bróker aceptó aquí da «No puedes vender más participaciones de las que tienes».
+- **Causa:** en una cuenta de inversión **con operaciones**, `balance` es lo aportado (saldo inicial + traspasos, ADR-0037) y
+  `value` es efectivo + posiciones (ADR-0086). Sin operaciones, los dos son iguales. Y el core comprueba el libro en orden de
+  fecha y alta: una venta no puede ir antes de su compra, ni archivar una compra puede dejar una venta sin participaciones.
+- **Solución:**
+  - Para totales y «¿cuánto tengo?», `value`; para «¿cuánto he metido?», `balance` (o `investment.contributed`).
+  - `m.finance.accounts.list` solo valora la cartera si hay alguna cuenta de inversión entre las pedidas, y `accountValues`
+    no lee nada más si no hay ninguna operación: quien no use Inversiones no paga la lectura.
+  - Si el bróker registra la venta antes de la compra el mismo día, pon la compra con una fecha anterior o créala antes.
+  - Una operación en otra divisa guarda el tipo del BCE de su fecha (o el último anterior) si no se da otro: el coste en euros
+    no cambia aunque cambie el tipo. Sin tipo del BCE para esa fecha, la operación se rechaza hasta que se indique.
+  - El efecto divisa (`fxEffect`) es `valor × (1 − tipo final ÷ tipo inicial)` por divisa de **exposición**: el tipo va
+    «por 1 EUR», así que si baja, el euro compra menos dólares y la parte en dólares sube.
+- **Ref:** [ADR-0086](../adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md), `packages/core/src/invest.ts`
+
 ### Borrar en el store de memoria: la cascada es a mano
 
 - **Síntoma:** en la demo o en los tests, tras eliminar una tarea quedan subtareas huérfanas, notas que apuntan a una tarea que no

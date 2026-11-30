@@ -24,6 +24,7 @@ export const DOC_SLUGS = {
   news: { n: '12', es: 'noticias' },
   notifications: { n: '13', es: 'notificaciones' },
   'account-and-security': { n: '14', es: 'cuenta-y-seguridad' },
+  investments: { n: '15', es: 'inversiones' },
 } as const
 
 export type DocKey = keyof typeof DOC_SLUGS

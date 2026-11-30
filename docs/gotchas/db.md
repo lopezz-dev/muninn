@@ -29,6 +29,11 @@
    tablas que existían. Una función `security definer` que lea datos del usuario se salta el RLS: que llame a `public.mfa_satisfied()`.
    Las de push (`20261028180000_push_subscriptions`) la reciben en `20261029180000_require_mfa_push`.
 
+**Excepción con nombre: `fx_rates`** ([ADR-0085](../adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md), migración
+`20261110120000_fx_rates`). Es un dato de referencia público (tipos del BCE), igual para todos: **sin `owner_id`**, RLS con una sola
+política de lectura para `authenticated`, sin permisos de escritura más que para la service role, **sin `require_mfa`** y fuera de
+Realtime. No copies este patrón para nada que escriba un usuario: eso va siempre con `owner_id` (los precios de Inversiones también).
+
 ### No editar migraciones ya aplicadas
 
 - **Síntoma:** el entorno local y el remoto divergen; `supabase db push` se niega o duplica objetos.
@@ -66,6 +71,36 @@
 - **Solución:** el core ya lo valida (`m.comments.reply` usa siempre la raíz del hilo); el trigger es la última barrera.
 - **Ref:** [ADR-0079](../adr/0079-comentarios-anclados-en-las-notas.md)
 
+### Triggers de Inversiones (`enforce_invest_trade`, `enforce_invest_price`)
+
+- **Síntoma:** `account … is not an investment account of owner …`, `instrument … does not belong to owner …` o
+  `instrument … is quoted in EUR: fx_rate must be null` al apuntar una operación o un precio.
+- **Causa:** la operación va a una cuenta que no es de tipo `investment` (o de otro dueño), el instrumento es de otro dueño, o lleva
+  tipo de cambio un instrumento que cotiza en euros. El core ya lo valida; el trigger es la última barrera
+  ([ADR-0086](../adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md), migración `20261110180000_inversiones`).
+- **Ojo:** la base **no** impide cambiar de tipo una cuenta que ya tiene operaciones (el trigger mira la operación, no la cuenta): eso lo
+  frena el core. Si alguien lo hace por SQL, las operaciones siguen ahí y la cuenta deja de valer su cartera.
+- **Ojo:** `external_id` es único **por cuenta** en las operaciones (`invest_trades_external_uq`, también entre las archivadas: lo que
+  archivas no vuelve con la siguiente carga) y **por dueño** en los instrumentos. Una repetida da `23505`; el store de memoria lanza
+  `DuplicateError` con el mismo código, y el core los reconoce igual con `isDuplicate`.
+- **Ojo:** `exposure` se valida en la base con `invest_exposure_ok` (objeto con claves ISO en mayúsculas, enteros de 1 a 10 000 que suman
+  10 000 como mucho). `{}` es «sin reparto». Las claves ajenas de las operaciones a cuentas e instrumentos no tienen `on delete`, como
+  las de los movimientos (ver «Finanzas: la vista de saldos…»); los precios se van con su instrumento.
+- **Últimos precios:** `invest_latest_prices(owner, instrument_ids, on_or_before, per_instrument)` (`security invoker`, el dueño como
+  parámetro) da los N últimos de cada instrumento en una llamada; no pidas precios instrumento a instrumento.
+
+### Inversiones: tablas nuevas (pasos manuales)
+
+- **Síntoma:** la app o el MCP fallan con `relation "public.invest_instruments" does not exist` o
+  `Could not find the function public.invest_latest_prices`.
+- **Solución:** aplica `supabase/migrations/20261110180000_inversiones.sql` **después** de `20261110120000_fx_rates` (no depende de ella,
+  pero van en ese orden). Lleva RLS por dueño, `require_mfa` y las tres tablas en `supabase_realtime`. Si usas `apply_migration` del MCP
+  de Supabase, alinea la versión (arriba). Hasta la pantalla de Inversiones, la web no se suscribe a estas tablas (`SYNC_TABLES`):
+  se añaden con la pantalla, cuando la migración ya esté aplicada.
+- **Probado:** la migración pasó en PGlite (Postgres 17 en WASM) sobre todas las anteriores, con *stubs* de `auth` y de los roles de
+  Supabase: RLS por dueño, `require_mfa` con `aal1`/`aal2`, los `check`, los triggers, los índices únicos, `invest_latest_prices` y el
+  borrado en cascada de un usuario. **Aplicada en remoto el 12-11-2026** (las tres tablas, la RPC y Realtime, comprobados).
+
 ### Comentarios de las notas (pasos manuales)
 
 - **Síntoma:** la app o el MCP fallan al comentar con `relation "public.note_comments" does not exist`, o las herramientas
@@ -75,7 +110,7 @@
   función `mcp` (`pnpm --filter @muninn/mcp build:edge` y el `functions deploy` de [gotchas/mcp](mcp.md#mcp-remoto-pasos-manuales)). En
   claude.ai, el conector puede tardar en ver las herramientas nuevas: desconéctalo y vuelve a conectarlo.
 - **Probado:** la migración pasó en PGlite (Postgres 17 en WASM) con *stubs* de `auth` y de las funciones de Supabase: RLS por dueño,
-  `require_mfa`, los triggers, los `check` y el borrado en cascada con la nota. No se ha aplicado aún contra el Supabase de verdad.
+  `require_mfa`, los triggers, los `check` y el borrado en cascada con la nota. Ya está aplicada en remoto (comprobado el 12-11-2026).
 
 ### `or()` de PostgREST y caracteres especiales
 
@@ -93,6 +128,10 @@
   (`20261019115552_init`), no con el timestamp del nombre del fichero.
 - **Solución:** tras aplicarla, alinea la versión con el fichero:
   `update supabase_migrations.schema_migrations set version = '<timestamp del fichero>' where name = '<nombre>';`
+- **Ojo:** si la pegas en el **SQL Editor**, no queda registrada en absoluto, y `supabase db push` intentaría aplicarla otra vez. Pasa
+  con todas desde la `20261031120000_push_por_sesion` hasta la `20261110180000_inversiones` (aplicadas, sin fila en el historial a
+  12-11-2026). Para registrarlas sin volver a ejecutarlas:
+  `insert into supabase_migrations.schema_migrations (version, name) values ('<timestamp>', '<nombre>');`
 
 ### Funciones RPC que leen datos del usuario: `security invoker` y el dueño como parámetro
 
@@ -319,6 +358,54 @@
      news › Logs**.
 - **Ojo:** el cron borra los artículos **no guardados** de más de 30 días y los resúmenes de más de 120 (`pruneNews`). Es la única limpieza
   automática de datos de usuario: si cambias los plazos, cambia también el ADR.
+
+### Divisas: tipos del BCE con la Edge Function (pasos manuales)
+
+- **Síntoma:** `fx_rate` (MCP o asistente) dice «No hay tipo del BCE…» para el dólar, o la app falla con
+  `relation "public.fx_rates" does not exist`.
+- **Causa:** los tipos los trae la Edge Function `fx` con un cron ([ADR-0085](../adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md));
+  ni la tabla ni la función están en remoto hasta hacer estos pasos (subtarea 11 de «Inversiones I»).
+- **Estado (12-11-2026):** todo hecho: migración aplicada, `fx` desplegada, histórico cargado (93 984 filas, del 02-01-2015
+  al 11-11-2026), los dos crons activos y `mcp` redesplegado (versión 8) con `fx_rate`. Los pasos quedan para un entorno nuevo.
+- **Ojo:** tras redesplegar `mcp`, un cliente que ya estaba conectado sigue con la lista de herramientas de antes (y su primera
+  llamada puede dar 400 por la sesión vieja). Para ver `fx_rate`, abre una conversación nueva o desconecta y vuelve a conectar el
+  conector.
+- **Primera carga sin sacar el secreto:** en vez del `curl`, desde el SQL Editor con el del Vault (es asíncrona; la respuesta, en
+  `net._http_response` con el id que devuelve):
+  `select net.http_post(url := '…/functions/v1/fx/fetch', headers := <las mismas del cron>, body := '{}'::jsonb, timeout_milliseconds := 150000);`
+- **Solución**, en este orden:
+  1. **Migración:** aplica `supabase/migrations/20261110120000_fx_rates.sql`. Si usas `apply_migration` del MCP de Supabase, alinea la
+     versión (arriba).
+  2. **Empaquetar:** `pnpm --filter @muninn/core build:edge` (genera `supabase/functions/fx/_core/muninn.js`, fuera de git).
+  3. **Desplegar:** `npx supabase@2 functions deploy fx --no-verify-jwt --project-ref yjzzubpxikpvukymgfkt --use-api`. Solo usa
+     `MUNINN_SYNC_SECRET` (el del cron de GitHub); `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` los pone Supabase.
+  4. **Primera carga (histórico desde 2015):** `curl -X POST -H "x-muninn-sync-secret: <MUNINN_SYNC_SECRET>"
+     https://yjzzubpxikpvukymgfkt.supabase.co/functions/v1/fx/fetch`. Con la tabla vacía pide `eurofxref-hist.xml` (unos 8 MB) y guarda
+     unas 94 000 filas en lotes de 1000; responde `{ file: "history", previous: null, latest, days, rows }`. Se puede repetir:
+     es un `upsert` por divisa y día. Para forzar el histórico otra vez, cuerpo `{"history": true}`.
+  5. **Cron de lunes a viernes** (SQL Editor). El BCE publica hacia las 16:00 de Fráncfort (14:00 o 15:00 UTC según el horario); el
+     segundo pase cubre un retraso:
+     ```sql
+     select cron.schedule('muninn-fx-fetch', '20 15 * * 1-5', $$
+       select net.http_post(
+         url := 'https://yjzzubpxikpvukymgfkt.supabase.co/functions/v1/fx/fetch',
+         headers := jsonb_build_object(
+           'content-type', 'application/json',
+           'x-muninn-sync-secret',
+           (select decrypted_secret from vault.decrypted_secrets where name = 'muninn_sync_secret')
+         ),
+         body := '{}'::jsonb,
+         timeout_milliseconds := 120000
+       );
+     $$);
+     select cron.schedule('muninn-fx-fetch-late', '20 18 * * 1-5', $$ <el mismo cuerpo> $$);
+     ```
+  6. **Comprobar:** `select currency, date, rate from fx_rates where currency = 'USD' order by date desc limit 3;` y, desde Claude,
+     «¿a cuánto está el dólar?» (`fx_rate`, tras redesplegar `mcp`).
+- **Ojo:** los ficheros del BCE no son iguales: el diario va con comillas simples y una línea por divisa; los históricos, con comillas
+  dobles y todo en una línea. `parseEcbRates` acepta los dos (tests con recortes reales). Si el cron se para, la siguiente pasada ve
+  el hueco y pide `eurofxref-hist-90d.xml` (más de 4 días) o el histórico (más de 85): no hay que rellenar a mano.
+- **Ojo:** el BCE no publica todas las divisas (falta TWD, por ejemplo). Lo que falte se queda sin tipo y el core devuelve `null`.
 
 ### Noticias: un artículo repetido no entra, aunque cambie el título
 

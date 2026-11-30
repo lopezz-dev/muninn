@@ -48,7 +48,7 @@ export function Overview({
   const recent = useQuery(recentTransactionsQuery(m))
   const report = useQuery(monthReportQuery(m, month))
   const open = accounts.filter((a) => !a.archivedAt)
-  const total = open.reduce((s, a) => s + a.balance, 0)
+  const total = open.reduce((s, a) => s + a.value, 0)
   const link = 'cursor-pointer text-sm text-accent hover:text-accent-hover'
 
   return (
@@ -95,7 +95,7 @@ export function Overview({
               >
                 <span
                   aria-hidden="true"
-                  className="grid size-8 shrink-0 place-items-center rounded-md bg-surface-raised text-xs font-semibold"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-raised text-xs font-semibold"
                   style={{ color: projectColor(a.color) }}
                 >
                   {a.name.trim().charAt(0).toUpperCase()}
@@ -104,10 +104,8 @@ export function Overview({
                   <span className="truncate text-base">{a.name}</span>
                   <span className="truncate text-xs text-fg-subtle">{accountDetail(a)}</span>
                 </span>
-                <span
-                  className={`font-mono text-base tabular ${a.balance < 0 ? 'text-danger' : ''}`}
-                >
-                  {a.balance < 0 ? amountText(a.balance) : amountText(a.balance, 'none')}
+                <span className={`font-mono text-base tabular ${a.value < 0 ? 'text-danger' : ''}`}>
+                  {a.value < 0 ? amountText(a.value) : amountText(a.value, 'none')}
                 </span>
               </li>
             ))}

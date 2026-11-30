@@ -126,7 +126,14 @@ async function resolveSubscription(app: Muninn, ref: string) {
 const accountOut = (a: AccountWithBalance) => ({
   ...a,
   balanceText: formatEuros(a.balance),
+  valueText: formatEuros(a.value),
   initialBalanceText: formatEuros(a.initialBalance),
+  ...(a.investment
+    ? {
+        contributedText: formatEuros(a.investment.contributed),
+        gainText: formatEuros(a.investment.gain),
+      }
+    : {}),
 })
 
 const subscriptionOut = (x: Subscription) => ({
@@ -147,7 +154,7 @@ export const financeTools: AnyTool[] = [
     name: 'list_finance_accounts',
     title: 'Cuentas y saldos',
     description:
-      'Cuentas (corriente, ahorro, inversión, efectivo…) con su saldo actual, derivado de los movimientos. Úsalo para "¿cuánto tengo?".',
+      'Cuentas (corriente, ahorro, inversión, efectivo…) con su saldo (`balance`, derivado de los movimientos) y lo que valen (`value`). En una cuenta de inversión con operaciones, `balance` es lo aportado y `value` es efectivo + posiciones; suma `value` para "¿cuánto tengo?".',
     input: { includeArchived: z.boolean().optional() },
     access: 'read',
     module: 'finance',
