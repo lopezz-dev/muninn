@@ -144,6 +144,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0073](0073-menu-de-enlace-externo-en-tactil.md) — En táctil, un enlace que sale de Muninn abre antes un menú «Abrir enlace · Copiar enlace»
 - [ADR-0078](0078-editor-de-notas-en-sitio-con-tiptap.md) — Notas editadas en sitio con TipTap, guardando Markdown; en el teléfono, para leer y comentar
 - [ADR-0087](0087-estilo-nuevo-capsula-radios-y-margenes.md) — Estilo nuevo: barra de abajo en cápsula, radios más grandes por papel, superficies sin borde y cifra protagonista
+- [ADR-0088](0088-iconos-lucide.md) — Iconos Lucide en lugar de Phosphor, con los grosores como trazo *(propuesto)*
 
 ### web
 - [ADR-0008](0008-tauri-escritorio-pwa-movil.md) — Tauri 2 para escritorio y PWA para móvil
