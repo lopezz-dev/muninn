@@ -2,6 +2,7 @@ import type { z } from 'zod'
 import { type DataLocale, defaultCategories } from './defaults'
 import { ValidationError } from './errors'
 import { createFinanceReport } from './finance-report'
+import type { InvestAccountSummary } from './invest'
 import { positionAt, positionsFor } from './ordering'
 import {
   type AccountKind,
@@ -109,6 +110,8 @@ export interface FinanceContext {
   ) => Promise<Activity>
   /** Idioma de lo que se crea por defecto (las categorías de serie). */
   dataLocale?: () => Promise<DataLocale>
+  /** Lo que valen las cuentas de inversión con operaciones (ADR-0086); sin él, todas valen su saldo. */
+  valuation?: () => Promise<Map<string, InvestAccountSummary>>
 }
 
 /** Finanzas (ADR-0037): cuentas con su saldo derivado, categorías y movimientos. Lo monta `createMuninn`. */
@@ -119,6 +122,7 @@ export function createFinance({
   parse,
   log,
   dataLocale = async () => 'en',
+  valuation = async () => new Map(),
 }: FinanceContext) {
   const getAccountRow = async (id: string) => {
     const a = await store.financeAccounts.get(id)
@@ -155,19 +159,41 @@ export function createFinance({
     return new Map((await store.accountTotals()).map((t) => [t.accountId, t.net]))
   }
 
-  const withBalance = (a: FinanceAccount, nets: Map<string, number>): AccountWithBalance => ({
-    ...a,
-    balance: a.initialBalance + (nets.get(a.id) ?? 0),
-  })
+  const withBalance = (
+    a: FinanceAccount,
+    nets: Map<string, number>,
+    values: Map<string, InvestAccountSummary> = new Map(),
+  ): AccountWithBalance => {
+    const balance = a.initialBalance + (nets.get(a.id) ?? 0)
+    const v = a.kind === 'investment' ? values.get(a.id) : undefined
+    if (!v) return { ...a, balance, value: balance }
+    return {
+      ...a,
+      balance,
+      value: v.value,
+      investment: {
+        contributed: v.contributed,
+        cash: v.cash,
+        positionsValue: v.positionsValue,
+        gain: v.gain,
+        gainPct: v.gainPct,
+      },
+    }
+  }
+
+  /** Solo se valora la cartera si hay alguna cuenta de inversión entre las pedidas. */
+  const valuesFor = (rows: FinanceAccount[]) =>
+    rows.some((a) => a.kind === 'investment') ? valuation() : Promise.resolve(new Map())
 
   async function listAccounts(opts: { includeArchived?: boolean; kinds?: AccountKind[] } = {}) {
     const [rows, nets] = await Promise.all([store.financeAccounts.list(opts), balances()])
-    return rows.map((a) => withBalance(a, nets))
+    const values = await valuesFor(rows)
+    return rows.map((a) => withBalance(a, nets, values))
   }
 
   async function getAccount(id: string) {
     const [row, nets] = await Promise.all([getAccountRow(id), balances()])
-    return withBalance(row, nets)
+    return withBalance(row, nets, await valuesFor([row]))
   }
 
   async function createAccount(input: CreateAccountInput) {
@@ -189,7 +215,19 @@ export function createFinance({
 
   async function updateAccount(id: string, input: UpdateAccountInput) {
     const patch = parse(updateAccountInput, input)
-    await getAccountRow(id)
+    const before = await getAccountRow(id)
+    if (patch.kind && patch.kind !== before.kind && before.kind === 'investment') {
+      const trades = await store.investTrades.list({
+        accountId: id,
+        includeArchived: true,
+        limit: 1,
+      })
+      if (trades.length > 0) {
+        throw new ValidationError(
+          'Una cuenta con operaciones de inversión no puede cambiar de tipo',
+        )
+      }
+    }
     await store.financeAccounts.update(id, patch)
     await log('account', id, 'updated', null, patch)
     return getAccount(id)
