@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.12.0](https://github.com/lopezz-dev/muninn/compare/v0.11.0...v0.12.0) (2026-11-30)
+
+
+### Features
+
+* **core:** divisas con los tipos de referencia del BCE (fx_rates, función fx y m.fx) ([3952671](https://github.com/lopezz-dev/muninn/commit/39526719992334daf04845a53bf34255d83e0715))
+* **core:** divisas con los tipos del BCE (fx_rates, función fx y m.fx) ([85ec682](https://github.com/lopezz-dev/muninn/commit/85ec6825095e6f2583e7d1796f447acdb937dce7))
+* **core:** m.invest, cartera derivada y valor de la cuenta de inversión ([c1e6f19](https://github.com/lopezz-dev/muninn/commit/c1e6f19b270e83f3f892ad1adb8a4c3bd9821754))
+* **core:** m.invest, la cartera derivada y lo que vale una cuenta de inversión ([a9a06a3](https://github.com/lopezz-dev/muninn/commit/a9a06a383cc3dc192156830bf706bc6775394dea))
+* **db:** modelo de cartera de Inversiones (instrumentos, operaciones y precios) ([9a75621](https://github.com/lopezz-dev/muninn/commit/9a75621fb8916a8460d62ccffaf74e258c07ebe2))
+* **mcp:** herramientas de cartera (portfolio_summary, record_trade, set_prices…) ([ce8cdcf](https://github.com/lopezz-dev/muninn/commit/ce8cdcfdddc9abb7cb9f06e9ad7b0ba23753430e))
+* **mcp:** herramientas de cartera en el catálogo único ([f949485](https://github.com/lopezz-dev/muninn/commit/f9494858b812746e862c18837a59b677c2b079a6))
+* **ui:** estilo nuevo, paso 1: radios, píldoras y barra en cápsula (ADR-0087) ([ae1a789](https://github.com/lopezz-dev/muninn/commit/ae1a789b0904e53f4cd58c5abf321374b0656875))
+* **ui:** estilo nuevo, radios por papel, píldoras y tarjetas sin borde ([012c360](https://github.com/lopezz-dev/muninn/commit/012c36079447dc51773d778dbd186fccf99bd940))
+* **web:** barra del teléfono en cápsula y pasada de radios por las pantallas ([30ac24b](https://github.com/lopezz-dev/muninn/commit/30ac24bf654aaf080ba0932917f77e3c639e59b3))
+* **web:** Finanzas › Inversiones, la cartera, sus posiciones y las divisas ([1daa0de](https://github.com/lopezz-dev/muninn/commit/1daa0de580fdf91e7a5be7409c0152e21b6e591c))
+* **web:** Finanzas › Inversiones, posiciones y panel de divisas ([3f71057](https://github.com/lopezz-dev/muninn/commit/3f7105783b80b4e14fa4dd10bb4a68d08711a131))
+
+
+### Bug Fixes
+
+* **web:** las secciones de Ajustes vuelven a pintar su contenido ([3c1dcfb](https://github.com/lopezz-dev/muninn/commit/3c1dcfb61c2a50647ab2b73b781fe0f11fdc30e0))
+* **web:** las secciones de Ajustes vuelven a pintar su contenido ([4156ecc](https://github.com/lopezz-dev/muninn/commit/4156ecc0c3fc79b2296bfb3391759053436f238b))
+* **web:** margen de 40 px en el ordenador y últimos radios de la pasada ([33dcb64](https://github.com/lopezz-dev/muninn/commit/33dcb6422c196532fe33ee9a594f04a309d23a38))
+
 ## [0.11.0](https://github.com/lopezz-dev/muninn/compare/v0.10.0...v0.11.0) (2026-11-07)
 
 
