@@ -1,6 +1,6 @@
 # ADR-0089: Ahorro, inversión y libre como la variación neta de sus cuentas en el mes
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (1 de diciembre de 2026, por Alex, en la PR [#169](https://github.com/lopezz-dev/muninn/pull/169), con el código)
 - **Fecha:** 2026-11-30
 - **Área:** core
 - **Reemplaza a:** en parte a [ADR-0039](0039-panel-mensual-y-tasa-de-ahorro.md) (las definiciones de **ahorro**, **inversión** y

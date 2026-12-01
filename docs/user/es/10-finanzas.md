@@ -51,9 +51,13 @@ Al guardar sale un aviso con **Deshacer**, por si te equivocas.
 - **Resumen**: el mes de un vistazo. Cambia de mes con las flechas, o pulsa el nombre del mes para saltar a cualquier mes y año:
   - **Ingresos** y **gastos**, comparados con el mes anterior en porcentaje. Si el anterior casi no tenía datos (por ejemplo, el
     primer mes que apuntas), en vez de un porcentaje enorme verás cuánto hubo: «En septiembre: 9,95 €».
-  - **Ahorro** e **inversión**: lo que pasaste ese mes a tus huchas y a tus cuentas de inversión (si sacaste, resta).
-  - **Tasa de ahorro**: la parte de lo que entró que **no gastaste** ((ingresos − gastos) ÷ ingresos). Incluye lo que apartaste y lo
-    que se quedó en la cuenta; **Libre** dice cuánto se quedó sin apartar.
+  - **Ahorro** e **inversión**: cuánto crecieron ese mes tus huchas y tus cuentas de inversión, entre el dinero por donde entre. Si
+    cobras la nómina en la hucha, cuenta como ahorro; lo que pasas de la hucha a la corriente, o pagas directamente desde la hucha,
+    resta. En inversión cuenta lo que **aportas**, no lo que sube o baja la cartera (eso lo ves en Inversiones).
+  - **Libre**: cuánto creció (o bajó) tu cuenta del día a día ese mes.
+  - **Tasa de ahorro**: la parte de lo que entró que **no gastaste** ((ingresos − gastos) ÷ ingresos). Debajo de las tarjetas, una
+    línea te dice cómo se reparte eso: «De lo que no gastaste (800,00 €): 330,00 € en tus huchas · 400,00 € invertidos · 70,00 € en
+    el día a día». Las tres cifras suman siempre lo que no gastaste.
   - **En qué se va el dinero** (gasto por categoría) y los **últimos 6 meses** de ingresos y gastos (pasa el ratón por una barra para
     ver las cifras).
   - Tus cuentas con su saldo, tus suscripciones y los últimos movimientos.
