@@ -57,6 +57,8 @@ Even if a fund is quoted in euros, what it holds inside can be in dollars. Each 
   was **currency**, and a **simulator** to try rises and falls.
 
 The exposure is an **estimate** from each fund's weights. The exchange rate is the ECB reference rate, one per working day.
+The ECB doesn't publish every currency (the Taiwan dollar or the Saudi riyal, for example, which weigh in emerging-market funds):
+the panel tells you which ones are missing and how much they weigh, and their currency effect isn't counted (it stays in market).
 
 ## With Claude
 

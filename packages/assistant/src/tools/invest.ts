@@ -270,6 +270,16 @@ export const investTools: AnyTool[] = [
           netInvested: formatEuros(effect.netInvested),
           currency: formatEuros(effect.fxEffect),
           market: formatEuros(effect.marketEffect),
+          ...(effect.missing.length
+            ? {
+                withoutRate: effect.missing.map((c) => ({
+                  currency: c.currency,
+                  exposure: formatEuros(c.exposureEur),
+                })),
+                withoutRateNote:
+                  'Estas divisas no tienen tipo del BCE: su efecto divisa no se cuenta (queda en el de mercado). Díselo al usuario si te pregunta por el dólar o las divisas.',
+              }
+            : {}),
           byCurrency: effect.byCurrency
             .filter((c) => c.currency !== 'EUR')
             .map((c) => ({

@@ -858,6 +858,23 @@ function CurrencyPanel({
                 )
                 .join(' ')}
             </p>
+            {e.missing.length > 0 ? (
+              <p className="flex items-start gap-2 rounded-lg bg-surface-raised p-3 text-xs text-fg-muted">
+                <Icon name="warning" className="mt-px shrink-0 text-fg-subtle" />
+                <span>
+                  {t('invest.fx.missing', {
+                    count: e.missing.length,
+                    currencies: new Intl.ListFormat(intlLocale(), {
+                      type: 'conjunction',
+                    }).format(e.missing.map((c) => c.currency)),
+                    amount: amountText(
+                      e.missing.reduce((s, c) => s + c.exposureEur, 0),
+                      'none',
+                    ),
+                  })}
+                </span>
+              </p>
+            ) : null}
           </>
         ) : (
           <Ghost className="h-24" />

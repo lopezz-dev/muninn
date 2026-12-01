@@ -56,6 +56,8 @@ Aunque un fondo cotice en euros, lo que lleva dentro puede estar en dólares. Ca
   lo que fue **divisa**, y un **simulador** para probar subidas y bajadas.
 
 La exposición es una **estimación** con los pesos de cada fondo. El tipo de cambio es el de referencia del BCE, uno por día laborable.
+El BCE no publica todas las divisas (por ejemplo, el dólar de Taiwán o el riyal saudí, que pesan en los fondos de emergentes): el
+panel te avisa de cuáles faltan y cuánto pesan, y su efecto divisa no se cuenta (queda en el de mercado).
 
 ## Con Claude
 
