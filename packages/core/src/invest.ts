@@ -11,6 +11,7 @@ import {
   createTradeInput,
   EXPOSURE_FULL,
   type FinanceAccount,
+  type FxRate,
   type InstrumentQuery,
   type InvestInstrument,
   type InvestPrice,
@@ -21,6 +22,7 @@ import {
   type PriceSource,
   setPricesInput,
   type TradeQuery,
+  type Transaction,
   tradeQuery,
   type UpdateInstrumentInput,
   type UpdateTradeInput,
@@ -172,6 +174,36 @@ export interface FxEffect {
   marketEffect: number
 }
 
+/** Un día de la evolución de la cartera, en céntimos de euro. */
+export interface PortfolioHistoryPoint {
+  date: string
+  /** Efectivo + posiciones (las cuentas sin operaciones aún, lo aportado), como `portfolio().totals.value`. */
+  value: number
+  contributed: number
+  positionsValue: number
+  cash: number
+  /** Coste en euros de las posiciones abiertas ese día. */
+  costEur: number
+  /** Valor − aportado. */
+  gain: number
+  /** `false` si alguna posición abierta no tenía precio (o tipo) ese día y cuenta por su coste. */
+  priced: boolean
+}
+
+export interface PortfolioHistory {
+  /** El primer día de la serie: `from`, o el de la primera operación si es posterior. */
+  from: string
+  to: string
+  /** Un punto por día natural (los fines de semana repiten el último cierre). Vacío sin operaciones. */
+  points: PortfolioHistoryPoint[]
+}
+
+const nextDay = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
 export interface InvestContext {
   store: Store
   actor: ActorKind
@@ -186,6 +218,48 @@ export interface InvestContext {
     payload?: Record<string, unknown>,
   ) => Promise<Activity>
   fx: Fx
+}
+
+type Holding = { quantity: number; cost: number; costEur: number }
+
+/** Lo que un movimiento cambia lo aportado a una cuenta (ingresos − gastos ± traspasos, como `accountTotals`). */
+const contributionEffect = (t: Transaction, accountId: string) =>
+  (t.accountId === accountId ? (t.kind === 'income' ? t.amount : -t.amount) : 0) +
+  (t.kind === 'transfer' && t.toAccountId === accountId ? t.amount : 0)
+
+/**
+ * Aplica una operación a las posiciones (`cuenta|instrumento`) y a lo gastado por cuenta, en euros con el tipo de la
+ * operación. Coste medio: una venta se lleva su parte del coste. Lo comparten `portfolio` e `history`.
+ */
+function applyTrade(
+  t: InvestTrade,
+  instrumentById: Map<string, InvestInstrument>,
+  holdings: Map<string, Holding>,
+  spent: Map<string, number>,
+) {
+  const instrument = instrumentById.get(t.instrumentId)
+  if (!instrument) return
+  const rate = instrument.currency === 'EUR' ? FX_ONE : (t.fxRate ?? FX_ONE)
+  const key = `${t.accountId}|${t.instrumentId}`
+  const h = holdings.get(key) ?? { quantity: 0, cost: 0, costEur: 0 }
+  if (t.kind === 'sell') {
+    const proceedsEur = toEuroCents(t.amount - t.fee, rate)
+    spent.set(t.accountId, (spent.get(t.accountId) ?? 0) - proceedsEur)
+    h.cost -= share(h.cost, t.quantity, h.quantity)
+    h.costEur -= share(h.costEur, t.quantity, h.quantity)
+    h.quantity -= t.quantity
+  } else {
+    const paidEur = toEuroCents(t.amount + t.fee, rate)
+    spent.set(t.accountId, (spent.get(t.accountId) ?? 0) + paidEur)
+    h.cost += t.amount + t.fee
+    h.costEur += paidEur
+    h.quantity += t.quantity
+  }
+  if (h.quantity === 0) {
+    h.cost = 0
+    h.costEur = 0
+  }
+  holdings.set(key, h)
 }
 
 /** `m.invest`: lo monta `createMuninn`. */
@@ -457,6 +531,28 @@ export function createInvest({ store, actor, nowIso, today, parse, log, fx }: In
     return new Map(accounts.map((a) => [a.id, a.initialBalance + (nets.get(a.id) ?? 0)]))
   }
 
+  /**
+   * Lo aportado a cada cuenta al cierre de `date`: el de hoy menos los movimientos posteriores (una lectura por cuenta
+   * de inversión, que son pocas). Devuelve también esos movimientos, sin repetir, para quien recorra los días.
+   */
+  async function contributionsAt(accounts: FinanceAccount[], date: string) {
+    const [now, lists] = await Promise.all([
+      contributions(accounts),
+      Promise.all(
+        accounts.map((a) => store.transactions.list({ accountId: a.id, from: nextDay(date) })),
+      ),
+    ])
+    const seen = new Set<string>()
+    const later: Transaction[] = []
+    for (const t of lists.flat()) {
+      if (t.archivedAt || t.date <= date || seen.has(t.id)) continue
+      seen.add(t.id)
+      later.push(t)
+      for (const [id, v] of now) now.set(id, v - contributionEffect(t, id))
+    }
+    return { contributed: now, later }
+  }
+
   /** Tipo «por 1 EUR» de cada divisa a una fecha, con su fecha; sin él, `null`. */
   async function ratesAt(currencies: string[], date: string) {
     const out = new Map<string, { rate: number; date: string | null } | null>()
@@ -492,38 +588,17 @@ export function createInvest({ store, actor, nowIso, today, parse, log, fx }: In
     const accounts = allAccounts.filter((a) =>
       opts.accountId ? a.id === opts.accountId : !a.archivedAt || withTrades.has(a.id),
     )
-    const contributed = await contributions(accounts)
+    // Sin `date` (o con la de hoy), lo aportado de siempre; en un día pasado, sin lo que vino después.
+    const contributed =
+      date < today()
+        ? (await contributionsAt(accounts, date)).contributed
+        : await contributions(accounts)
     const instrumentById = new Map(instruments.map((i) => [i.id, i]))
 
     // Posiciones, en orden: coste medio (una venta se lleva su parte del coste) y efectivo por cuenta.
-    type Holding = { quantity: number; cost: number; costEur: number }
     const holdings = new Map<string, Holding>()
     const spent = new Map<string, number>()
-    for (const t of book) {
-      const instrument = instrumentById.get(t.instrumentId)
-      if (!instrument) continue
-      const rate = instrument.currency === 'EUR' ? FX_ONE : (t.fxRate ?? FX_ONE)
-      const key = `${t.accountId}|${t.instrumentId}`
-      const h = holdings.get(key) ?? { quantity: 0, cost: 0, costEur: 0 }
-      if (t.kind === 'sell') {
-        const proceedsEur = toEuroCents(t.amount - t.fee, rate)
-        spent.set(t.accountId, (spent.get(t.accountId) ?? 0) - proceedsEur)
-        h.cost -= share(h.cost, t.quantity, h.quantity)
-        h.costEur -= share(h.costEur, t.quantity, h.quantity)
-        h.quantity -= t.quantity
-      } else {
-        const paidEur = toEuroCents(t.amount + t.fee, rate)
-        spent.set(t.accountId, (spent.get(t.accountId) ?? 0) + paidEur)
-        h.cost += t.amount + t.fee
-        h.costEur += paidEur
-        h.quantity += t.quantity
-      }
-      if (h.quantity === 0) {
-        h.cost = 0
-        h.costEur = 0
-      }
-      holdings.set(key, h)
-    }
+    for (const t of book) applyTrade(t, instrumentById, holdings, spent)
 
     const open = [...holdings].filter(([, h]) => h.quantity > 0)
     const instrumentIds = [...new Set(open.map(([k]) => k.split('|')[1] as string))]
@@ -718,6 +793,131 @@ export function createInvest({ store, actor, nowIso, today, parse, log, fx }: In
   }
 
   /**
+   * La evolución de la cartera día a día entre `from` (por defecto, la primera operación) y `to` (hoy): cada día, lo
+   * que daría `portfolio({ date })`, con el último cierre guardado y el último tipo del BCE hasta ese día. Sin precio
+   * (o sin tipo) una posición cuenta por su coste, como en `portfolio`. La serie empieza, como pronto, el día de la
+   * primera operación. Todo en una tanda de lecturas, no una cartera por día.
+   */
+  async function history(
+    opts: { accountId?: string; from?: string; to?: string } = {},
+  ): Promise<PortfolioHistory> {
+    const to = opts.to ? parse(isoDate, opts.to) : today()
+    const askedFrom = opts.from ? parse(isoDate, opts.from) : null
+    if (askedFrom && askedFrom > to)
+      throw new ValidationError('`from` no puede ser posterior a `to`')
+    const [allAccounts, instruments, trades] = await Promise.all([
+      store.financeAccounts.list({ includeArchived: true, kinds: ['investment'] }),
+      store.investInstruments.list({ includeArchived: true }),
+      store.investTrades.list({
+        to,
+        ...(opts.accountId ? { accountId: opts.accountId } : {}),
+      }),
+    ])
+    if (opts.accountId && !allAccounts.some((a) => a.id === opts.accountId)) {
+      await checkAccount(await getAccount(opts.accountId), false)
+    }
+    const book = trades.filter((t) => !t.archivedAt).sort(chronological)
+    const first = book[0]?.date
+    if (!first) return { from: askedFrom ?? to, to, points: [] }
+    const from = askedFrom && askedFrom > first ? askedFrom : first
+
+    const withTrades = new Set(book.map((t) => t.accountId))
+    const accounts = allAccounts.filter((a) =>
+      opts.accountId ? a.id === opts.accountId : !a.archivedAt || withTrades.has(a.id),
+    )
+    const instrumentById = new Map(instruments.map((i) => [i.id, i]))
+    const instrumentIds = [...new Set(book.map((t) => t.instrumentId))]
+    const currencies = [
+      ...new Set(
+        instrumentIds
+          .map((id) => instrumentById.get(id)?.currency ?? 'EUR')
+          .filter((c) => c !== 'EUR'),
+      ),
+    ]
+
+    const [start, startPrices, priceLists, startRates, rateLists] = await Promise.all([
+      contributionsAt(accounts, from),
+      store.investPrices.latest(instrumentIds, from, 1),
+      Promise.all(
+        instrumentIds.map((id) => store.investPrices.list({ instrumentId: id, from, to })),
+      ),
+      ratesAt(currencies, from),
+      Promise.all(currencies.map((currency) => fx.series({ currency, from, to }))),
+    ])
+    // Lo aportado de cada cuenta el día `from` (el de hoy menos lo que vino después); luego se suma día a día.
+    const contrib = start.contributed
+    const movesByDay = new Map<string, Transaction[]>()
+    for (const t of start.later) movesByDay.set(t.date, [...(movesByDay.get(t.date) ?? []), t])
+
+    // Precio y tipo vigentes, que se van actualizando al recorrer los días.
+    const price = new Map(startPrices.map((p) => [p.instrumentId, p.price]))
+    const pricesByDay = new Map<string, InvestPrice[]>()
+    for (const p of priceLists.flat())
+      pricesByDay.set(p.date, [...(pricesByDay.get(p.date) ?? []), p])
+    const rate = new Map<string, number>()
+    for (const [c, r] of startRates) if (r) rate.set(c, r.rate)
+    const ratesByDay = new Map<string, FxRate[]>()
+    for (const r of rateLists.flat()) ratesByDay.set(r.date, [...(ratesByDay.get(r.date) ?? []), r])
+
+    const holdings = new Map<string, Holding>()
+    const spent = new Map<string, number>()
+    const traded = new Set<string>()
+    let next = 0
+    const points: PortfolioHistoryPoint[] = []
+    for (let day = from; day <= to; day = nextDay(day)) {
+      if (day > from) {
+        for (const t of movesByDay.get(day) ?? []) {
+          for (const [id, v] of contrib) contrib.set(id, v + contributionEffect(t, id))
+        }
+      }
+      for (const p of pricesByDay.get(day) ?? []) price.set(p.instrumentId, p.price)
+      for (const r of ratesByDay.get(day) ?? []) rate.set(r.currency, r.rate)
+      while (next < book.length && (book[next] as InvestTrade).date <= day) {
+        const t = book[next++] as InvestTrade
+        applyTrade(t, instrumentById, holdings, spent)
+        traded.add(t.accountId)
+      }
+
+      let positionsValue = 0
+      let costEur = 0
+      let priced = true
+      for (const [key, h] of holdings) {
+        if (h.quantity <= 0) continue
+        const instrumentId = key.split('|')[1] as string
+        const currency = instrumentById.get(instrumentId)?.currency ?? 'EUR'
+        const last = price.get(instrumentId)
+        const r = currency === 'EUR' ? FX_ONE : rate.get(currency)
+        if (last === undefined || r === undefined) {
+          priced = false
+          positionsValue += h.costEur
+        } else {
+          positionsValue += toEuroCents(positionValue(h.quantity, last), r)
+        }
+        costEur += h.costEur
+      }
+      // Efectivo como en `portfolio`: con operaciones, aportado − gastado; sin ellas, lo aportado.
+      let contributed = 0
+      let cash = 0
+      for (const [id, c] of contrib) {
+        contributed += c
+        cash += traded.has(id) ? c - (spent.get(id) ?? 0) : c
+      }
+      const value = cash + positionsValue
+      points.push({
+        date: day,
+        value,
+        contributed,
+        positionsValue,
+        cash,
+        costEur,
+        gain: value - contributed,
+        priced,
+      })
+    }
+    return { from, to, points }
+  }
+
+  /**
    * Lo que vale cada cuenta de inversión **con operaciones** (para `m.finance.accounts.list`, ADR-0086). Las que no
    * tienen no salen: valen su saldo.
    */
@@ -749,6 +949,7 @@ export function createInvest({ store, actor, nowIso, today, parse, log, fx }: In
     prices: { set: setPrices, list: listPrices },
     portfolio,
     fxEffect,
+    history,
     accountValues,
   }
 }
