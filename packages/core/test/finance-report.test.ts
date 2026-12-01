@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryStore, createMuninn, ValidationError } from '../src'
+import {
+  createMemoryStore,
+  createMuninn,
+  type Transaction,
+  totalsOf,
+  ValidationError,
+} from '../src'
 
 const clock = new Date('2026-10-21T10:00:00Z')
 
@@ -153,5 +159,126 @@ describe('panel mensual', () => {
     const empty = await f.report.month('2025-01')
     expect(empty).toMatchObject({ income: 0, expenses: 0, savingsRate: null, byCategory: [] })
     await expect(f.report.month('2026-13')).rejects.toThrow(ValidationError)
+  })
+})
+
+/** Movimiento mínimo para `totalsOf` (ADR-0089). */
+let seq = 0
+function tx(
+  kind: Transaction['kind'],
+  amount: number,
+  accountId: string,
+  toAccountId?: string,
+): Transaction {
+  seq += 1
+  return {
+    id: `t${seq}`,
+    kind,
+    amount,
+    date: '2026-11-15',
+    accountId,
+    toAccountId: toAccountId ?? null,
+    categoryId: null,
+    concept: '',
+    note: '',
+    archivedAt: null,
+  } as unknown as Transaction
+}
+
+const kinds = new Map([
+  ['cc', { kind: 'checking' as const }],
+  ['cash', { kind: 'cash' as const }],
+  ['hucha', { kind: 'savings' as const }],
+  ['hucha2', { kind: 'savings' as const }],
+  ['broker', { kind: 'investment' as const }],
+])
+
+function expectIdentity(r: ReturnType<typeof totalsOf>) {
+  expect(r.income - r.expenses).toBe(r.free + r.savings + r.investment)
+}
+
+describe('ahorro, inversión y libre como variación neta (ADR-0089)', () => {
+  it('nómina en la hucha: la hucha crece aunque se rellene la corriente desde ella', () => {
+    const r = totalsOf(
+      '2026-11',
+      [
+        tx('income', 200_000, 'hucha'),
+        tx('expense', 5_000, 'hucha'),
+        tx('transfer', 130_000, 'hucha', 'cc'),
+        tx('transfer', 40_000, 'hucha', 'broker'),
+        tx('transfer', 8_000, 'cc', 'hucha'),
+        tx('income', 80_000, 'cc'),
+        tx('expense', 195_000, 'cc'),
+      ],
+      kinds,
+    )
+    expect(r).toMatchObject({ income: 280_000, expenses: 200_000 })
+    expect(r.savings).toBe(200_000 - 5_000 - 130_000 - 40_000 + 8_000)
+    expect(r.investment).toBe(40_000)
+    expect(r.free).toBe(80_000 - 195_000 + 130_000 - 8_000)
+    expect(r.savingsRate).toBeCloseTo(80_000 / 280_000)
+    expectIdentity(r)
+  })
+
+  it('nómina en la corriente: lo mismo que la regla de solo traspasos (ADR-0039)', () => {
+    const r = totalsOf(
+      '2026-11',
+      [
+        tx('income', 200_000, 'cc'),
+        tx('expense', 120_000, 'cc'),
+        tx('transfer', 50_000, 'cc', 'hucha'),
+        tx('transfer', 10_000, 'hucha', 'cc'),
+        tx('transfer', 30_000, 'cc', 'broker'),
+      ],
+      kinds,
+    )
+    expect(r.savings).toBe(40_000)
+    expect(r.investment).toBe(30_000)
+    expect(r.free).toBe(200_000 - 120_000 - 40_000 - 30_000)
+    expectIdentity(r)
+  })
+
+  it('traspasos entre los tres grupos; dentro del mismo grupo no cuentan', () => {
+    const r = totalsOf(
+      '2026-11',
+      [
+        tx('transfer', 10_000, 'cc', 'hucha'),
+        tx('transfer', 4_000, 'hucha', 'broker'),
+        tx('transfer', 1_000, 'broker', 'cash'),
+        tx('transfer', 7_000, 'hucha', 'hucha2'),
+        tx('transfer', 3_000, 'cc', 'cash'),
+      ],
+      kinds,
+    )
+    expect(r).toMatchObject({ income: 0, expenses: 0, savingsRate: null })
+    expect(r.savings).toBe(10_000 - 4_000)
+    expect(r.investment).toBe(4_000 - 1_000)
+    expect(r.free).toBe(-10_000 + 1_000)
+    expectIdentity(r)
+  })
+
+  it('un dividendo en la cuenta de inversión es ingreso e inversión; sin tipo conocido, día a día', () => {
+    const r = totalsOf(
+      '2026-11',
+      [
+        tx('income', 1_500, 'broker'),
+        tx('expense', 200, 'broker'),
+        tx('expense', 900, 'desconocida'),
+      ],
+      kinds,
+    )
+    expect(r.investment).toBe(1_300)
+    expect(r.free).toBe(-900)
+    expectIdentity(r)
+  })
+
+  it('ignora archivados y otros meses', () => {
+    const archived = {
+      ...tx('income', 9_999, 'hucha'),
+      archivedAt: '2026-11-20T00:00:00Z',
+    } as Transaction
+    const otherMonth = { ...tx('income', 5_000, 'hucha'), date: '2026-10-31' } as Transaction
+    const r = totalsOf('2026-11', [archived, otherMonth, tx('income', 100, 'hucha')], kinds)
+    expect(r).toMatchObject({ income: 100, savings: 100, free: 0, investment: 0 })
   })
 })

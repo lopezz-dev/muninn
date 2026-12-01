@@ -52,6 +52,32 @@ function Kpi({
   )
 }
 
+/**
+ * «De lo que no gastaste…»: cómo se reparte ingresos − gastos entre huchas, inversión y día a día (ADR-0089). Sin
+ * ingresos no se pinta; un grupo a cero no se nombra y uno negativo se dice con palabras, no con un signo menos.
+ */
+function SplitLine({ report }: { report: MonthReport }) {
+  const { t } = useTranslation('finance')
+  if (report.income <= 0) return null
+  const parts = (
+    [
+      [report.savings, 'panel.splitSavingsUp', 'panel.splitSavingsDown'],
+      [report.investment, 'panel.splitInvestmentUp', 'panel.splitInvestmentDown'],
+      [report.free, 'panel.splitFreeUp', 'panel.splitFreeDown'],
+    ] as const
+  )
+    .filter(([cents]) => cents !== 0)
+    .map(([cents, up, down]) => t(cents > 0 ? up : down, { amount: euros(cents) }))
+  if (parts.length === 0) return null
+  const kept = report.income - report.expenses
+  return (
+    <p className="col-span-full text-xs text-fg-subtle">
+      {t(kept >= 0 ? 'panel.splitKept' : 'panel.splitOverspent', { amount: euros(kept) })}{' '}
+      <span className="text-fg-muted">{parts.join(' · ')}</span>
+    </p>
+  )
+}
+
 /** Ingresos, gastos, ahorro e inversión del mes, comparados con el anterior. */
 export function MonthKpis({ report }: { report: MonthReport }) {
   const { t } = useTranslation('finance')
@@ -94,6 +120,7 @@ export function MonthKpis({ report }: { report: MonthReport }) {
           amount: report.free < 0 ? amountText(report.free) : euros(report.free),
         })}
       />
+      <SplitLine report={report} />
     </section>
   )
 }

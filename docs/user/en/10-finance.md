@@ -51,9 +51,14 @@ When you save, a notification with **Undo** shows up, in case you made a mistake
 - **Overview**: the month at a glance. Change month with the arrows, or press the month's name to jump to any month and year:
   - **Income** and **expenses**, compared with the previous month as a percentage. If the previous month had hardly any data (for example, the
     first month you log things), instead of a huge percentage you'll see how much there was: "In September: €9.95".
-  - **Savings** and **investment**: what you moved that month to your savings jars and investment accounts (if you took money out, it subtracts).
-  - **Savings rate**: the part of what came in that you **didn't spend** ((income − expenses) ÷ income). It includes what you set aside and what
-    stayed in the account; **Free** tells you how much stayed without being set aside.
+  - **Savings** and **investment**: how much your savings jars and investment accounts grew that month, whichever account the money
+    came into. If your salary lands in a savings jar, it counts as savings; what you move from the jar to your current account, or
+    pay straight from the jar, subtracts. Investment counts what you **put in**, not what your portfolio gains or loses (you see that
+    in Investments).
+  - **Free**: how much your everyday account grew (or shrank) that month.
+  - **Savings rate**: the part of what came in that you **didn't spend** ((income − expenses) ÷ income). Below the cards, a line
+    shows how that splits up: "Of what you didn't spend (€800.00): €330.00 into your savings · €400.00 invested · €70.00 in your
+    everyday accounts". The three figures always add up to what you didn't spend.
   - **Where the money goes** (spending by category) and the **last 6 months** of income and expenses (hover over a bar to
     see the figures).
   - Your accounts with their balance, your subscriptions and your latest transactions.

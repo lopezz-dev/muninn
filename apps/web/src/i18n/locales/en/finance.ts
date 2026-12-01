@@ -126,6 +126,15 @@ export const finance = {
     hover: '{{month}}: income {{income}} · expenses {{expenses}}',
     tableCaption: 'Income and expenses by month',
     monthCol: 'Month',
+    // Reparto de lo que no se gastó entre los grupos de cuentas (ADR-0089).
+    splitKept: 'Of what you didn’t spend ({{amount}}):',
+    splitOverspent: 'You spent {{amount}} more than came in:',
+    splitSavingsUp: '{{amount}} into your savings',
+    splitSavingsDown: '{{amount}} taken from your savings',
+    splitInvestmentUp: '{{amount}} invested',
+    splitInvestmentDown: '{{amount}} taken from your investments',
+    splitFreeUp: '{{amount}} in your everyday accounts',
+    splitFreeDown: '{{amount}} less in your everyday accounts',
   },
   overview: {
     recent: 'Latest transactions',

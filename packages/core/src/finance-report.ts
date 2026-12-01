@@ -8,11 +8,14 @@ export interface MonthTotals {
   month: string
   income: number
   expenses: number
-  /** Neto que entra en cuentas de ahorro desde fuera de ellas (traspasos). Negativo si se sacó más de lo que se metió. */
+  /**
+   * Variación neta de las cuentas de ahorro en el mes (ADR-0089): ingresos que entran − gastos que salen ± traspasos con
+   * otros grupos. Negativa si la hucha bajó.
+   */
   savings: number
-  /** Lo mismo con las cuentas de inversión. */
+  /** Lo mismo con las cuentas de inversión: lo aportado, no lo que sube o baja la cartera (ADR-0086). */
   investment: number
-  /** Ingresos − gastos − ahorro − inversión: lo que queda libre en las cuentas del día a día. */
+  /** Lo mismo con las cuentas del día a día. Siempre ingresos − gastos = libre + ahorro + inversión. */
   free: number
   /** (ingresos − gastos) / ingresos, de 0 a 1 (o negativa si gastaste más). `null` sin ingresos. */
   savingsRate: number | null
@@ -39,9 +42,9 @@ export interface MonthReport extends MonthTotals {
 }
 
 /**
- * Suma un mes con las reglas de ADR-0037: ingresos y gastos por su tipo; ahorro e inversión por el neto de los
- * traspasos que cruzan a cuentas de ese grupo (de la corriente a la hucha suma, de la hucha a la corriente resta,
- * entre dos huchas no cuenta).
+ * Suma un mes con las reglas de ADR-0089: ingresos y gastos por su tipo; ahorro, inversión y libre como la variación
+ * neta de las cuentas de cada grupo (un ingreso suma a su grupo, un gasto resta y un traspaso pasa de un grupo a otro;
+ * entre dos cuentas del mismo grupo no cambia nada). Da igual en qué cuenta entre la nómina.
  */
 export function totalsOf(
   month: string,
@@ -50,29 +53,29 @@ export function totalsOf(
 ): MonthTotals {
   let income = 0
   let expenses = 0
-  let savings = 0
-  let investment = 0
+  const net = { liquid: 0, savings: 0, investment: 0 }
+  const group = (id: string | null | undefined) =>
+    accountGroup(accounts.get(id ?? '')?.kind ?? 'other')
   for (const t of list) {
     if (t.archivedAt || t.date.slice(0, 7) !== month) continue
-    if (t.kind === 'income') income += t.amount
-    else if (t.kind === 'expense') expenses += t.amount
-    else {
-      const from = accountGroup(accounts.get(t.accountId)?.kind ?? 'other')
-      const to = accountGroup(accounts.get(t.toAccountId ?? '')?.kind ?? 'other')
-      if (from === to) continue
-      if (to === 'savings') savings += t.amount
-      if (from === 'savings') savings -= t.amount
-      if (to === 'investment') investment += t.amount
-      if (from === 'investment') investment -= t.amount
+    if (t.kind === 'income') {
+      income += t.amount
+      net[group(t.accountId)] += t.amount
+    } else if (t.kind === 'expense') {
+      expenses += t.amount
+      net[group(t.accountId)] -= t.amount
+    } else {
+      net[group(t.accountId)] -= t.amount
+      net[group(t.toAccountId)] += t.amount
     }
   }
   return {
     month,
     income,
     expenses,
-    savings,
-    investment,
-    free: income - expenses - savings - investment,
+    savings: net.savings,
+    investment: net.investment,
+    free: net.liquid,
     savingsRate: income > 0 ? (income - expenses) / income : null,
   }
 }
