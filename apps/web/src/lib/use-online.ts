@@ -9,7 +9,10 @@ const subscribe = (cb: () => void) => {
   }
 }
 
-/** ¿Hay red? Sin ella, Muninn es de solo lectura (ADR-0029): lo que escribe se desactiva en lugar de fallar. */
+/**
+ * ¿Hay red? Sin ella, las tareas, las subtareas y el texto de las notas van a la cola sin conexión (ADR-0034); lo demás
+ * falla y avisa «Sin conexión».
+ */
 export const useOnline = () =>
   useSyncExternalStore(
     subscribe,

@@ -92,6 +92,7 @@ export const notes: Messages<typeof en> = {
     saving: 'Guardando…',
     dirty: 'Sin guardar',
     error: 'No se pudo guardar',
+    pending: 'Guardada en este dispositivo',
   },
   tools: {
     heading: 'Título',

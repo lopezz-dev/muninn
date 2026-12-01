@@ -1,6 +1,6 @@
 # ADR-0029: Tiempo real por invalidación de caché y caché de solo lectura sin conexión
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado en parte por ADR-0034 (sin red ya no es solo lectura); lo demás sigue vigente
 - **Fecha:** 2026-10-19
 - **Área:** web, db
 

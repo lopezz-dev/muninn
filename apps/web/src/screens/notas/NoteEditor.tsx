@@ -24,6 +24,7 @@ import { noteTitle } from '../../lib/notes'
 import { notesQuery, projectTasksQuery } from '../../lib/notes-queries'
 import { ancestorsOf, childrenOf, treeNeighbours } from '../../lib/notes-tree'
 import { projectsQuery } from '../../lib/queries'
+import { usePending } from '../../lib/queue-state'
 import { applyEdit } from '../../markdown/edit'
 import { applyFormat, continueList, type FormatCommand } from '../../markdown/format'
 import { CommentHighlights } from './comments/highlights'
@@ -77,6 +78,8 @@ export function NoteEditor({ note, desktop }: EditorProps) {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const { draft, status, change, save } = useNoteDraft(note)
+  // Guardada en la cola sin conexión (ADR-0034): aún no ha llegado al servidor.
+  const unsent = usePending(note.id) && status === 'saved'
   const empty = !note.title.trim() && !note.content.trim()
   const [mode, setMode] = useState<Mode>('rich')
   // En táctil se lee por defecto; una nota vacía se abre ya para escribir.
@@ -318,10 +321,10 @@ export function NoteEditor({ note, desktop }: EditorProps) {
             className={cn(
               'px-1 text-xs',
               status === 'error' ? 'text-danger' : 'text-fg-subtle',
-              status === 'saved' && 'max-md:sr-only',
+              status === 'saved' && !unsent && 'max-md:sr-only',
             )}
           >
-            {t(`status.${status}`)}
+            {t(unsent ? 'status.pending' : `status.${status}`)}
           </span>
           {mode === 'rich' ? comments.counter : null}
           {touch && mode === 'rich' ? (

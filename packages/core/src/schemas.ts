@@ -252,6 +252,8 @@ export const updateColumnInput = z.object({
 })
 
 export const createTaskInput = z.object({
+  /** Id generado en el cliente (escribir sin conexión, ADR-0034). Si ya existe, la creación cuenta como hecha. */
+  id: id.optional(),
   projectId: id,
   title: z.string().trim().min(1).max(300),
   description: z.string().max(20000).optional(),
@@ -285,6 +287,11 @@ export const moveTaskInput = z.object({
   columnId: id,
   /** Posición destino dentro de la columna (0 = arriba). Por defecto, al final. */
   index: z.number().int().min(0).optional(),
+  /**
+   * Ancla (ADR-0034): detrás de esta tarea, o arriba del todo con `null`. Manda sobre `index` y se resuelve con los
+   * vecinos del momento; si la tarea ya no está en la columna, va al final.
+   */
+  after: id.nullable().optional(),
 })
 
 export const taskQuery = z.object({

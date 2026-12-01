@@ -5,8 +5,10 @@ import { cn, ProgressBar } from '@muninn/ui'
 import { Link } from '@tanstack/react-router'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PendingMark } from '../../components/PendingMark'
 import { DueDate, LabelChips, PriorityFlag, SourceBadge } from '../../components/task-meta'
 import { timeAgo } from '../../lib/dates'
+import { usePending } from '../../lib/queue-state'
 
 export interface Progress {
   done: number
@@ -28,11 +30,13 @@ export const CardBody = memo(function CardBody({ task, progress, today }: CardBo
   const { t } = useTranslation('board')
   const done = task.column.kind === 'done'
   const subtasks = progress && progress.total > 0 ? progress : null
+  const pending = usePending(task.id)
   // Sin nada que mostrar, la fila de datos no existe: la tarjeta no lleva un hueco vacío abajo.
   const hasMeta =
     (done ? Boolean(task.completedAt) : Boolean(task.dueDate) || task.priority !== 'none') ||
     subtasks !== null ||
-    task.source !== 'manual'
+    task.source !== 'manual' ||
+    pending
   return (
     <>
       <LabelChips labels={task.labels} />
@@ -59,6 +63,7 @@ export const CardBody = memo(function CardBody({ task, progress, today }: CardBo
             </span>
           ) : null}
           <SourceBadge source={task.source} externalId={task.externalId} />
+          <PendingMark id={task.id} />
           {done ? null : <PriorityFlag priority={task.priority} className="ml-auto" />}
         </span>
       ) : null}

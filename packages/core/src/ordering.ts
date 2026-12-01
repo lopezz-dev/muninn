@@ -37,3 +37,13 @@ export const positionsAfter = (siblings: Positioned[], n: number) =>
 
 /** `n` claves consecutivas para una lista nueva. */
 export const positionsFor = (n: number) => generateNKeysBetween(null, null, n)
+
+/**
+ * Índice para un ancla (ADR-0034): detrás de `after` entre `siblings` (ya ordenadas y sin lo que se mueve), arriba del
+ * todo con `null`, y al final (`undefined`) si el ancla ya no está ahí.
+ */
+export function indexAfter(siblings: { id: string }[], after: string | null): number | undefined {
+  if (after === null) return 0
+  const i = siblings.findIndex((s) => s.id === after)
+  return i < 0 ? undefined : i + 1
+}

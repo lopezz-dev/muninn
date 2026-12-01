@@ -57,7 +57,6 @@ import {
 import { addDays } from '../../lib/dates'
 import { useMuninn } from '../../lib/muninn'
 import { setDueDate } from '../../lib/task-actions'
-import { useOnline } from '../../lib/use-online'
 import { useShell } from '../../shell/shell-context'
 import { CalendarMobile } from './CalendarMobile'
 import { AddTaskPopover, CompactCard, OverdueToggle, TaskPill } from './CalendarParts'
@@ -550,7 +549,9 @@ function CalendarDesktop({
   const qc = useQueryClient()
   const shell = useShell()
   const { t } = useTranslation(['board', 'common'])
-  const canWrite = useOnline()
+  // Sin red también se cambian fechas: van a la cola sin conexión (ADR-0034, que reemplaza aquí a ADR-0068).
+  // Se queda el interruptor por si otra vista necesita el calendario de solo lectura.
+  const canWrite = true
   // El día que manda en lo que se ve: su mes o su semana. Siempre abre en hoy.
   const [anchor, setAnchor] = useState(today)
   // La bandeja empieza abierta en el mes y plegada en la semana, donde el ancho es para los días.

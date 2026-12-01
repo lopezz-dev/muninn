@@ -177,8 +177,8 @@ El calendario coloca cada tarea en el día en que vence. Siempre se abre en hoy.
   puedes ponerles una.
 - En el móvil no se arrastra en el calendario: con el dedo es más rápido elegir en la hoja.
 
-> **Sin conexión** puedes mirar el calendario, pero no cambiar fechas ni crear tareas: esos botones desaparecen hasta que vuelva
-> la red.
+> **Sin conexión** también puedes cambiar fechas y crear tareas en el calendario: se envían al volver la red (ver
+> [Sin conexión](07-datos-y-privacidad.md#sin-conexión)).
 
 ## Filtrar el tablero
 

@@ -271,7 +271,8 @@ export interface Collection<T extends { id: string }, Q> {
   get(id: string): Promise<T | null>
   /** Devuelve filas ordenadas: por `position` si la entidad la tiene; las notas, fijadas primero y por recientes. */
   list(query: Q): Promise<T[]>
-  insert(row: NewRow<T>): Promise<T>
+  /** Con `id`, lo usa (ids generados en el cliente, ADR-0034); sin él, lo genera el almacenamiento. */
+  insert(row: NewRow<T> & { id?: string }): Promise<T>
   /** Varias filas en una sola escritura; las devuelve en el mismo orden. */
   insertMany(rows: NewRow<T>[]): Promise<T[]>
   update(id: string, patch: Partial<NewRow<T>>): Promise<T>

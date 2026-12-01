@@ -221,6 +221,22 @@
   (hasta ~1 s por los 400 ms de agrupación). Una pestaña en segundo plano también recibe los eventos. Para probar el modo sin
   conexión no sirve `navigator.onLine`: usa el test de `test/offline.test.ts` (IndexedDB simulado) o corta la red del sistema.
 
+### Escribir sin conexión: la cola envuelve el `Muninn`, y el `base` se guarda antes de lo optimista
+
+- **Síntoma:** una edición hecha sin red avisa de un conflicto al volver la red aunque nadie más tocó nada; o una escritura nueva no
+  llega a la cola y, sin red, falla como antes.
+- **Causa:** `lib/offline-queue.ts` envuelve el `Muninn` que reciben las pantallas: solo las operaciones de su lista (tareas,
+  subtareas, título y texto de las notas) van a la cola. Para detectar conflictos guarda el `base` (lo que valía cada campo **antes**
+  de editar), pero las acciones cambian la caché antes de llamar al core, así que la caché ya tiene el valor nuevo.
+- **Solución:** una acción que edita y quiere ir a la cola llama a `rememberBase(id, valoresDeAntes)` (`queue-state.ts`) dentro de su
+  `serial`, justo antes de la llamada al core (como `patchTask`). Una operación nueva para la cola se añade en el envoltorio (`run`,
+  con lo que devolvería el core) y en `apply`, con su test en `test/offline-queue.test.ts`.
+- **Probarlo en la demo:** el store de memoria no usa la red, así que cortar la red del navegador no hace nada. Simula el corte con
+  `Object.defineProperty(Navigator.prototype, 'onLine', { get: () => window.__net, configurable: true })`, `window.__net = false` y
+  `dispatchEvent(new Event('offline'))` (y `online` para volver). Ojo: sin red, react-query **pausa** las consultas que no estén en
+  caché (se ve el esqueleto para siempre): abre antes, con red, las pantallas que vayas a usar.
+- **Ref:** [ADR-0034](../adr/0034-escribir-sin-conexion.md)
+
 ### Rutas profundas y recargas: hace falta *fallback* a `index.html`
 
 - **Síntoma:** recargar `/projects/abc` da 404 en el servidor.
