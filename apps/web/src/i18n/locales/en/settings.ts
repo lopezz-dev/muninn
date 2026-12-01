@@ -341,8 +341,10 @@ export const settings = {
     instant: 'Instantly',
     offline: 'Offline',
     offlineText:
-      'The app keeps the last things you saw on this device: you can open it and look them up without a connection. To change anything you need to be online. Signing out clears it.',
-    readOnly: 'Read-only',
+      'The app keeps the last things you saw on this device, so you can open it without a connection. Offline you can also work on tasks, subtasks and the text of your notes: changes are sent when you’re back online. Signing out clears it all.',
+    readOnly: 'Tasks and notes',
+    pending: 'Changes to send',
+    pendingText: 'What you changed offline and hasn’t been sent yet, in the order it will be sent.',
   },
   appearance: {
     theme: 'Theme',

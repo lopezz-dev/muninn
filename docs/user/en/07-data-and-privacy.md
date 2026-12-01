@@ -38,14 +38,44 @@ important, on the other hand, is made by the model on your computer (see [News](
 ## Offline
 
 With an account, Muninn keeps **on that device** a copy of the last things you saw (projects, tasks, notes, finances, news and
-settings) so it opens
-instantly and you can look things up even without a connection. Offline, the app is **read-only**: you'll see the "Offline · read-only"
-notice and, if you try to change something, Muninn lets you know and leaves it as it was. When you're back online, it updates by itself.
+settings) so it opens instantly and you can look things up even without a connection.
 
-That copy is private: it's cleared from the device when you **sign out**, it expires after 7 days without opening the app, and only your account
-can retrieve it. In demo mode nothing is saved.
+### What you can do offline
 
-> **Coming soon:** creating and editing offline, with changes sent when you're back online.
+- **Tasks:** create, edit, move and reorder them (in the calendar too), complete, reopen, archive and restore them.
+- **Subtasks:** add, check, reorder and remove them.
+- **Notes:** change the title and write in them.
+
+What you change shows up right away, as always, and is kept on the device until you're back online. At the bottom you'll see the
+**"Offline · 3 changes to send"** notice and, on every card or note with something pending, a small clock. A note that's waiting says
+**"Saved on this device"**. Tap the notice to see the list of what's left to send, in order, and **Discard** anything you no longer
+want. The same list is in **Settings › Data**.
+
+**Undo** still works: if you undo something that hasn't been sent yet, it simply isn't sent.
+
+### What needs a connection
+
+Everything else: creating or moving columns and projects, moving or pinning notes, creating new notes, comments, Finance, Investments,
+deleting for good, Settings, GitHub, News and the assistant. If you try it offline, Muninn lets you know and leaves it as it was.
+
+> **Coming soon:** creating notes and moving them in the tree, comments and Finance transactions, offline too.
+
+### When you're back online
+
+Changes are sent by themselves, in the order you made them, and Muninn tells you: "3 changes sent".
+
+- If you changed the same thing somewhere else in the meantime (another device, Claude…), **what you did offline wins**, because it's
+  the latest, and the notice has **Undo** to go back to the other value.
+- If it was the **text of a note** and it had changed somewhere else, nothing is overwritten: what you wrote offline is saved as a **new
+  note**, "Title (offline)", right after the original. That way you have both versions.
+- If something can't be applied anymore (for example, the task was deleted on another device), it's discarded and Muninn tells you which.
+- If your session expired, the notice says **"sign in again"**: sign in with the same account and everything is sent. Nothing is lost.
+- Anything that can't be sent within **7 days** is discarded, and Muninn tells you how many changes there were.
+
+If you **sign out** with unsent changes, Muninn warns you first and offers **Sign out anyway** (then they're lost).
+
+That copy and the pending changes are private: they're cleared from the device when you **sign out**, the copy expires after 7 days
+without opening the app, and only your account can retrieve it. In demo mode nothing is kept when you reload.
 
 ## Your session
 

@@ -1,6 +1,6 @@
 import type { Muninn, Note } from '@muninn/core'
 import { z } from 'zod'
-import { type AnyTool, defineTool, previousOf } from './define'
+import { type AnyTool, defineTool, previousOf, say } from './define'
 import { limit, projectRef } from './shapes'
 import { resolveProject } from './tasks'
 
@@ -75,13 +75,17 @@ export const noteTools: AnyTool[] = [
     access: 'write',
     module: 'notes',
     detail: (a) => a.title,
-    run: async ({ app, changed }, { project, ...rest }) => {
+    run: async ({ app, changed, locale }, { project, ...rest }) => {
       const note = await app.notes.create({
         ...rest,
         projectId: await optionalProjectId(app, project),
       })
       changed({
-        summary: `Nota «${note.title || 'Sin título'}» creada`,
+        summary: say(
+          locale,
+          `Nota «${note.title || 'Sin título'}» creada`,
+          `Note “${note.title || 'Untitled'}” created`,
+        ),
         undo: (m) => m.notes.archive(note.id),
         target: { kind: 'note', id: note.id },
       })
@@ -102,12 +106,16 @@ export const noteTools: AnyTool[] = [
     },
     access: 'write',
     module: 'notes',
-    run: async ({ app, changed }, { noteId, ...patch }) => {
+    run: async ({ app, changed, locale }, { noteId, ...patch }) => {
       const before = await app.notes.get(noteId)
       const note = await app.notes.update(noteId, patch)
       const previous = previousOf(before, patch, ['title', 'content', 'kind', 'pinned'] as const)
       changed({
-        summary: `Nota «${note.title || 'Sin título'}» editada`,
+        summary: say(
+          locale,
+          `Nota «${note.title || 'Sin título'}» editada`,
+          `Note “${note.title || 'Untitled'}” edited`,
+        ),
         undo: (m) => m.notes.update(noteId, previous),
         target: { kind: 'note', id: note.id },
       })
@@ -129,7 +137,7 @@ export const noteTools: AnyTool[] = [
     },
     access: 'write',
     module: 'notes',
-    run: async ({ app, changed }, { noteId, parentId, project, general, index }) => {
+    run: async ({ app, changed, locale }, { noteId, parentId, project, general, index }) => {
       const before = await app.notes.get(noteId)
       const from = await placeOf(app, before)
       const note = await app.notes.move(noteId, {
@@ -138,7 +146,11 @@ export const noteTools: AnyTool[] = [
         index,
       })
       changed({
-        summary: `Nota «${note.title || 'Sin título'}» movida`,
+        summary: say(
+          locale,
+          `Nota «${note.title || 'Sin título'}» movida`,
+          `Note “${note.title || 'Untitled'}” moved`,
+        ),
         undo: (m) => m.notes.move(noteId, from),
         target: { kind: 'note', id: note.id },
       })

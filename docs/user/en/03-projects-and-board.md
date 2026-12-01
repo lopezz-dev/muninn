@@ -177,8 +177,8 @@ The calendar puts each task on the day it's due. It always opens on today.
   you can give them one.
 - On your phone you can't drag in the calendar: with your finger it's quicker to pick from the sheet.
 
-> **Offline:** you can look at the calendar, but you can't change dates or create tasks: those buttons disappear until you're
-> back online.
+> **Offline** you can still change dates and create tasks in the calendar: they're sent when you're back online (see
+> [Offline](07-data-and-privacy.md#offline)).
 
 ## Filter the board
 

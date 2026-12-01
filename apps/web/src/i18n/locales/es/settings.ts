@@ -340,8 +340,11 @@ export const settings: Messages<typeof en> = {
     instant: 'Al momento',
     offline: 'Sin conexión',
     offlineText:
-      'La app guarda en este dispositivo lo último que viste: puedes abrirla y consultarlo sin red. Para cambiar algo necesitas conexión. Al cerrar sesión, se borra.',
-    readOnly: 'Solo lectura',
+      'La app guarda en este dispositivo lo último que viste, así que puedes abrirla sin red. Sin conexión también puedes trabajar con tareas, subtareas y el texto de tus notas: los cambios se envían al volver la conexión. Al cerrar sesión, se borra todo.',
+    readOnly: 'Tareas y notas',
+    pending: 'Cambios por enviar',
+    pendingText:
+      'Lo que cambiaste sin conexión y aún no se ha enviado, en el orden en que se enviará.',
   },
   appearance: {
     theme: 'Tema',

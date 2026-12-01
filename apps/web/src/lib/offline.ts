@@ -9,7 +9,7 @@ import { clear, createStore, del, get, set, type UseStore } from 'idb-keyval'
 /**
  * Caché de lectura sin conexión (ADR-0029). La caché de react-query se guarda en IndexedDB (clave por
  * usuario) y se recupera antes del primer pintado: la app abre al instante con lo último que vio y se
- * actualiza por detrás; sin red, se puede consultar. Escribir sin red no está soportado: falla y se deshace.
+ * actualiza por detrás; sin red, se puede consultar. Lo que se escribe sin red va a `offline-queue.ts` (ADR-0034).
  *
  * Es información privada en el dispositivo: se borra al cerrar sesión y al cambiar de usuario.
  */

@@ -87,9 +87,12 @@
     `localhost:5174`); el descubrimiento responde 200
   - [x] Conectar claude.ai: **funciona desde el 28 de octubre** (conector personalizado en la organización del trabajo, con registro dinámico;
     ve las 36 herramientas). Falta el iPhone → [Pruebas finales](#pruebas-finales)
-- [ ] **Escribir sin conexión:** cola de intenciones persistente, UUID del cliente, orden por ancla, conflictos y «Deshacer» sobre lo
-  pendiente. ADR-0034 **propuesto** ([#19](https://github.com/lopezz-dev/muninn/pull/19)), para revisarlo juntos antes de implementar; hoy sin red solo se puede leer
-  ([ADR-0029](adr/0029-tiempo-real-y-cache-sin-conexion.md))
+- [ ] **Escribir sin conexión** ([ADR-0034](adr/0034-escribir-sin-conexion.md), aceptado el 01-12), en dos pasos:
+  - [x] Paso 1 (0.13, [#168](https://github.com/lopezz-dev/muninn/pull/168)): cola persistente en orden, ids del cliente, ancla al mover,
+    conflictos por `base` y «Deshacer» sobre lo pendiente, para tareas, subtareas y el título y el texto de las notas; aviso en píldora,
+    marca de pendiente y lista en Ajustes › Datos. Falta probarlo en el iPhone en modo avión → [Pruebas finales](#pruebas-finales)
+  - [ ] Paso 2 (0.14): el árbol de notas (crear, mover con ancla, archivar subárbol), los comentarios y los movimientos de Finanzas, y
+    desactivar sin red lo que no va a la cola
 
 ## Pruebas finales
 
@@ -102,6 +105,15 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
 
 ### F1 · iPhone
 - [ ] Pasar la [lista de pruebas del iPhone](pruebas-iphone.md) entera (instalar, teclado de iOS, gestos del tablero, sin conexión) y corregir lo que falle
+
+### Escribir sin conexión, paso 1 ([ADR-0034](adr/0034-escribir-sin-conexion.md))
+> Probado en la demo con la red cortada a mano (crear, editar, reordenar, «Deshacer» sobre lo pendiente, «Descartar» y el texto de una
+> nota que choca). Queda lo que la demo no puede probar:
+- [ ] En el iPhone, en modo avión: crear y mover tareas, marcar subtareas y escribir en una nota; cerrar la app del todo, volver a
+  abrirla sin red (siguen ahí, con el reloj) y quitar el modo avión: «N cambios enviados» y, en el ordenador, todo igual
+- [ ] Con cuenta: editar el título de una tarea sin red en el teléfono y otro en el ordenador; al volver, gana el del teléfono y
+  «Deshacer» del aviso pone el del ordenador
+- [ ] Cerrar sesión con cambios sin enviar: sale «Cerrar sesión igualmente»
 
 ### F2 · Vista Lista ([#15](https://github.com/lopezz-dev/muninn/pull/15))
 > En el navegador (Playwright, 1440×900 y 390×844) pasa el 20 de octubre: casilla con «Deshacer», grupos plegables, filtros, sin scroll
@@ -290,6 +302,8 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
     (28 de octubre; se prueba en la fase final con el resto de Web Push)
 - [x] Panel mensual (entradas, salidas, tasa de ahorro): calculado en el core (ADR-0039), con el mes anterior, gasto por categoría y
   los últimos 6 meses; en Finanzas › Resumen y en el MCP (`finance_month_report`)
+  - [x] Ahorro, inversión y libre como la variación neta de sus cuentas en el mes ([ADR-0089](adr/0089-ahorro-inversion-y-libre-como-variacion-neta.md),
+    0.13): salen bien aunque la nómina entre en la hucha, y una línea en el Resumen dice cómo se reparte lo que no gastaste
 - [ ] (v2) Importar CSV de Imagin / conexión bancaria. Fuera de la sesión del 21–22 de octubre por alcance; el modelo ya lo admite
   (movimientos en céntimos con concepto y fecha: `parseAmount`/`centsFromEuros` en el borde)
 - [ ] Rediseño responsive en tres tamaños (teléfono, tablet y ordenador), por fases. Diseño: [lienzo «Muninn — Móvil 2.0»](https://claude.ai/artifact/2T6zpnVrJUfTU7xvBUi9zg)
@@ -354,17 +368,16 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   - [ ] Otros agentes (p. ej. resumen semanal, avisos de tareas atascadas): fuera de esta sesión; el mismo esquema sirve
 
 ## Inversiones (submódulo de Finanzas)
-> **Estado:** en diseño desde el 10 de noviembre (decisión de Alex: adelantarlo de la 0.17 a la 0.12). Dos ADRs **aceptados** ese
-> día, aún sin código: [ADR-0085](adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md) (divisas) y
-> [ADR-0086](adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md) (cartera). Diseño:
-> [lienzo «Muninn — Inversiones»](https://claude.ai/artifact/7YFqY6PCJEQ1k6eHCz6cer), en revisión. El lienzo trae un estilo nuevo
-> (barra en cápsula, radios, márgenes) que afecta a toda la app: [ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md),
-> aceptado, con el paso 1 hecho.
+> **Estado:** **Inversiones I publicada en la v0.12.0** (30-11-2026): cartera, posiciones, operaciones, precios, panel de divisas y
+> herramientas del MCP ([ADR-0085](adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md),
+> [ADR-0086](adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md)). Diseño:
+> [lienzo «Muninn — Inversiones»](https://claude.ai/artifact/7YFqY6PCJEQ1k6eHCz6cer), pendiente de que Alex lo revise. Los flecos
+> (gráfica de la evolución del valor, hecha, y cargar las dos cuentas) van en la 0.13; Inversiones II, en la 0.18.
 
 Que la cuenta de inversión enseñe lo que vale, como en el bróker, y saber cuánto de una subida o una bajada es del mercado y cuánto
 del cambio. Muninn lee y enseña: no envía órdenes ni tiene precios en tiempo real.
 
-- [ ] **Inversiones I** (0.12): divisas y cartera
+- [ ] **Inversiones I** (0.12, flecos en la 0.13): divisas y cartera
   - [x] Diseño: ADR-0085 y ADR-0086, aceptados ([#151](https://github.com/lopezz-dev/muninn/pull/151))
   - [ ] Lienzo «Muninn — Inversiones» (teléfono y ordenador): hecho, falta que Alex lo revise
   - [x] Estilo nuevo en toda la app ([ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md)), paso 1: radios nuevos,
@@ -388,11 +401,13 @@ del cambio. Muninn lee y enseña: no envía órdenes ni tiene precios en tiempo 
   - [x] Pantalla Finanzas › Inversiones: cartera, posiciones, detalle, alta de operación (con instrumento nuevo) y cierre del día
   - [x] Panel de divisas: exposición, efecto divisa frente a mercado por semana, mes y año, y simulador
   - [x] Guías en inglés y en español ([Inversiones](user/es/15-inversiones.md))
-  - [ ] Gráfica de la evolución del valor (1D · 1S · 1M · 3M · 1A · Máx del lienzo): necesita valorar la cartera día a día
+  - [x] Gráfica de la evolución del valor (1S · 1M · 3M · 1A · Máx; sin 1D, que con cierres diarios no dice nada): `m.invest.history`
+    valora la cartera día a día con los cierres guardados y el último tipo del BCE, y `portfolio_summary` la da por semanas con
+    `history`
   - [ ] Alex: redesplegar `mcp` y cargar las posiciones iniciales de las dos cuentas de IBKR
-- [ ] **Inversiones II** (0.17): lo que se apoya en la primera
+- [ ] **Inversiones II** (0.18): lo que se apoya en la primera
   - [ ] Sincronización automática con IBKR (informes Flex), con las dos cuentas: el conector de IBKR solo ve una
-  - [ ] Rendimiento: evolución del valor, rentabilidad por periodos y comparación con un índice
+  - [ ] Rendimiento: rentabilidad por periodos (TWR) y comparación con un índice (la evolución del valor ya está, en la 0.13)
   - [ ] Dividendos, comisiones, retenciones y ganancia realizada por lotes, con resumen anual
   - [ ] Alertas de cartera, de precio y de divisa
   - [ ] Pesos objetivo y reparto de la próxima aportación
@@ -450,7 +465,16 @@ Inglés por defecto y español con prefijo `/es`, i18next y rutas en inglés (AD
 - [x] Fase 4: guías en los dos idiomas (`docs/user/en` y `docs/user/es`, emparejadas por número), `/docs/notes` y
   `/es/docs/notas`, prerender por idioma con `hreflang`, `og:locale` y sitemap, y el aviso «Esta página también está en
   español» para quien entra sin sesión (abajo a la derecha; en el móvil, abajo)
-- [ ] Fase 5 (0.12): correos de Supabase, avisos push y lo que escriben el asistente y el MCP para el usuario
+- [ ] Fase 5 (0.13): lo que sale del servidor, en el idioma de la cuenta (`preferences.locale`; con «automático», el del
+  navegador con el que entró, `preferences.browserLocale`, o inglés; `accountLocale` del core)
+  - [x] Correos de Supabase Auth: plantillas con `{{ .Data.locale }}` (`user_metadata.locale`, que pone la app). Pegarlas en
+    el panel es un paso manual (`docs/gotchas/db.md`)
+  - [x] Avisos push (cobros y prueba) y el nombre guardado de cada dispositivo, que se enseña en el idioma de ahora
+  - [x] Informe de la mañana (texto, título de la nota y entradilla del modelo) y nota desde una noticia
+  - [x] Asistente: respuesta, cambios con «Deshacer» y títulos de las herramientas; MCP: títulos y descripción del conector.
+    Lo que va al modelo (descripciones, errores) sigue en español
+  - [x] `sessionDeviceLabel` y el aviso de dispositivo nuevo («automático» incluido)
+  - [ ] Pegar las plantillas en el panel y redesplegar `push`, `security` y `mcp` (fase final)
 
 ## Backlog
 - GitHub para varios usuarios: GitHub App con instalación por usuario en lugar de un token personal (ADR-0031, consecuencias)

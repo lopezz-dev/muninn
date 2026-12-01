@@ -31,6 +31,11 @@ Quantities take decimals ("1.2345"), like IBKR's fractional shares.
 
 - **Portfolio value**: cash + positions, with the change since the previous close and the date of the price.
 - **Gain**: value − contributed, in euros and as a percentage. **Contributed** is what you put in; **Cash**, what isn't invested.
+- **Value chart**: what your portfolio was worth each day, with what you **contributed** as a dashed line, so you can tell gain
+  from money you put in. Pick the period with **1W · 1M · 3M · 1Y · Max** (Max starts at your first trade) and slide your finger
+  or mouse over it to see a day. Above it you get what you gained in that period, not counting contributions. On days without a
+  closing price, positions count at what they cost: if you only have today's close, the line stays flat until today and jumps to
+  today's value.
 - **Positions**: quantity, last price, today's change, value, average price, cost, gain and weight in the portfolio. On a phone,
   as a list.
 - With several investment accounts, pick **All** or one of them.
@@ -52,11 +57,13 @@ Even if a fund is quoted in euros, what it holds inside can be in dollars. Each 
   was **currency**, and a **simulator** to try rises and falls.
 
 The exposure is an **estimate** from each fund's weights. The exchange rate is the ECB reference rate, one per working day.
+The ECB doesn't publish every currency (the Taiwan dollar or the Saudi riyal, for example, which weigh in emerging-market funds):
+the panel tells you which ones are missing and how much they weigh, and their currency effect isn't counted (it stays in market).
 
 ## With Claude
 
 With the Muninn connector ([Connect Claude and others](06-ai-assistants.md)) you can ask Claude things like "how are my
-investments doing?", "how much does the dollar affect me?" or "log that I bought 0.5 VWCE for €84".
+investments doing?", "how has my portfolio done this year?", "how much does the dollar affect me?" or "log that I bought 0.5 VWCE for €84".
 
 If you also have your broker's connector (IBKR, for example), you can ask: "bring my positions and closing prices from IBKR into
 Muninn". Claude reads from one side and writes to the other; if you load again, trades aren't duplicated.
@@ -64,6 +71,5 @@ Muninn". Claude reads from one side and writes to the other; if you load again, 
 ## Not there yet
 
 - Automatic prices: you set them by hand or with Claude.
-- A chart of the value over time.
 - Dividends, realised gains and what you need for your tax return.
 - Syncing with your broker on its own.

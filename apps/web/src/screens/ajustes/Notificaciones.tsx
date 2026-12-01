@@ -17,6 +17,7 @@ import {
   PushError,
   type PushSupport,
   refreshThisDevice,
+  shownDeviceLabel,
 } from '../../lib/push'
 import { PrefGroup, PrefRow } from './ui'
 
@@ -67,7 +68,7 @@ function ThisDevice({ devices }: { devices: PushDevice[] | undefined }) {
         const device = await enablePush(m)
         notify.success(t('push.enabled'), {
           icon: 'bell',
-          description: device.label ?? undefined,
+          description: shownDeviceLabel(device.label),
         })
       } else {
         await disablePush(m)
@@ -155,7 +156,7 @@ function DeviceRow({ device, current }: { device: PushDevice; current: boolean }
     )
     try {
       await m.push.unsubscribe(device.id)
-      notifyUndo(t('push.removed', { name: device.label ?? t('push.device') }), {
+      notifyUndo(t('push.removed', { name: shownDeviceLabel(device.label) }), {
         icon: 'trash',
         undo: () =>
           m.push
@@ -176,7 +177,7 @@ function DeviceRow({ device, current }: { device: PushDevice; current: boolean }
       tile={current ? 'bg-accent-soft text-accent' : undefined}
       title={
         <>
-          {device.label ?? t('push.device')}
+          {shownDeviceLabel(device.label)}
           {current ? (
             <span className="rounded-xs bg-accent-soft px-1.5 py-px text-2xs font-semibold text-accent">
               {t('push.thisOne')}
@@ -191,7 +192,9 @@ function DeviceRow({ device, current }: { device: PushDevice; current: boolean }
     >
       <IconButton
         aria-label={
-          device.label ? t('push.removeNamed', { name: device.label }) : t('push.removeDevice')
+          device.label
+            ? t('push.removeNamed', { name: shownDeviceLabel(device.label) })
+            : t('push.removeDevice')
         }
         title={t('push.remove')}
         size="sm"

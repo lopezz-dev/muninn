@@ -87,14 +87,17 @@ export function centsFromEuros(input: string | number): number {
   return cents
 }
 
-const euroFormat = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR',
-  useGrouping: 'always',
-})
+const euroFormat = {
+  es: new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' }),
+  en: new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR', useGrouping: 'always' }),
+}
 
-/** Céntimos → «1.284,30 €» (para respuestas del MCP; la UI usa `formatAmount` de `@muninn/ui`). */
-export const formatEuros = (cents: number) => euroFormat.format(cents / 100)
+/**
+ * Céntimos → «1.284,30 €» (para respuestas del MCP; la UI usa `formatAmount` de `@muninn/ui`). Con `en`, «€1,284.30»:
+ * para los textos que lee el usuario en inglés (avisos push, informe, resúmenes del asistente).
+ */
+export const formatEuros = (cents: number, locale: DataLocale = 'es') =>
+  euroFormat[locale].format(cents / 100)
 
 export interface FinanceContext {
   store: Store

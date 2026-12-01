@@ -295,6 +295,17 @@ describe('herramientas de Inversiones', () => {
     // 1.200 € de efectivo + 351,25 € en posiciones.
     expect(summary.totals.value).toMatch(/^1\.551,25\s€$/)
     expect(summary.byExposure.map((b) => b.key)).toEqual(['USD', 'EUR', 'JPY'])
+    // El yen no tiene tipo en este store: se avisa de que su efecto no cuenta.
+    const fx = (summary as unknown as { fxEffect: { withoutRate?: { currency: string }[] } })
+      .fxEffect
+    expect(fx.withoutRate?.map((c) => c.currency)).toContain('JPY')
+    // Con `history`, la evolución semanal; sin ella, nada (es lo caro).
+    expect(summary).not.toHaveProperty('history')
+    const { result: withHistory } = (await call(app, 'portfolio_summary', { history: 'max' })) as {
+      result: { history: { date: string; value: string }[] }
+    }
+    expect(withHistory.history.at(-1)).toMatchObject({ date: '2026-11-10' })
+    expect(withHistory.history.at(-1)?.value).toBe(summary.totals.value)
 
     // list_finance_accounts dice lo aportado y lo que vale.
     const { result: accounts } = await call(app, 'list_finance_accounts', {})

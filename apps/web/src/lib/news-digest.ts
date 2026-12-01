@@ -2,7 +2,7 @@ import { createOllamaProvider, generateDigest } from '@muninn/assistant'
 import type { Muninn, NewsDigest } from '@muninn/core'
 import { notify } from '@muninn/ui'
 import type { QueryClient } from '@tanstack/react-query'
-import { i18n, t } from '../i18n'
+import { currentLocale, i18n, t } from '../i18n'
 import type { AssistantPrefs } from './assistant-settings'
 import { isHandheld } from './assistant-status'
 import { notifyUndo } from './feedback'
@@ -55,6 +55,7 @@ export function generateTodayDigest(
       sources,
       projects,
       today: m.today(),
+      locale: currentLocale(),
     })
     if (!out) return { status: 'empty' }
     const digest = await m.news.digests.save({

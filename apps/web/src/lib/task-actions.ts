@@ -16,6 +16,7 @@ import { dueToast } from './calendar'
 import { notifyUndo } from './feedback'
 import { fail, optimistic, previousValues, rollback, serial, settle } from './mutations'
 import { keys } from './queries'
+import { rememberBase } from './queue-state'
 
 /**
  * Acciones sobre tareas y subtareas, con feedback y «Deshacer» (ADR-0019). Cada una refleja el cambio
@@ -239,7 +240,10 @@ export async function patchTask(
   }))
   await ready()
   try {
-    await serial(task.projectId, () => m.tasks.update(task.id, patch))
+    await serial(task.projectId, () => {
+      rememberBase(task.id, before)
+      return m.tasks.update(task.id, patch)
+    })
   } catch (err) {
     rollback(qc, task.projectId, prev)
     fail(t('actions.saveFailed', { ns: 'task' }), err)
@@ -443,6 +447,7 @@ export async function setChecklistDone(
   )
   await ready()
   try {
+    rememberBase(item.id, { done: item.done })
     await m.checklist.update(item.id, { done })
   } catch (err) {
     qc.setQueryData(key, prev)

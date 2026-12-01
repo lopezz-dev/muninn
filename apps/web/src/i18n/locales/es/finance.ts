@@ -129,6 +129,14 @@ export const finance: Messages<typeof en> = {
     hover: '{{month}}: ingresos {{income}} · gastos {{expenses}}',
     tableCaption: 'Ingresos y gastos por mes',
     monthCol: 'Mes',
+    splitKept: 'De lo que no gastaste ({{amount}}):',
+    splitOverspent: 'Gastaste {{amount}} más de lo que entró:',
+    splitSavingsUp: '{{amount}} en tus huchas',
+    splitSavingsDown: 'sacaste {{amount}} de tus huchas',
+    splitInvestmentUp: '{{amount}} invertidos',
+    splitInvestmentDown: 'sacaste {{amount}} de tus inversiones',
+    splitFreeUp: '{{amount}} en el día a día',
+    splitFreeDown: '{{amount}} menos en el día a día',
   },
   overview: {
     recent: 'Últimos movimientos',
@@ -288,6 +296,24 @@ export const finance: Messages<typeof en> = {
     negativeCash:
       'Efectivo por debajo de cero: lo aportado no cubre lo comprado. Apunta los traspasos a esta cuenta o ajusta su saldo inicial.',
     stalePrices: 'Hay precios más antiguos: el más viejo es del {{date}}.',
+    chart: {
+      label: 'Valor de la cartera del {{from}} al {{to}}: de {{start}} a {{end}}',
+      range: 'Periodo de la gráfica',
+      ranges: { '1w': '1S', '1m': '1M', '3m': '3M', '1y': '1A', max: 'Máx' },
+      rangeNames: {
+        '1w': 'Última semana',
+        '1m': 'Último mes',
+        '3m': 'Últimos 3 meses',
+        '1y': 'Último año',
+        max: 'Desde el principio',
+      },
+      value: 'Valor',
+      contributed: 'Aportado',
+      change: '{{amount}} · {{pct}} en el periodo',
+      hover: '{{date}} · {{value}} · aportado {{contributed}}',
+      unpriced: 'Los días sin precio de cierre cuentan por lo que costaron las posiciones.',
+      empty: 'La gráfica empieza con tu primera operación.',
+    },
     unpricedHint:
       'Las posiciones sin precio valen lo que costaron. Pon el cierre en cada posición o pídele a Claude que lo traiga de tu bróker.',
     noPositions:
@@ -349,6 +375,10 @@ export const finance: Messages<typeof en> = {
       netInvested:
         'Compras netas en el periodo: {{amount}} (no cuentan como mercado ni como divisa).',
       changeLine: '{{currency}} frente al euro: {{pct}}.',
+      missing_one:
+        '{{currencies}} ({{amount}} de exposición) no tiene tipo del BCE: su efecto divisa no se cuenta y queda en el de mercado.',
+      missing_other:
+        '{{currencies}} ({{amount}} de exposición) no tienen tipo del BCE: su efecto divisa no se cuenta y queda en el de mercado.',
       simulator: 'Simulador',
       ifDown: 'Si el {{currency}} baja un {{pct}} % frente al euro',
       ifUp: 'Si el {{currency}} sube un {{pct}} % frente al euro',

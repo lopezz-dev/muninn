@@ -42,6 +42,7 @@ import { archiveTrade, setPrice } from '../../lib/invest-actions'
 import { useMuninn } from '../../lib/muninn'
 import { useIsDesktop } from '../../lib/use-media'
 import { parseDecimal, TradeForm } from './TradeForm'
+import { type Range, ValueChart } from './ValueChart'
 
 const ALL = '__all__'
 
@@ -84,6 +85,7 @@ export function Investments({ accounts, today, onNewAccount }: Props) {
   }>({ open: false })
   const [position, setPosition] = useState<Position | null>(null)
   const [fxOpen, setFxOpen] = useState(false)
+  const [range, setRange] = useState<Range>('1m')
 
   if (investAccounts.length === 0) {
     return (
@@ -153,7 +155,14 @@ export function Investments({ accounts, today, onNewAccount }: Props) {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <ValueCard portfolio={p} className="lg:col-span-2" />
+            <ValueCard
+              portfolio={p}
+              accountId={accountId}
+              today={today}
+              range={range}
+              onRangeChange={setRange}
+              className="lg:col-span-2"
+            />
             <CurrencyCard portfolio={p} onOpen={() => setFxOpen(true)} />
           </div>
           <PositionsCard
@@ -250,7 +259,21 @@ function Stat({
 }
 
 /** Cabecera: valor de la cartera, lo que ha cambiado en el último cierre, ganancia, aportado y efectivo. */
-function ValueCard({ portfolio: p, className }: { portfolio: Portfolio; className?: string }) {
+function ValueCard({
+  portfolio: p,
+  accountId,
+  today,
+  range,
+  onRangeChange,
+  className,
+}: {
+  portfolio: Portfolio
+  accountId: string | null
+  today: string
+  range: Range
+  onRangeChange: (range: Range) => void
+  className?: string
+}) {
   const { t } = useTranslation('finance')
   const { totals } = p
   const dayPct =
@@ -279,6 +302,7 @@ function ValueCard({ portfolio: p, className }: { portfolio: Portfolio; classNam
           <span className="text-xs text-fg-subtle">{priceDateText(latest)}</span>
         </span>
       </div>
+      <ValueChart accountId={accountId} today={today} range={range} onRangeChange={onRangeChange} />
       <div className="grid grid-cols-3 gap-3 rounded-lg bg-surface-raised p-4">
         <Stat
           label={t('invest.gain')}
@@ -834,6 +858,23 @@ function CurrencyPanel({
                 )
                 .join(' ')}
             </p>
+            {e.missing.length > 0 ? (
+              <p className="flex items-start gap-2 rounded-lg bg-surface-raised p-3 text-xs text-fg-muted">
+                <Icon name="warning" className="mt-px shrink-0 text-fg-subtle" />
+                <span>
+                  {t('invest.fx.missing', {
+                    count: e.missing.length,
+                    currencies: new Intl.ListFormat(intlLocale(), {
+                      type: 'conjunction',
+                    }).format(e.missing.map((c) => c.currency)),
+                    amount: amountText(
+                      e.missing.reduce((s, c) => s + c.exposureEur, 0),
+                      'none',
+                    ),
+                  })}
+                </span>
+              </p>
+            ) : null}
           </>
         ) : (
           <Ghost className="h-24" />

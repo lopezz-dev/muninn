@@ -126,6 +126,15 @@ export const finance = {
     hover: '{{month}}: income {{income}} · expenses {{expenses}}',
     tableCaption: 'Income and expenses by month',
     monthCol: 'Month',
+    // Reparto de lo que no se gastó entre los grupos de cuentas (ADR-0089).
+    splitKept: 'Of what you didn’t spend ({{amount}}):',
+    splitOverspent: 'You spent {{amount}} more than came in:',
+    splitSavingsUp: '{{amount}} into your savings',
+    splitSavingsDown: '{{amount}} taken from your savings',
+    splitInvestmentUp: '{{amount}} invested',
+    splitInvestmentDown: '{{amount}} taken from your investments',
+    splitFreeUp: '{{amount}} in your everyday accounts',
+    splitFreeDown: '{{amount}} less in your everyday accounts',
   },
   overview: {
     recent: 'Latest transactions',
@@ -285,6 +294,24 @@ export const finance = {
     negativeCash:
       'Cash below zero: what you put in doesn’t cover what you bought. Log the transfers into this account, or adjust its starting balance.',
     stalePrices: 'Some prices are older: the oldest is from {{date}}.',
+    chart: {
+      label: 'Portfolio value from {{from}} to {{to}}: {{start}} to {{end}}',
+      range: 'Chart period',
+      ranges: { '1w': '1W', '1m': '1M', '3m': '3M', '1y': '1Y', max: 'Max' },
+      rangeNames: {
+        '1w': 'Last week',
+        '1m': 'Last month',
+        '3m': 'Last 3 months',
+        '1y': 'Last year',
+        max: 'Since the beginning',
+      },
+      value: 'Value',
+      contributed: 'Contributed',
+      change: '{{amount}} · {{pct}} in this period',
+      hover: '{{date}} · {{value}} · contributed {{contributed}}',
+      unpriced: 'Days without a closing price count at what the positions cost.',
+      empty: 'The chart starts with your first trade.',
+    },
     unpricedHint:
       'Positions without a price are valued at what they cost. Set the closing price in each position, or ask Claude to bring it from your broker.',
     noPositions:
@@ -346,6 +373,10 @@ export const finance = {
       total: 'Total',
       netInvested: 'Net buys in the period: {{amount}} (not counted as market or currency).',
       changeLine: '{{currency}} vs. euro: {{pct}}.',
+      missing_one:
+        '{{currencies}} ({{amount}} of exposure) has no ECB rate: its currency effect isn’t counted and stays in market.',
+      missing_other:
+        '{{currencies}} ({{amount}} of exposure) have no ECB rate: their currency effect isn’t counted and stays in market.',
       simulator: 'Simulator',
       ifDown: 'If {{currency}} falls {{pct}}% against the euro',
       ifUp: 'If {{currency}} rises {{pct}}% against the euro',

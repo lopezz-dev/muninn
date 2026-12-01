@@ -22,8 +22,10 @@ import { isTauri } from '../../lib/auth'
 import { externalLink } from '../../lib/external-link'
 import { changeLocale, useLocalePref } from '../../lib/locale-pref'
 import { useAuth, useMuninn } from '../../lib/muninn'
+import { useQueueState } from '../../lib/queue-state'
 import { useEndSession } from '../../lib/session'
 import { bySection, type PrefKey, resetPrefs, useChangedPrefs } from '../../lib/settings-changes'
+import { PendingChanges } from '../../shell/PendingChanges'
 import { PALETTE_SHORTCUT, USER_MENU_SHORTCUT } from '../../shell/shell-context'
 import { AppsConAcceso } from './AppsConAcceso'
 import { AsistenteAjustes, InformeAjustes } from './AsistenteAjustes'
@@ -183,7 +185,27 @@ function Datos() {
       >
         <span className="text-sm text-fg-muted">{t('data.readOnly')}</span>
       </PrefRow>
+      <PendingRow />
     </PrefGroup>
+  )
+}
+
+/** Lo escrito sin conexión que aún no se ha enviado (ADR-0034), con «Descartar» en cada cambio. */
+function PendingRow() {
+  const { t } = useTranslation('settings')
+  const { pending } = useQueueState()
+  if (pending.length === 0) return null
+  return (
+    <PrefRow
+      id="pendientes"
+      icon="clock"
+      title={t('data.pending')}
+      description={t('data.pendingText')}
+    >
+      <div className="w-full min-w-0 sm:w-80">
+        <PendingChanges />
+      </div>
+    </PrefRow>
   )
 }
 

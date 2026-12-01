@@ -128,10 +128,42 @@ Realtime. No copies este patrón para nada que escriba un usuario: eso va siempr
   (`20261019115552_init`), no con el timestamp del nombre del fichero.
 - **Solución:** tras aplicarla, alinea la versión con el fichero:
   `update supabase_migrations.schema_migrations set version = '<timestamp del fichero>' where name = '<nombre>';`
-- **Ojo:** si la pegas en el **SQL Editor**, no queda registrada en absoluto, y `supabase db push` intentaría aplicarla otra vez. Pasa
-  con todas desde la `20261031120000_push_por_sesion` hasta la `20261110180000_inversiones` (aplicadas, sin fila en el historial a
-  12-11-2026). Para registrarlas sin volver a ejecutarlas:
+- **Ojo:** si la pegas en el **SQL Editor**, no queda registrada en absoluto: `supabase db push` y la integración de GitHub intentarán
+  aplicarla otra vez (ver la entrada siguiente). Para registrarla sin volver a ejecutarla:
   `insert into supabase_migrations.schema_migrations (version, name) values ('<timestamp>', '<nombre>');`
+
+### El check «Supabase Preview» falla en `main` con «already exists»
+
+- **Síntoma:** en cada push a `main` (release) el check de la integración de Supabase sale en rojo con, por ejemplo,
+  `column "session_id" of relation "push_subscriptions" already exists (SQLSTATE 42701)`, y `list_branches` muestra la rama `main`
+  en `MIGRATIONS_FAILED`. Las PRs a `develop` sí pasan.
+- **Causa:** la integración de GitHub, al llegar algo a `main`, aplica **en producción** los ficheros de `supabase/migrations/` que no
+  tienen fila en `supabase_migrations.schema_migrations`. Las ramas de preview de las PRs parten de una base vacía y aplican todo
+  desde cero, por eso no fallan. Si una migración se aplicó a mano en el SQL Editor (sin fila en el historial), el check la ejecuta
+  otra vez y choca con lo que ya existe; mientras no se repare, las de detrás tampoco se aplican.
+  A 30-11-2026 estaban así las siete de la `20261031120000_push_por_sesion` a la `20261110180000_inversiones`, todas aplicadas
+  de verdad en producción (comprobado objeto a objeto, solo en lectura).
+- **Solución:** registrar el historial, **no** hacer idempotentes los ficheros ni editarlos. Varias no se pueden repetir sin efectos
+  (copian datos, borran funciones, añaden a la publicación de Realtime), y un `create or replace` repetido pisaría en silencio lo que
+  haya en producción si difiere del fichero. Primero comprueba en lectura que los objetos de cada migración existen; después, en el
+  SQL Editor:
+
+  ```sql
+  insert into supabase_migrations.schema_migrations (version, name) values
+    ('20261031120000', 'push_por_sesion'),
+    ('20261105150000', 'nombre_de_sesion'),
+    ('20261105180000', 'aviso_dispositivo_nuevo'),
+    ('20261106090000', 'notas_en_arbol'),
+    ('20261106120000', 'comentarios_en_notas'),
+    ('20261110120000', 'fx_rates'),
+    ('20261110180000', 'inversiones')
+  on conflict (version) do nothing;
+  ```
+
+  `list_migrations` debe listar entonces todos los ficheros. El check lo confirma en la siguiente PR `develop` → `main`: ya no
+  vuelve a ejecutar estas siete y solo aplica las nuevas de esa release.
+- **Para que no vuelva a pasar:** una migración que pegas a mano en producción se registra en el historial en ese mismo momento,
+  con el timestamp y el nombre de su fichero. Mejor aún, que la aplique la integración al fusionar en `main`.
 
 ### Funciones RPC que leen datos del usuario: `security invoker` y el dueño como parámetro
 
@@ -158,6 +190,20 @@ Realtime. No copies este patrón para nada que escriba un usuario: eso va siempr
   y `registro.html` en *Confirm sign up*, con los asuntos de `supabase/templates/README.md`. Al cambiarlas, pruébalas
   sirviéndolas con Vite (`http://localhost:5173/@fs/<ruta del repo>/supabase/templates/acceso.html`).
 - **Ref:** [ADR-0022](../adr/0022-auth-y-sesion.md)
+
+### Correos de Supabase Auth en el idioma de la cuenta (paso manual)
+
+- **Síntoma:** el código de entrada llega en inglés a una cuenta en español (o al revés), o el asunto sale con
+  `{{ if … }}` a la vista.
+- **Causa:** Supabase no tiene plantillas por idioma ni las lee del repo en el proyecto alojado: hay una sola por tipo, y
+  se pega a mano. El idioma lo decide la propia plantilla con `user_metadata.locale` (`{{ .Data.locale }}`), que pone la
+  app (`sendEmailCode` al crear la cuenta y `mail-locale.ts` al entrar o cambiar de idioma). Una cuenta que no ha vuelto a
+  abrir la app desde el cambio no lo tiene y recibe el correo en inglés.
+- **Solución:** pega `acceso.html` y `registro.html` **y sus asuntos** (los de `supabase/templates/README.md`, en una
+  línea; el asunto también es una plantilla). Antes de guardar, mira la vista previa del panel: un error de sintaxis de
+  Go no se ve hasta que se envía. Para probar: Ajustes › Apariencia › Idioma en español, cierra sesión y pide el código.
+- **Ojo:** `eq .Data.locale "es"` a secas falla si la cuenta no tiene `locale`; por eso va con `with .Data` y `printf "%v"`.
+- **Ref:** [ADR-0077](../adr/0077-i18n-ingles-por-defecto-con-i18next.md)
 
 ### Activar GitHub OAuth (paso manual)
 

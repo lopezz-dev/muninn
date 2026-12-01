@@ -1,5 +1,5 @@
 import type { AuthError } from '@supabase/supabase-js'
-import { i18n, t } from '../i18n'
+import { currentLocale, i18n, t } from '../i18n'
 import { loadSupabase, resetAuth, safeRedirect, toAccount } from './auth'
 import { captchaOptions } from './captcha'
 import { openExternal } from './external-link'
@@ -60,7 +60,12 @@ export async function sendEmailCode(email: string, captchaToken?: string | null)
   const c = await loadSupabase()
   const { error } = await c.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true, ...captchaOptions(captchaToken) },
+    // `data` solo se guarda al crear la cuenta: el correo de registro ya sale en tu idioma (supabase/templates).
+    options: {
+      shouldCreateUser: true,
+      data: { locale: currentLocale() },
+      ...captchaOptions(captchaToken),
+    },
   })
   if (error) throw error
 }

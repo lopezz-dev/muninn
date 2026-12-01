@@ -1,11 +1,12 @@
 import {
   balanceBySource,
+  type DataLocale,
   type NewsItem,
   type NewsSource,
   type Project,
   relatedProjects,
 } from '@muninn/core'
-import { spokenDate } from './prompt'
+import { languageName, spokenDate } from './prompt'
 import type { ChatProvider } from './provider'
 
 /**
@@ -21,12 +22,20 @@ export interface DigestInput {
   projects: Pick<Project, 'id' | 'name'>[]
   today: string
   signal?: AbortSignal
+  /** El idioma de la cuenta: el resumen se escribe en él (ADR-0077, fase 5). Por defecto, español. */
+  locale?: DataLocale
 }
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
 /** Lo que ve el modelo: un artículo por línea, con su fuente y sus proyectos relacionados. */
-export function digestPrompt({ items, sources, projects, today }: Omit<DigestInput, 'provider'>) {
+export function digestPrompt({
+  items,
+  sources,
+  projects,
+  today,
+  locale = 'es',
+}: Omit<DigestInput, 'provider'>) {
   const source = new Map(sources.map((s) => [s.id, s.title]))
   const lines = balanceBySource(items, DIGEST_MAX_ITEMS).map((i, n) => {
     const related = relatedProjects(i, projects).map((p) => p.name)
@@ -36,7 +45,7 @@ export function digestPrompt({ items, sources, projects, today }: Omit<DigestInp
     {
       role: 'system' as const,
       content: [
-        'Eres Muninn, el asistente personal del usuario. Resume sus noticias del día en español, de tú.',
+        `Eres Muninn, el asistente personal del usuario. Resume sus noticias del día en ${languageName(locale)}, de tú.`,
         `Hoy es ${spokenDate(today)}. Sus proyectos: ${projects.map((p) => p.name).join(', ') || '(ninguno)'}.`,
         'Escribe entre 3 y 5 viñetas en Markdown («- …»), de una o dos frases cada una, con lo más importante primero.',
         'Destaca en **negrita** el tema de cada viñeta. Menciona cuándo algo tiene que ver con uno de sus proyectos.',

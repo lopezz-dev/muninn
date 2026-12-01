@@ -28,9 +28,15 @@ export function serial<T>(projectId: string, run: () => Promise<T>): Promise<T> 
   })
 }
 
+/** Escrituras guardadas sin conexión (ADR-0034, `offline-queue.ts`): también protegen lo optimista del tiempo real. */
+let queued: (key?: string) => boolean = () => false
+export const setQueuedBusy = (fn: (key?: string) => boolean) => {
+  queued = fn
+}
+
 /** ¿Hay escrituras en cola? Con clave, las de ese proyecto (o nota…); sin ella, cualquiera. */
 export const isBusy = (key?: string) =>
-  key === undefined ? pending.size > 0 : (pending.get(key)?.count ?? 0) > 0
+  queued(key) || (key === undefined ? pending.size > 0 : (pending.get(key)?.count ?? 0) > 0)
 
 const busy = isBusy
 

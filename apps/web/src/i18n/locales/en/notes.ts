@@ -90,6 +90,7 @@ export const notes = {
     saving: 'Saving…',
     dirty: 'Not saved',
     error: 'Couldn’t save',
+    pending: 'Saved on this device',
   },
   /** Barra de formato, por su `FormatCommand`. */
   tools: {
