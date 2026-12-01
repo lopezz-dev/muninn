@@ -290,6 +290,8 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
     (28 de octubre; se prueba en la fase final con el resto de Web Push)
 - [x] Panel mensual (entradas, salidas, tasa de ahorro): calculado en el core (ADR-0039), con el mes anterior, gasto por categoría y
   los últimos 6 meses; en Finanzas › Resumen y en el MCP (`finance_month_report`)
+  - [x] Ahorro, inversión y libre como la variación neta de sus cuentas en el mes ([ADR-0089](adr/0089-ahorro-inversion-y-libre-como-variacion-neta.md),
+    0.13): salen bien aunque la nómina entre en la hucha, y una línea en el Resumen dice cómo se reparte lo que no gastaste
 - [ ] (v2) Importar CSV de Imagin / conexión bancaria. Fuera de la sesión del 21–22 de octubre por alcance; el modelo ya lo admite
   (movimientos en céntimos con concepto y fecha: `parseAmount`/`centsFromEuros` en el borde)
 - [ ] Rediseño responsive en tres tamaños (teléfono, tablet y ordenador), por fases. Diseño: [lienzo «Muninn — Móvil 2.0»](https://claude.ai/artifact/2T6zpnVrJUfTU7xvBUi9zg)

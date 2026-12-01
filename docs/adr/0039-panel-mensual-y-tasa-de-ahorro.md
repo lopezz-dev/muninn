@@ -1,6 +1,6 @@
 # ADR-0039: Panel mensual calculado en el core, con la tasa de ahorro como lo que no gastas
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado en parte por ADR-0089 (qué son ahorro, inversión y libre); lo demás sigue vigente
 - **Fecha:** 2026-10-22
 - **Área:** core, ui
 
