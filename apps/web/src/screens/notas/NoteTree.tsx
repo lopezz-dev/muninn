@@ -29,6 +29,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { type ReactNode, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PendingMark } from '../../components/PendingMark'
 import { TreeItem, TreeList } from '../../components/TreeBranch'
 import { useMuninn } from '../../lib/muninn'
 import { archiveNote, createNote, moveNote, patchNote } from '../../lib/note-actions'
@@ -432,6 +433,7 @@ function Branch(props: BranchProps) {
           <span className={cn('min-w-0 flex-1 truncate', !note.title.trim() && 'text-fg-subtle')}>
             {title}
           </span>
+          <PendingMark id={note.id} />
           {note.pinned ? (
             <icons.pin
               size={12}

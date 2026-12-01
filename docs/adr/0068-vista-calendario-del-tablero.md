@@ -1,6 +1,6 @@
 # ADR-0068: Vista Calendario del tablero: arrastrar cambia solo la fecha, bandeja «Sin fecha» y móvil sin arrastre
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado en parte por ADR-0034 (sin red ya se puede arrastrar y cambiar fechas); lo demás sigue vigente
 - **Fecha:** 2026-10-30
 - **Área:** web, ui
 - **Reemplaza a:** la parte «Calendario no entra todavía» de [ADR-0030](0030-vista-lista-del-tablero.md) (la Lista sigue igual)

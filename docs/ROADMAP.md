@@ -87,9 +87,12 @@
     `localhost:5174`); el descubrimiento responde 200
   - [x] Conectar claude.ai: **funciona desde el 28 de octubre** (conector personalizado en la organización del trabajo, con registro dinámico;
     ve las 36 herramientas). Falta el iPhone → [Pruebas finales](#pruebas-finales)
-- [ ] **Escribir sin conexión:** cola de intenciones persistente, UUID del cliente, orden por ancla, conflictos y «Deshacer» sobre lo
-  pendiente. ADR-0034 **propuesto** ([#19](https://github.com/lopezz-dev/muninn/pull/19)), para revisarlo juntos antes de implementar; hoy sin red solo se puede leer
-  ([ADR-0029](adr/0029-tiempo-real-y-cache-sin-conexion.md))
+- [ ] **Escribir sin conexión** ([ADR-0034](adr/0034-escribir-sin-conexion.md), aceptado el 01-12), en dos pasos:
+  - [x] Paso 1 (0.13, [#168](https://github.com/lopezz-dev/muninn/pull/168)): cola persistente en orden, ids del cliente, ancla al mover,
+    conflictos por `base` y «Deshacer» sobre lo pendiente, para tareas, subtareas y el título y el texto de las notas; aviso en píldora,
+    marca de pendiente y lista en Ajustes › Datos. Falta probarlo en el iPhone en modo avión → [Pruebas finales](#pruebas-finales)
+  - [ ] Paso 2 (0.14): el árbol de notas (crear, mover con ancla, archivar subárbol), los comentarios y los movimientos de Finanzas, y
+    desactivar sin red lo que no va a la cola
 
 ## Pruebas finales
 
@@ -102,6 +105,15 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
 
 ### F1 · iPhone
 - [ ] Pasar la [lista de pruebas del iPhone](pruebas-iphone.md) entera (instalar, teclado de iOS, gestos del tablero, sin conexión) y corregir lo que falle
+
+### Escribir sin conexión, paso 1 ([ADR-0034](adr/0034-escribir-sin-conexion.md))
+> Probado en la demo con la red cortada a mano (crear, editar, reordenar, «Deshacer» sobre lo pendiente, «Descartar» y el texto de una
+> nota que choca). Queda lo que la demo no puede probar:
+- [ ] En el iPhone, en modo avión: crear y mover tareas, marcar subtareas y escribir en una nota; cerrar la app del todo, volver a
+  abrirla sin red (siguen ahí, con el reloj) y quitar el modo avión: «N cambios enviados» y, en el ordenador, todo igual
+- [ ] Con cuenta: editar el título de una tarea sin red en el teléfono y otro en el ordenador; al volver, gana el del teléfono y
+  «Deshacer» del aviso pone el del ordenador
+- [ ] Cerrar sesión con cambios sin enviar: sale «Cerrar sesión igualmente»
 
 ### F2 · Vista Lista ([#15](https://github.com/lopezz-dev/muninn/pull/15))
 > En el navegador (Playwright, 1440×900 y 390×844) pasa el 20 de octubre: casilla con «Deshacer», grupos plegables, filtros, sin scroll

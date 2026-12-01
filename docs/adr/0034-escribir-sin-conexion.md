@@ -1,10 +1,9 @@
 # ADR-0034: Escribir sin conexión con una cola de intenciones persistente e ids generados en el cliente
 
-- **Estado:** Propuesto (redactado el 19-10; preguntas abiertas respondidas el 21-10; **revisado el 30-11** contra lo aceptado desde
-  entonces, ver «Qué cambia en esta revisión»; no hay código)
-- **Fecha:** 2026-10-19 (revisión: 2026-11-30)
+- **Estado:** Aceptado (por Alex el 01-12-2026, tras la revisión del 30-11; el paso 1 está hecho, el paso 2 va en la 0.14)
+- **Fecha:** 2026-10-19 (revisión: 2026-11-30; aceptado: 2026-12-01)
 - **Área:** web, core
-- **Reemplazaría a:** la parte «sin red, solo lectura» de [ADR-0029](0029-tiempo-real-y-cache-sin-conexion.md) (el tiempo real y la caché de
+- **Reemplaza a:** la parte «sin red, solo lectura» de [ADR-0029](0029-tiempo-real-y-cache-sin-conexion.md) (el tiempo real y la caché de
   lectura siguen igual) y la parte de [ADR-0068](0068-vista-calendario-del-tablero.md) que desactiva el calendario sin red (`useOnline`)
 
 ## Contexto
@@ -36,7 +35,7 @@ Desde la primera redacción se han aceptado cosas que la cola tiene que contempl
 - **Segundo factor en las tablas** ([ADR-0062](0062-aal2-para-integraciones-sensibles.md)): las políticas `require_mfa` piden una sesión
   válida con `aal2`; al volver la red puede que la sesión haya caducado.
 
-## Decisión propuesta
+## Decisión
 
 ### 1. Una cola de intenciones persistente
 
@@ -177,17 +176,32 @@ cuántas eran. Si la caché de lectura caduca antes que la cola, la cola manda: 
 
 ## Consecuencias
 
-- Cambios en el core: `id` opcional en las creaciones de las entidades que van a la cola (y en los tres stores); `after` en
-  `tasks.move` y `notes.move`; comprobar `base` campo a campo en los `update` que vienen de la cola. Con tests como siempre.
-- En la web: `lib/offline-queue.ts` (diferido, como `offline.ts` y `sync.ts`), `isBusy` que mira también la cola, las acciones de
-  `task-actions`, `note-actions`, `comment-actions` y `finance-actions` pasan a encolar cuando no hay red, y `useOnline` deja de
-  desactivar lo que ya se puede hacer.
-- La cola y su reproducción necesitan tests como los de `sync.test.ts` y `offline.test.ts` (IndexedDB simulado), y probarse en un iPhone real
-  (modo avión): entra en «Pruebas finales» ([fase final](../fase-final.md)).
-- `CACHE_VERSION` sube cuando la caché empiece a incluir lo creado sin red.
+- Cambios en el core: `id` opcional en las creaciones que van a la cola (y en los stores, que lo usan si llega) y `after` al mover.
+  Reenviar una creación ya aplicada devuelve la que existe.
+- En la web, `lib/offline-queue.ts` (diferido, como `offline.ts` y `sync.ts`) **envuelve el `Muninn` de la app**: las acciones
+  (`task-actions`, `note-actions`…) no cambian, siguen siendo optimistas y llaman al core como siempre; es el envoltorio el que, sin red o
+  con algo en cola, guarda la llamada y devuelve lo que devolvería el core. `isBusy` mira también la cola.
+- La comprobación de `base` la hace la cola al reproducir, leyendo por el core (`tasks.get`, `notes.get`, `checklist.list`) justo antes de
+  escribir: el core no cambia para ello.
+- La cola y su reproducción tienen tests (`packages/core/test/offline-writes.test.ts`, `apps/web/test/offline-queue.test.ts`) y hay que
+  probarla en un iPhone real (modo avión): entra en «Pruebas finales» ([fase final](../fase-final.md)).
+- `CACHE_VERSION` no sube: la caché guarda lo creado sin red con la misma forma que lo demás.
 - La guía de usuario («sin conexión», en `docs/user/en` y `docs/user/es`) cambia en cada paso.
 - Preguntas abiertas, respondidas el 21 de octubre: los conflictos se resumen en un aviso (punto 4), las entradas caducan a los 7 días
   (punto 9) y la cola se ve en Ajustes › Datos (punto 8).
+
+### Cómo quedó el paso 1 (01-12)
+
+- Va a la cola: crear, editar, mover (también en el calendario), completar, reabrir, archivar y restaurar tareas; añadir, marcar,
+  reordenar y quitar subtareas; el título y el texto de las notas. Lo demás de la tabla del punto 5 que aún no está en la cola (el paso 2
+  y lo que nunca irá) **sigue como hoy**: se intenta, falla, se deshace y avisa «Sin conexión». Desactivarlo de antemano en cada pantalla
+  queda para el paso 2.
+- Cada pestaña guarda su cola en su propia clave de IndexedDB (`muninn-queue`, `queue:<usuario>:<pestaña>`) y, al arrancar, se queda con
+  las que dejaron las anteriores: así dos pestañas no se pisan. Si las dos siguen abiertas, algo puede enviarse dos veces; reenviar es
+  idempotente.
+- Reintento: al volver la red, al enfocar la app y, si falla, a los 30 s con espera creciente (hasta 5 min).
+- La marca de pendiente es el icono de reloj de `@muninn/ui`; la nota que espera en la cola dice «Guardada en este dispositivo».
+- El ancla `after` está en `tasks.move`; en `notes.move`, con el paso 2.
 
 ### Qué cambia en esta revisión (30-11)
 

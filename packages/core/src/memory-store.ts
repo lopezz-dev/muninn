@@ -128,9 +128,15 @@ class MemoryCollection<T extends { id: string; createdAt: string; updatedAt: str
     return this.filter([...this.rows.values()], query).map((r) => structuredClone(r))
   }
 
-  async insert(row: NewRow<T>) {
+  async insert(row: NewRow<T> & { id?: string }) {
     const ts = this.now()
-    const full = { ...row, id: crypto.randomUUID(), createdAt: ts, updatedAt: ts } as unknown as T
+    const full = {
+      ...row,
+      id: row.id ?? crypto.randomUUID(),
+      createdAt: ts,
+      updatedAt: ts,
+    } as unknown as T
+    if (this.rows.has(full.id)) throw new DuplicateError(`Ya existe ${full.id}`)
     this.rows.set(full.id, full)
     this.onChange()
     return structuredClone(full)
