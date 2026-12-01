@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { DataLocale } from './defaults'
 import { ValidationError } from './errors'
 import { assertPublicUrl, type FetchFeedOptions, fetchFeed, type ParsedFeed } from './news-feed'
 import {
@@ -38,6 +39,22 @@ export function hostOf(url: string) {
   } catch {
     return url.slice(0, 120)
   }
+}
+
+/**
+ * El texto de la nota que se crea desde un artículo: su resumen y el enlace («Read on The Verge» / «Leer en The Verge»),
+ * en el idioma de la cuenta (ADR-0077, fase 5). Se guarda tal cual en la nota.
+ */
+export function newsNoteContent(
+  item: Pick<NewsItem, 'summary' | 'url'>,
+  sourceTitle: string | null | undefined,
+  locale: DataLocale = 'en',
+) {
+  const read =
+    locale === 'es'
+      ? `Leer en ${sourceTitle || 'la fuente'}`
+      : `Read on ${sourceTitle || 'the source'}`
+  return `${item.summary ? `${item.summary}\n\n` : ''}[${read}](${item.url})`
 }
 
 const norm = (s: string) =>

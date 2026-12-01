@@ -16,7 +16,7 @@ import {
   ValidationError,
 } from '@muninn/core'
 import { z } from 'zod'
-import { type AnyTool, defineTool, pickByName } from './define'
+import { type AnyTool, defineTool, pickByName, say } from './define'
 import { isoDate, limit } from './shapes'
 
 const euros = z
@@ -142,7 +142,10 @@ const subscriptionOut = (x: Subscription) => ({
   monthlyCostText: formatEuros(monthlyCost(x)),
 })
 
-const kindName = { expense: 'Gasto', income: 'Ingreso', transfer: 'Traspaso' } as const
+const kindName = {
+  es: { expense: 'Gasto', income: 'Ingreso', transfer: 'Traspaso' },
+  en: { expense: 'Expense', income: 'Income', transfer: 'Transfer' },
+} as const
 
 /**
  * Finanzas (ADR-0037, ADR-0038, ADR-0039). Los importes entran en euros y salen en céntimos (`amount`, `balance`) y con
@@ -257,7 +260,10 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     module: 'finance',
     detail: (a) => `${a.amount} €${a.concept ? ` · ${a.concept}` : ''}`,
-    run: async ({ app, changed }, { kind, amount, account, toAccount, category, ...rest }) => {
+    run: async (
+      { app, changed, locale },
+      { kind, amount, account, toAccount, category, ...rest },
+    ) => {
       const lookup = financeLookup(app)
       const [from, to, cat] = await Promise.all([
         lookup.accountOrDefault(account),
@@ -274,7 +280,11 @@ export const financeTools: AnyTool[] = [
       })
       const [out] = await lookup.out([tx])
       changed({
-        summary: `${kindName[kind]} de ${formatEuros(tx.amount)} apuntado${tx.concept ? ` («${tx.concept}»)` : ''} en ${from.name}`,
+        summary: say(
+          locale,
+          `${kindName.es[kind]} de ${formatEuros(tx.amount)} apuntado${tx.concept ? ` («${tx.concept}»)` : ''} en ${from.name}`,
+          `${kindName.en[kind]} of ${formatEuros(tx.amount, 'en')} recorded${tx.concept ? ` (“${tx.concept}”)` : ''} in ${from.name}`,
+        ),
         undo: (m) => m.finance.transactions.archive(tx.id),
         target: finance,
       })
@@ -300,7 +310,7 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     module: 'finance',
     run: async (
-      { app, changed },
+      { app, changed, locale },
       { transactionId, amount, account, toAccount, category, ...rest },
     ) => {
       const lookup = financeLookup(app)
@@ -319,7 +329,11 @@ export const financeTools: AnyTool[] = [
         categoryId: category === null ? null : cat?.id,
       })
       changed({
-        summary: `Movimiento de ${formatEuros(tx.amount)} editado`,
+        summary: say(
+          locale,
+          `Movimiento de ${formatEuros(tx.amount)} editado`,
+          `Transaction of ${formatEuros(tx.amount, 'en')} edited`,
+        ),
         undo: (m) =>
           m.finance.transactions.update(transactionId, {
             kind: before.kind,
@@ -344,10 +358,14 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     idempotent: true,
     module: 'finance',
-    run: async ({ app, changed }, { transactionId }) => {
+    run: async ({ app, changed, locale }, { transactionId }) => {
       const tx = await app.finance.transactions.archive(transactionId)
       changed({
-        summary: `Movimiento de ${formatEuros(tx.amount)} archivado`,
+        summary: say(
+          locale,
+          `Movimiento de ${formatEuros(tx.amount)} archivado`,
+          `Transaction of ${formatEuros(tx.amount, 'en')} archived`,
+        ),
         undo: (m) => m.finance.transactions.restore(transactionId),
         target: finance,
       })
@@ -369,14 +387,14 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     module: 'finance',
     detail: (a) => a.name,
-    run: async ({ app, changed }, { initialBalance, goal, ...rest }) => {
+    run: async ({ app, changed, locale }, { initialBalance, goal, ...rest }) => {
       const a = await app.finance.accounts.create({
         ...rest,
         initialBalance: initialBalance === undefined ? undefined : signedCents(initialBalance),
         goal: goal === undefined ? undefined : centsFromEuros(goal),
       })
       changed({
-        summary: `Cuenta «${a.name}» creada`,
+        summary: say(locale, `Cuenta «${a.name}» creada`, `Account “${a.name}” created`),
         undo: (m) => m.finance.accounts.archive(a.id),
         target: finance,
       })
@@ -399,7 +417,7 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     module: 'finance',
     detail: (a) => a.account,
-    run: async ({ app, changed }, { account, initialBalance, goal, ...rest }) => {
+    run: async ({ app, changed, locale }, { account, initialBalance, goal, ...rest }) => {
       const before = await financeLookup(app).account(account)
       const a = await app.finance.accounts.update(before.id, {
         ...rest,
@@ -407,7 +425,7 @@ export const financeTools: AnyTool[] = [
         goal: goal === undefined ? undefined : goal === null ? null : centsFromEuros(goal),
       })
       changed({
-        summary: `Cuenta «${a.name}» editada`,
+        summary: say(locale, `Cuenta «${a.name}» editada`, `Account “${a.name}” edited`),
         undo: (m) =>
           m.finance.accounts.update(before.id, {
             name: before.name,
@@ -431,10 +449,10 @@ export const financeTools: AnyTool[] = [
     idempotent: true,
     module: 'finance',
     detail: (a) => a.account,
-    run: async ({ app, changed }, { account }) => {
+    run: async ({ app, changed, locale }, { account }) => {
       const a = await app.finance.accounts.archive((await financeLookup(app).account(account)).id)
       changed({
-        summary: `Cuenta «${a.name}» archivada`,
+        summary: say(locale, `Cuenta «${a.name}» archivada`, `Account “${a.name}” archived`),
         undo: (m) => m.finance.accounts.restore(a.id),
         target: finance,
       })
@@ -453,10 +471,10 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     module: 'finance',
     detail: (a) => a.name,
-    run: async ({ app, changed }, input) => {
+    run: async ({ app, changed, locale }, input) => {
       const c = await app.finance.categories.create(input)
       changed({
-        summary: `Categoría «${c.name}» creada`,
+        summary: say(locale, `Categoría «${c.name}» creada`, `Category “${c.name}” created`),
         undo: (m) => m.finance.categories.archive(c.id),
         target: finance,
       })
@@ -506,7 +524,7 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     module: 'finance',
     detail: (a) => a.name,
-    run: async ({ app, changed }, { amount, account, category, ...rest }) => {
+    run: async ({ app, changed, locale }, { amount, account, category, ...rest }) => {
       const lookup = financeLookup(app)
       const [from, categoryId] = await Promise.all([
         lookup.accountOrDefault(account),
@@ -523,7 +541,11 @@ export const financeTools: AnyTool[] = [
         categoryId,
       })
       changed({
-        summary: `Suscripción «${sub.name}» creada`,
+        summary: say(
+          locale,
+          `Suscripción «${sub.name}» creada`,
+          `Subscription “${sub.name}” created`,
+        ),
         undo: (m) => m.finance.subscriptions.archive(sub.id),
         target: finance,
       })
@@ -542,14 +564,18 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     module: 'finance',
     detail: (a) => a.subscription,
-    run: async ({ app, changed }, { subscription, amount }) => {
+    run: async ({ app, changed, locale }, { subscription, amount }) => {
       const sub = await resolveSubscription(app, subscription)
       const res = await app.finance.subscriptions.charge(sub.id, {
         expected: sub.nextDate,
         amount: amount === undefined ? undefined : centsFromEuros(amount),
       })
       changed({
-        summary: `Cobro de «${sub.name}» apuntado (${formatEuros(res.transaction.amount)})`,
+        summary: say(
+          locale,
+          `Cobro de «${sub.name}» apuntado (${formatEuros(res.transaction.amount)})`,
+          `“${sub.name}” charge recorded (${formatEuros(res.transaction.amount, 'en')})`,
+        ),
         undo: (m) =>
           m.finance.subscriptions.revert(sub.id, {
             previousDate: sub.nextDate,
@@ -571,11 +597,11 @@ export const financeTools: AnyTool[] = [
     access: 'write',
     module: 'finance',
     detail: (a) => a.subscription,
-    run: async ({ app, changed }, { subscription }) => {
+    run: async ({ app, changed, locale }, { subscription }) => {
       const sub = await resolveSubscription(app, subscription)
       const res = await app.finance.subscriptions.skip(sub.id, { expected: sub.nextDate })
       changed({
-        summary: `Cobro de «${sub.name}» saltado`,
+        summary: say(locale, `Cobro de «${sub.name}» saltado`, `“${sub.name}” charge skipped`),
         undo: (m) => m.finance.subscriptions.revert(sub.id, { previousDate: sub.nextDate }),
         target: finance,
       })
@@ -592,12 +618,16 @@ export const financeTools: AnyTool[] = [
     idempotent: true,
     module: 'finance',
     detail: (a) => a.subscription,
-    run: async ({ app, changed }, { subscription }) => {
+    run: async ({ app, changed, locale }, { subscription }) => {
       const sub = await app.finance.subscriptions.archive(
         (await resolveSubscription(app, subscription)).id,
       )
       changed({
-        summary: `Suscripción «${sub.name}» archivada`,
+        summary: say(
+          locale,
+          `Suscripción «${sub.name}» archivada`,
+          `Subscription “${sub.name}” archived`,
+        ),
         undo: (m) => m.finance.subscriptions.restore(sub.id),
         target: finance,
       })

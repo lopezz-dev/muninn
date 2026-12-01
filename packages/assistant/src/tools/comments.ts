@@ -1,6 +1,6 @@
 import { type Muninn, type NoteComment, threads } from '@muninn/core'
 import { z } from 'zod'
-import { type AnyTool, defineTool } from './define'
+import { type AnyTool, defineTool, say } from './define'
 
 // Comentarios de las notas (ADR-0079). Un hilo marcado «Para Claude» (forAgent) es un encargo para un agente.
 
@@ -73,10 +73,14 @@ export const commentTools: AnyTool[] = [
     access: 'write',
     module: 'notes',
     detail: (a) => snippet(a.quote),
-    run: async ({ app, changed }, args) => {
+    run: async ({ app, changed, locale }, args) => {
       const comment = await app.comments.create(args)
       changed({
-        summary: `Comentario en «${snippet(args.quote)}»`,
+        summary: say(
+          locale,
+          `Comentario en «${snippet(args.quote)}»`,
+          `Comment on “${snippet(args.quote)}”`,
+        ),
         undo: (m) => m.comments.archive(comment.id),
         target: { kind: 'note', id: comment.noteId },
       })
@@ -95,10 +99,10 @@ export const commentTools: AnyTool[] = [
     },
     access: 'write',
     module: 'notes',
-    run: async ({ app, changed }, args) => {
+    run: async ({ app, changed, locale }, args) => {
       const reply = await app.comments.reply(args)
       changed({
-        summary: 'Respuesta en un hilo de comentarios',
+        summary: say(locale, 'Respuesta en un hilo de comentarios', 'Reply in a comment thread'),
         undo: (m) => m.comments.archive(reply.id),
         target: { kind: 'note', id: reply.noteId },
       })
@@ -118,13 +122,15 @@ export const commentTools: AnyTool[] = [
     access: 'write',
     module: 'notes',
     idempotent: true,
-    run: async ({ app, changed }, { threadId, resolved }) => {
+    run: async ({ app, changed, locale }, { threadId, resolved }) => {
       const close = resolved ?? true
       const thread = close
         ? await app.comments.resolve(threadId)
         : await app.comments.reopen(threadId)
       changed({
-        summary: close ? 'Hilo de comentarios resuelto' : 'Hilo de comentarios reabierto',
+        summary: close
+          ? say(locale, 'Hilo de comentarios resuelto', 'Comment thread resolved')
+          : say(locale, 'Hilo de comentarios reabierto', 'Comment thread reopened'),
         undo: (m) => (close ? m.comments.reopen(threadId) : m.comments.resolve(threadId)),
         target: { kind: 'note', id: thread.noteId },
       })

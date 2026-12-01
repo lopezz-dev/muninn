@@ -19,6 +19,35 @@ async function connect() {
   return { client, call }
 }
 
+describe('servidor MCP en el idioma de la cuenta (ADR-0077, fase 5)', () => {
+  const titles = async (locale?: 'en' | 'es') => {
+    const server = createMuninnMcpServer(createMuninn(createMemoryStore(), { actor: 'mcp' }), {
+      locale,
+    })
+    const client = new Client({ name: 'test', version: '0.0.0' })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await Promise.all([server.connect(a), client.connect(b)])
+    const tools = (await client.listTools()).tools
+    return {
+      tools: Object.fromEntries(tools.map((t) => [t.name, t.title])),
+      description: client.getServerVersion()?.description,
+    }
+  }
+
+  it('títulos y descripción en inglés', async () => {
+    const en = await titles('en')
+    expect(en.tools.create_task).toBe('Create task')
+    expect(en.tools.overview).toBe('Daily overview')
+    expect(en.description).toMatch(/^Your personal operating system/)
+  })
+
+  it('en español por defecto', async () => {
+    const es = await titles()
+    expect(es.tools.create_task).toBe('Crear tarea')
+    expect(es.description).toMatch(/^Tu sistema operativo personal/)
+  })
+})
+
 describe('servidor MCP', () => {
   it('expone las herramientas esperadas', async () => {
     const { client } = await connect()

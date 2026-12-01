@@ -10,7 +10,7 @@ import type { ModuleName, Muninn } from '@muninn/core'
 import { notify } from '@muninn/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { t } from '../i18n'
+import { currentLocale, t } from '../i18n'
 import {
   type Conversation,
   loadHistory,
@@ -172,6 +172,8 @@ export function useAssistantChat({ app, provider, userKey, modules }: Options) {
           provider,
           app,
           conversationId: conv.id,
+          // La respuesta y los cambios («Tarea «X» creada») en el idioma de la cuenta (ADR-0077, fase 5).
+          locale: currentLocale(),
           tools: toolsFor(modules ? [...modules] : null),
           signal: controller.signal,
           onEvent: (e) => {

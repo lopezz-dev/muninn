@@ -288,6 +288,24 @@ export const finance: Messages<typeof en> = {
     negativeCash:
       'Efectivo por debajo de cero: lo aportado no cubre lo comprado. Apunta los traspasos a esta cuenta o ajusta su saldo inicial.',
     stalePrices: 'Hay precios más antiguos: el más viejo es del {{date}}.',
+    chart: {
+      label: 'Valor de la cartera del {{from}} al {{to}}: de {{start}} a {{end}}',
+      range: 'Periodo de la gráfica',
+      ranges: { '1w': '1S', '1m': '1M', '3m': '3M', '1y': '1A', max: 'Máx' },
+      rangeNames: {
+        '1w': 'Última semana',
+        '1m': 'Último mes',
+        '3m': 'Últimos 3 meses',
+        '1y': 'Último año',
+        max: 'Desde el principio',
+      },
+      value: 'Valor',
+      contributed: 'Aportado',
+      change: '{{amount}} · {{pct}} en el periodo',
+      hover: '{{date}} · {{value}} · aportado {{contributed}}',
+      unpriced: 'Los días sin precio de cierre cuentan por lo que costaron las posiciones.',
+      empty: 'La gráfica empieza con tu primera operación.',
+    },
     unpricedHint:
       'Las posiciones sin precio valen lo que costaron. Pon el cierre en cada posición o pídele a Claude que lo traiga de tu bróker.',
     noPositions:

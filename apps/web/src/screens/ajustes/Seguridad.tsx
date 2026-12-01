@@ -18,6 +18,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { currentLocale } from '../../i18n'
 import { timeAgo } from '../../lib/dates'
 import { rememberDeviceName } from '../../lib/device-name'
 import { notifyUndo } from '../../lib/feedback'
@@ -89,7 +90,7 @@ function RenameDialog({
       <DialogContent
         title={t('sessions.renameTitle')}
         description={t('sessions.renameDescription', {
-          device: sessionDeviceLabel(session.userAgent, session.appName),
+          device: sessionDeviceLabel(session.userAgent, session.appName, currentLocale()),
         })}
       >
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-4">
@@ -122,7 +123,7 @@ function SessionRow({ session }: { session: AccountSession }) {
   const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [renaming, setRenaming] = useState(false)
-  const kind = sessionDeviceLabel(session.userAgent, session.appName)
+  const kind = sessionDeviceLabel(session.userAgent, session.appName, currentLocale())
   const label = session.deviceName ?? kind
   const revoke = async () => {
     setBusy(true)
@@ -191,7 +192,7 @@ function AppSessionsRow({ group }: { group: AppSessions }) {
   const m = useMuninn()
   const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
-  const label = sessionDeviceLabel(null, group.appName)
+  const label = sessionDeviceLabel(null, group.appName, currentLocale())
   const revokeAll = async () => {
     setBusy(true)
     try {

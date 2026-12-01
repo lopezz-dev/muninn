@@ -5,6 +5,7 @@ import { connectAppearance } from './appearance'
 import type { AppAuthState } from './auth'
 import { loadSupabase } from './auth'
 import { connectLocale } from './locale-pref'
+import { browserLocalePatch, connectServerLocale } from './mail-locale'
 import { keys } from './queries'
 import { queryClient } from './query-client'
 
@@ -49,10 +50,15 @@ async function create(auth: AppAuthState): Promise<Muninn> {
     settings?.preferences.appearance,
   )
   // El idioma de la cuenta manda (ADR-0077); si no hay, se sube el de este dispositivo.
-  connectLocale(
-    (locale) => m.settings.update({ preferences: { locale } }),
-    settings?.preferences.locale,
-  )
+  let firstBrowser = browserLocalePatch(settings?.preferences)
+  connectLocale((locale) => {
+    // Solo en la primera escritura: `browserLocale` es el del navegador con el que se entró por primera vez.
+    const extra = firstBrowser
+    firstBrowser = {}
+    return m.settings.update({ preferences: { locale, ...extra } })
+  }, settings?.preferences.locale)
+  // Lo que sale del servidor (correos, avisos) en tu idioma: el de la cuenta en Supabase Auth y el del navegador.
+  teardown.push(connectServerLocale(client, m, settings?.preferences))
   // Cambios de otros dispositivos al momento.
   teardown.push(sync.startSync(client, auth.account.id, queryClient))
   return m

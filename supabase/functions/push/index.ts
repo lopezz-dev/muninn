@@ -17,7 +17,6 @@ import {
   listPushOwners,
   prunePushLog,
   sameSecret,
-  TEST_ALERT,
 } from './_core/muninn.js'
 
 const env = (name: string) => Deno.env.get(name) ?? ''
@@ -123,7 +122,8 @@ Deno.serve(async (req: Request) => {
     const m = await userMuninn(req)
     if (!m) return json(401, { error: 'Inicia sesión con tu cuenta de Muninn' })
     vapid()
-    return json(200, await m.push.deliver([TEST_ALERT], send))
+    // En el idioma de la cuenta (ADR-0077, fase 5).
+    return json(200, await m.push.deliver([await m.push.testAlert()], send))
   } catch (err) {
     // Los logs van al panel de Supabase (Edge Functions › push › Logs).
     console.error(err)

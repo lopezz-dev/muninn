@@ -10,7 +10,7 @@ import {
   ValidationError,
 } from '@muninn/core'
 import { z } from 'zod'
-import { type AnyTool, defineTool, isExpectedError, previousOf, UUID } from './define'
+import { type AnyTool, defineTool, isExpectedError, previousOf, say, UUID } from './define'
 import { isoDate, limit, projectRef } from './shapes'
 
 /**
@@ -226,10 +226,10 @@ export const taskTools: AnyTool[] = [
     access: 'write',
     module: 'tasks',
     detail: (a) => a.name,
-    run: async ({ app, changed }, input) => {
+    run: async ({ app, changed, locale }, input) => {
       const p = await app.projects.create(input)
       changed({
-        summary: `Proyecto «${p.name}» creado`,
+        summary: say(locale, `Proyecto «${p.name}» creado`, `Project “${p.name}” created`),
         undo: (m) => m.projects.archive(p.id),
         target: { kind: 'project', id: p.id },
       })
@@ -245,12 +245,16 @@ export const taskTools: AnyTool[] = [
     access: 'write',
     module: 'tasks',
     detail: (a) => a.title,
-    run: async ({ app, changed }, { project, column, ...rest }) => {
+    run: async ({ app, changed, locale }, { project, column, ...rest }) => {
       const p = await resolveProject(app, project)
       const columnId = column ? (await resolveColumn(app, p.id, column)).id : undefined
       const task = await app.tasks.create({ ...rest, projectId: p.id, columnId })
       changed({
-        summary: `Tarea «${task.title}» creada en ${p.name}`,
+        summary: say(
+          locale,
+          `Tarea «${task.title}» creada en ${p.name}`,
+          `Task “${task.title}” created in ${p.name}`,
+        ),
         undo: (m) => m.tasks.archive(task.id),
         target: taskTarget(task),
       })
@@ -273,7 +277,7 @@ export const taskTools: AnyTool[] = [
     access: 'write',
     module: 'tasks',
     detail: (a) => `${a.tasks.length} tareas`,
-    run: async ({ app, changed }, { project, tasks }) => {
+    run: async ({ app, changed, locale }, { project, tasks }) => {
       // Proyecto y columna se resuelven una vez por nombre: 50 tareas del mismo proyecto no son 50 búsquedas.
       const projects = new Map<string, Promise<Project>>()
       const columns = new Map<string, Promise<BoardColumn>>()
@@ -326,8 +330,8 @@ export const taskTools: AnyTool[] = [
         changed({
           summary:
             created.length === 1
-              ? `Tarea «${first.title}» creada`
-              : `${created.length} tareas creadas`,
+              ? say(locale, `Tarea «${first.title}» creada`, `Task “${first.title}” created`)
+              : say(locale, `${created.length} tareas creadas`, `${created.length} tasks created`),
           undo: async (m) => {
             for (const t of created) await m.tasks.archive(t.id)
           },
@@ -354,12 +358,12 @@ export const taskTools: AnyTool[] = [
     module: 'tasks',
     detail: (a) =>
       a.priority ? `prioridad ${a.priority}` : a.dueDate ? `fecha ${a.dueDate}` : a.title,
-    run: async ({ app, changed }, { taskId, ...patch }) => {
+    run: async ({ app, changed, locale }, { taskId, ...patch }) => {
       const before = await app.tasks.get(taskId)
       const task = await app.tasks.update(taskId, patch)
       const previous = previousOf(before, patch, taskFields)
       changed({
-        summary: `Tarea «${task.title}» editada`,
+        summary: say(locale, `Tarea «${task.title}» editada`, `Task “${task.title}” edited`),
         undo: (m) => m.tasks.update(taskId, previous),
         target: taskTarget(task),
       })
@@ -380,7 +384,7 @@ export const taskTools: AnyTool[] = [
     idempotent: true,
     module: 'tasks',
     detail: (a) => `→ ${a.column}`,
-    run: async ({ app, changed }, { taskId, column, index }) => {
+    run: async ({ app, changed, locale }, { taskId, column, index }) => {
       const task = await app.tasks.get(taskId)
       const [col, back] = await Promise.all([
         resolveColumn(app, task.projectId, column),
@@ -388,7 +392,11 @@ export const taskTools: AnyTool[] = [
       ])
       const moved = await app.tasks.move(taskId, { columnId: col.id, index })
       changed({
-        summary: `«${task.title}» movida a ${col.name}`,
+        summary: say(
+          locale,
+          `«${task.title}» movida a ${col.name}`,
+          `“${task.title}” moved to ${col.name}`,
+        ),
         undo: (m) => m.tasks.move(taskId, back),
         target: taskTarget(task),
       })
@@ -403,12 +411,12 @@ export const taskTools: AnyTool[] = [
     access: 'write',
     idempotent: true,
     module: 'tasks',
-    run: async ({ app, changed }, { taskId }) => {
+    run: async ({ app, changed, locale }, { taskId }) => {
       const task = await app.tasks.get(taskId)
       const back = await placeOf(app, task)
       const done = await app.tasks.complete(taskId)
       changed({
-        summary: `«${task.title}» completada`,
+        summary: say(locale, `«${task.title}» completada`, `“${task.title}” completed`),
         undo: (m) => m.tasks.move(taskId, back),
         target: taskTarget(task),
       })
@@ -423,10 +431,10 @@ export const taskTools: AnyTool[] = [
     access: 'write',
     idempotent: true,
     module: 'tasks',
-    run: async ({ app, changed }, { taskId }) => {
+    run: async ({ app, changed, locale }, { taskId }) => {
       const task = await app.tasks.archive(taskId)
       changed({
-        summary: `«${task.title}» archivada`,
+        summary: say(locale, `«${task.title}» archivada`, `“${task.title}” archived`),
         undo: (m) => m.tasks.restore(taskId),
         target: taskTarget(task),
       })
@@ -441,11 +449,15 @@ export const taskTools: AnyTool[] = [
     access: 'write',
     module: 'tasks',
     detail: (a) => a.title,
-    run: async ({ app, changed }, { taskId, title }) => {
+    run: async ({ app, changed, locale }, { taskId, title }) => {
       const item = await app.checklist.add(taskId, title)
       const task = await app.tasks.get(taskId)
       changed({
-        summary: `Subtarea «${item.title}» añadida a «${task.title}»`,
+        summary: say(
+          locale,
+          `Subtarea «${item.title}» añadida a «${task.title}»`,
+          `Subtask “${item.title}” added to “${task.title}”`,
+        ),
         // Quitar lo recién creado, como el «Deshacer» de la UI (ADR-0025).
         undo: (m) => m.checklist.delete(item.id),
         target: taskTarget(task),
@@ -461,10 +473,12 @@ export const taskTools: AnyTool[] = [
     access: 'write',
     idempotent: true,
     module: 'tasks',
-    run: async ({ app, changed }, { itemId, done }) => {
+    run: async ({ app, changed, locale }, { itemId, done }) => {
       const item = await app.checklist.update(itemId, { done })
       changed({
-        summary: `Subtarea «${item.title}» ${done ? 'hecha' : 'pendiente'}`,
+        summary: done
+          ? say(locale, `Subtarea «${item.title}» hecha`, `Subtask “${item.title}” done`)
+          : say(locale, `Subtarea «${item.title}» pendiente`, `Subtask “${item.title}” to do`),
         undo: (m) => m.checklist.update(itemId, { done: !done }),
       })
       return item

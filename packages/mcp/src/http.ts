@@ -109,7 +109,9 @@ export function createMcpHttpHandler(options: McpHttpOptions) {
       })
     }
 
-    const server = createMuninnMcpServer(app)
+    // Lo que ve el usuario (títulos de las herramientas) en el idioma de su cuenta (ADR-0077, fase 5).
+    const locale = await app.settings.locale().catch(() => 'en' as const)
+    const server = createMuninnMcpServer(app, { locale })
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
