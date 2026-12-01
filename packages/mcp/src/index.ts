@@ -86,7 +86,10 @@ if (process.argv.includes('--http') || process.env.MUNINN_MCP_HTTP === '1') {
   serveHttp()
 } else {
   const { store, label } = storeFromEnv()
-  const server = createMuninnMcpServer(createMuninn(store, { actor: 'mcp' }))
+  const app = createMuninn(store, { actor: 'mcp' })
+  const server = createMuninnMcpServer(app, {
+    locale: await app.settings.locale().catch(() => 'en' as const),
+  })
   await server.connect(new StdioServerTransport())
   console.error(`[muninn-mcp] listo · datos en ${label}`)
 }

@@ -8,6 +8,7 @@ import {
 } from '@muninn/assistant'
 import type { ModuleName, Muninn, Note } from '@muninn/core'
 import type { QueryClient } from '@tanstack/react-query'
+import { currentLocale } from '../i18n'
 import { assistantPrefs } from './assistant-settings'
 import { reportPrefs, savePrefs } from './morning-report-prefs'
 import { generateTodayDigest } from './news-digest'
@@ -34,6 +35,8 @@ export function generateMorningReport(
     const settings = await m.settings.get()
     const prefs = reportPrefs(settings)
     const today = m.today()
+    // En el idioma de la interfaz, que con sesión es el de la cuenta (ADR-0077, fase 5): la nota se queda así guardada.
+    const locale = currentLocale()
     if (!opts.force && (!prefs.enabled || prefs.lastDate === today)) return null
     const on = (id: ModuleName) => !opts.modules || opts.modules.has(id)
     const assistant = assistantPrefs(settings)
@@ -51,14 +54,17 @@ export function generateMorningReport(
       digest,
       generatedAt: new Date(),
       scheduledTime: prefs.time,
+      locale,
     })
     const provider =
       opts.provider ??
       createOllamaProvider({ baseUrl: assistant.ollamaUrl, model: assistant.model })
     const intro =
-      (await provider.status()).state === 'ready' ? await reportIntro(provider, body) : null
+      (await provider.status()).state === 'ready'
+        ? await reportIntro(provider, body, undefined, locale)
+        : null
     const note = await saveMorningReport(m, {
-      title: reportTitle(today),
+      title: reportTitle(today, locale),
       content: intro ? `${intro}\n\n${body}` : body,
       previousNoteId: prefs.lastNoteId,
     })

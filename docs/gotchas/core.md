@@ -261,6 +261,10 @@
     no cambia aunque cambie el tipo. Sin tipo del BCE para esa fecha, la operación se rechaza hasta que se indique.
   - El efecto divisa (`fxEffect`) es `valor × (1 − tipo final ÷ tipo inicial)` por divisa de **exposición**: el tipo va
     «por 1 EUR», así que si baja, el euro compra menos dólares y la parte en dólares sube.
+  - La evolución (`history`) no llama a `portfolio` por día: lee una vez operaciones, cierres, tipos y movimientos y recorre los
+    días. Cada punto tiene que dar lo mismo que `portfolio({ date })` (los tests lo comprueban día a día): si cambias cómo se
+    valora una posición, cámbialo en los dos (`applyTrade` ya es común). `portfolio` con una fecha pasada descuenta de lo aportado
+    los movimientos posteriores (`contributionsAt`); sin fecha, o con la de hoy, no lee nada más.
 - **Ref:** [ADR-0086](../adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md), `packages/core/src/invest.ts`
 
 ### Borrar en el store de memoria: la cascada es a mano
@@ -278,12 +282,27 @@
   «Pendiente» o la categoría «Supermercado» no la encuentra.
 - **Causa:** las columnas de un proyecto nuevo y las categorías de Finanzas se crean en un idioma (ADR-0077, `defaults.ts`). Lo
   elige `options.locale` de `createMuninn` (la web pasa el de la interfaz, `currentLocale`) y, sin él, `preferences.locale` de
-  la cuenta. Con «automático» el idioma real depende del navegador, que el servidor no conoce: ahí el core usa inglés, el idioma por
-  defecto.
+  la cuenta (`accountLocale`). Con «automático», el del navegador con el que se entró por primera vez
+  (`preferences.browserLocale`, que apunta la app); sin él, inglés.
 - **Solución:**
-  - Quien quiera las cosas en español desde Claude elige «Español» en Ajustes › Apariencia (no «Automático»).
+  - Una cuenta anterior a la fase 5 en «Automático» no tiene `browserLocale` hasta que vuelve a abrir la app: hasta entonces, inglés.
   - En los tests que resuelven columnas o categorías por su nombre en español, `createMuninn(store, { locale: () => 'es' })`.
   - Se lee al crear: cambiar de idioma no renombra lo que ya existe (son filas normales). La `key` de las categorías es la misma en
     los dos idiomas: no compares por nombre.
   - Un dato de serie nuevo va en `defaults.ts`, con su nombre en los dos idiomas.
 - **Ref:** [ADR-0077](../adr/0077-i18n-ingles-por-defecto-con-i18next.md)
+
+### Lo que sale del servidor, en el idioma de la cuenta
+
+- **Síntoma:** un aviso push, el informe de la mañana o un cambio del asistente sale en español a una cuenta en inglés (o al
+  revés); o, tras cambiar de idioma, una app conectada que ya conocías vuelve a avisar como «dispositivo nuevo».
+- **Causa:** lo que el core escribe para el usuario sin pasar por i18next (ADR-0077, fase 5) necesita el idioma explícito:
+  `app.settings.locale()` (`accountLocale`) en el core, `currentLocale()` en la web, `ToolContext.locale` en el catálogo. Y la
+  clave de `known_devices` de una app conectada es su etiqueta («Claude · app conectada»): si saliera en el idioma de la cuenta,
+  dejaría de coincidir con la guardada.
+- **Solución:**
+  - Un texto nuevo para el usuario lleva sus dos idiomas al lado (`PUSH_TEXT`, `REPORT_TEXT`, `say(locale, es, en)`), con test
+    en los dos. Lo que va al modelo (descripciones, errores, resultados) sigue en español.
+  - `loginDeviceKey` pide la etiqueta siempre en español (`sessionDeviceLabel(null, app, 'es')`); el correo usa la del idioma.
+  - Un título de herramienta nuevo va también en `TOOL_TITLES_EN` (un test avisa si falta).
+- **Ref:** [ADR-0077](../adr/0077-i18n-ingles-por-defecto-con-i18next.md), [ADR-0080](../adr/0080-aviso-por-correo-de-dispositivo-nuevo.md)

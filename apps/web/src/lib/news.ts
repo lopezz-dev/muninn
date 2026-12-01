@@ -1,4 +1,4 @@
-import type { Muninn, NewsItem, NewsSource } from '@muninn/core'
+import { type Muninn, type NewsItem, type NewsSource, newsNoteContent } from '@muninn/core'
 import { notify } from '@muninn/ui'
 import { type QueryClient, queryOptions } from '@tanstack/react-query'
 import { currentLocale, t } from '../i18n'
@@ -264,9 +264,6 @@ export async function refreshNews(m: Muninn, qc: QueryClient) {
   }
 }
 
-/**
- * Texto de la nota que se crea desde un artículo: resumen y enlace. Se guarda en la nota: sin traducir hasta la fase 5
- * del ADR-0077 (textos guardados).
- */
+/** Texto de la nota que se crea desde un artículo: resumen y enlace, en el idioma de la cuenta (ADR-0077, fase 5). */
 export const noteFromItem = (item: NewsItem, sourceTitle: string | undefined) =>
-  `${item.summary ? `${item.summary}\n\n` : ''}[Leer en ${sourceTitle ?? 'la fuente'}](${item.url})`
+  newsNoteContent(item, sourceTitle, currentLocale())

@@ -10,6 +10,7 @@ import { taskTools } from './tasks'
 
 export * from './define'
 export { resolveColumn, resolveProject } from './tasks'
+export * from './titles'
 
 /** Todas las herramientas de Muninn, en el orden en que se ofrecen. Ninguna borra de forma definitiva (ADR-0009). */
 export const catalog: AnyTool[] = [

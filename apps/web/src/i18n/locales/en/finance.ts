@@ -285,6 +285,24 @@ export const finance = {
     negativeCash:
       'Cash below zero: what you put in doesn’t cover what you bought. Log the transfers into this account, or adjust its starting balance.',
     stalePrices: 'Some prices are older: the oldest is from {{date}}.',
+    chart: {
+      label: 'Portfolio value from {{from}} to {{to}}: {{start}} to {{end}}',
+      range: 'Chart period',
+      ranges: { '1w': '1W', '1m': '1M', '3m': '3M', '1y': '1Y', max: 'Max' },
+      rangeNames: {
+        '1w': 'Last week',
+        '1m': 'Last month',
+        '3m': 'Last 3 months',
+        '1y': 'Last year',
+        max: 'Since the beginning',
+      },
+      value: 'Value',
+      contributed: 'Contributed',
+      change: '{{amount}} · {{pct}} in this period',
+      hover: '{{date}} · {{value}} · contributed {{contributed}}',
+      unpriced: 'Days without a closing price count at what the positions cost.',
+      empty: 'The chart starts with your first trade.',
+    },
     unpricedHint:
       'Positions without a price are valued at what they cost. Set the closing price in each position, or ask Claude to bring it from your broker.',
     noPositions:

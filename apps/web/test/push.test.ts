@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { deviceLabel, isIos, pushSupport, vapidKeyBytes } from '../src/lib/push'
+import { afterEach, describe, expect, it } from 'vitest'
+import { i18n } from '../src/i18n'
+import { deviceLabel, isIos, pushSupport, shownDeviceLabel, vapidKeyBytes } from '../src/lib/push'
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
@@ -57,5 +58,20 @@ describe('nombre del dispositivo', () => {
 describe('clave VAPID', () => {
   it('base64url sin relleno a bytes', () => {
     expect([...vapidKeyBytes('AQID_-8')]).toEqual([1, 2, 3, 255, 239])
+  })
+})
+
+describe('nombre guardado de un dispositivo, en el idioma de ahora (ADR-0077, fase 5)', () => {
+  afterEach(() => i18n.changeLanguage('es'))
+
+  it('solo cambian las palabras genéricas', async () => {
+    expect(shownDeviceLabel('Device · Browser')).toBe('Dispositivo · Navegador')
+    expect(shownDeviceLabel('iPhone · App')).toBe('iPhone · App')
+    expect(shownDeviceLabel('Windows · Chrome')).toBe('Windows · Chrome')
+    expect(shownDeviceLabel(null)).toBe('Dispositivo')
+    await i18n.changeLanguage('en')
+    expect(shownDeviceLabel('Dispositivo · Navegador')).toBe('Device · Browser')
+    expect(shownDeviceLabel('Mac · Safari')).toBe('Mac · Safari')
+    expect(shownDeviceLabel(undefined)).toBe('Device')
   })
 })

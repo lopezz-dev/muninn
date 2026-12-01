@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { isDataLocale } from './defaults'
 import type { LoginRecord, PendingLogin } from './login-alerts'
 import type {
   AccountSession,
@@ -1064,7 +1065,23 @@ export async function prunePushLog(client: Client, { days = 90 } = {}) {
 export async function listPendingLogins(client: Client): Promise<PendingLogin[]> {
   const { data, error } = await client.rpc('login_alert_pending')
   if (error) throw error
-  return ((data ?? []) as Row[]).map((r) => ({
+  const rows = (data ?? []) as Row[]
+  // Con el idioma en «automático», el correo va en el del navegador con el que entró (`preferences.browserLocale`), que
+  // `login_alert_pending()` no devuelve: se lee aparte, solo para esas cuentas (ADR-0077, fase 5).
+  const auto = [
+    ...new Set(rows.filter((r) => !isDataLocale(r.locale)).map((r) => r.owner_id as string)),
+  ]
+  const browser = new Map<string, string>()
+  if (auto.length) {
+    const res = await client
+      .from('user_settings')
+      .select('owner_id, browser_locale:preferences->>browserLocale')
+      .in('owner_id', auto)
+    if (res.error) throw res.error
+    for (const s of (res.data ?? []) as unknown as Row[])
+      if (isDataLocale(s.browser_locale)) browser.set(s.owner_id as string, s.browser_locale)
+  }
+  return rows.map((r) => ({
     sessionId: r.session_id as string,
     ownerId: r.owner_id as string,
     createdAt: r.created_at as string,
@@ -1073,7 +1090,9 @@ export async function listPendingLogins(client: Client): Promise<PendingLogin[]>
     appName: (r.app_name as string | null) ?? null,
     deviceName: (r.device_name as string | null) ?? null,
     email: (r.email as string | null) ?? null,
-    locale: (r.locale as string | null) ?? null,
+    locale: isDataLocale(r.locale)
+      ? r.locale
+      : (browser.get(r.owner_id as string) ?? (r.locale as string | null) ?? null),
     enabled: r.enabled !== false,
     lastEmailedAt: (r.last_emailed_at as string | null) ?? null,
   }))

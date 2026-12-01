@@ -358,7 +358,7 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
 > herramientas del MCP ([ADR-0085](adr/0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md),
 > [ADR-0086](adr/0086-inversiones-libro-de-operaciones-y-cartera-derivada.md)). Diseño:
 > [lienzo «Muninn — Inversiones»](https://claude.ai/artifact/7YFqY6PCJEQ1k6eHCz6cer), pendiente de que Alex lo revise. Los flecos
-> (gráfica de la evolución del valor y cargar las dos cuentas) van en la 0.13; Inversiones II, en la 0.18.
+> (gráfica de la evolución del valor, hecha, y cargar las dos cuentas) van en la 0.13; Inversiones II, en la 0.18.
 
 Que la cuenta de inversión enseñe lo que vale, como en el bróker, y saber cuánto de una subida o una bajada es del mercado y cuánto
 del cambio. Muninn lee y enseña: no envía órdenes ni tiene precios en tiempo real.
@@ -387,11 +387,13 @@ del cambio. Muninn lee y enseña: no envía órdenes ni tiene precios en tiempo 
   - [x] Pantalla Finanzas › Inversiones: cartera, posiciones, detalle, alta de operación (con instrumento nuevo) y cierre del día
   - [x] Panel de divisas: exposición, efecto divisa frente a mercado por semana, mes y año, y simulador
   - [x] Guías en inglés y en español ([Inversiones](user/es/15-inversiones.md))
-  - [ ] Gráfica de la evolución del valor (1D · 1S · 1M · 3M · 1A · Máx del lienzo): necesita valorar la cartera día a día
+  - [x] Gráfica de la evolución del valor (1S · 1M · 3M · 1A · Máx; sin 1D, que con cierres diarios no dice nada): `m.invest.history`
+    valora la cartera día a día con los cierres guardados y el último tipo del BCE, y `portfolio_summary` la da por semanas con
+    `history`
   - [ ] Alex: redesplegar `mcp` y cargar las posiciones iniciales de las dos cuentas de IBKR
 - [ ] **Inversiones II** (0.18): lo que se apoya en la primera
   - [ ] Sincronización automática con IBKR (informes Flex), con las dos cuentas: el conector de IBKR solo ve una
-  - [ ] Rendimiento: evolución del valor, rentabilidad por periodos y comparación con un índice
+  - [ ] Rendimiento: rentabilidad por periodos (TWR) y comparación con un índice (la evolución del valor ya está, en la 0.13)
   - [ ] Dividendos, comisiones, retenciones y ganancia realizada por lotes, con resumen anual
   - [ ] Alertas de cartera, de precio y de divisa
   - [ ] Pesos objetivo y reparto de la próxima aportación
@@ -449,7 +451,16 @@ Inglés por defecto y español con prefijo `/es`, i18next y rutas en inglés (AD
 - [x] Fase 4: guías en los dos idiomas (`docs/user/en` y `docs/user/es`, emparejadas por número), `/docs/notes` y
   `/es/docs/notas`, prerender por idioma con `hreflang`, `og:locale` y sitemap, y el aviso «Esta página también está en
   español» para quien entra sin sesión (abajo a la derecha; en el móvil, abajo)
-- [ ] Fase 5 (0.13): correos de Supabase, avisos push y lo que escriben el asistente y el MCP para el usuario
+- [ ] Fase 5 (0.13): lo que sale del servidor, en el idioma de la cuenta (`preferences.locale`; con «automático», el del
+  navegador con el que entró, `preferences.browserLocale`, o inglés; `accountLocale` del core)
+  - [x] Correos de Supabase Auth: plantillas con `{{ .Data.locale }}` (`user_metadata.locale`, que pone la app). Pegarlas en
+    el panel es un paso manual (`docs/gotchas/db.md`)
+  - [x] Avisos push (cobros y prueba) y el nombre guardado de cada dispositivo, que se enseña en el idioma de ahora
+  - [x] Informe de la mañana (texto, título de la nota y entradilla del modelo) y nota desde una noticia
+  - [x] Asistente: respuesta, cambios con «Deshacer» y títulos de las herramientas; MCP: títulos y descripción del conector.
+    Lo que va al modelo (descripciones, errores) sigue en español
+  - [x] `sessionDeviceLabel` y el aviso de dispositivo nuevo («automático» incluido)
+  - [ ] Pegar las plantillas en el panel y redesplegar `push`, `security` y `mcp` (fase final)
 
 ## Backlog
 - GitHub para varios usuarios: GitHub App con instalación por usuario en lugar de un token personal (ADR-0031, consecuencias)

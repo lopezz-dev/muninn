@@ -31,6 +31,11 @@ Las cantidades admiten decimales («1,2345»), como las fracciones de IBKR.
 - **Valor de la cartera**: efectivo + posiciones, con lo que ha cambiado desde el cierre anterior y de qué día es el precio.
 - **Ganancia**: valor − aportado, en euros y en porcentaje. **Aportado** es lo que has metido; **Efectivo**, lo que no está
   invertido.
+- **Gráfica de la evolución**: lo que valía tu cartera cada día, con lo **aportado** en línea discontinua para ver qué parte es
+  ganancia y qué parte es dinero que metiste. Elige el periodo con **1S · 1M · 3M · 1A · Máx** (Máx empieza en tu primera
+  operación) y pasa el dedo o el ratón por encima para ver un día. Arriba tienes lo que has ganado en ese periodo, sin contar
+  las aportaciones. Los días sin precio de cierre, las posiciones cuentan por lo que costaron: si solo tienes el cierre de hoy,
+  la línea va plana hasta hoy y salta al valor de hoy.
 - **Posiciones**: cantidad, último precio, cambio del día, valor, precio medio, coste, ganancia y peso en la cartera. En el
   teléfono, en lista.
 - Con varias cuentas de inversión, eliges **Todas** o una.
@@ -55,7 +60,7 @@ La exposición es una **estimación** con los pesos de cada fondo. El tipo de ca
 ## Con Claude
 
 Con el conector de Muninn ([Conectar Claude y otros](06-asistentes-ia.md)) puedes pedirle a Claude cosas como «¿cómo van mis
-inversiones?», «¿cuánto me afecta el dólar?» o «apunta que he comprado 0,5 VWCE por 84 €».
+inversiones?», «¿cómo ha ido mi cartera este año?», «¿cuánto me afecta el dólar?» o «apunta que he comprado 0,5 VWCE por 84 €».
 
 Si además tienes conectado el de tu bróker (por ejemplo, IBKR), puedes pedirle: «trae mis posiciones y los precios de cierre de IBKR
 a Muninn». Claude lee de un lado y escribe en el otro; si repites la carga, no duplica las operaciones.
@@ -63,6 +68,5 @@ a Muninn». Claude lee de un lado y escribe en el otro; si repites la carga, no 
 ## Lo que aún no hay
 
 - Precios automáticos: se ponen a mano o con Claude.
-- La gráfica de la evolución del valor en el tiempo.
 - Dividendos, ganancia realizada y lo que necesitas para la declaración.
 - Sincronizar sola con el bróker.

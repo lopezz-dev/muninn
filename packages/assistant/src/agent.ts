@@ -1,4 +1,4 @@
-import { type Muninn, withActor } from '@muninn/core'
+import { type DataLocale, type Muninn, withActor } from '@muninn/core'
 import { z } from 'zod'
 import { systemPrompt } from './prompt'
 import type { ChatMessage, ChatProvider, ToolCall, ToolSpec } from './provider'
@@ -9,6 +9,7 @@ import {
   isExpectedError,
   parametersOf,
   toolsFor,
+  toolTitle,
 } from './tools'
 
 /** Una llamada a herramienta dentro de un turno, tal como la enseña la UI. */
@@ -46,6 +47,11 @@ export interface RunOptions {
   /** Lo que se le devuelve al modelo de cada resultado, como mucho. */
   maxResultChars?: number
   system?: string
+  /**
+   * El idioma de la cuenta (ADR-0077, fase 5): el de la respuesta y el de los cambios que enseña la app («Tarea «X»
+   * creada»). Por defecto, español.
+   */
+  locale?: DataLocale
   signal?: AbortSignal
   onEvent?: (event: AssistantEvent) => void
 }
@@ -123,7 +129,7 @@ export async function runAssistant(
 
   const system: ChatMessage = {
     role: 'system',
-    content: options.system ?? systemPrompt(app.today()),
+    content: options.system ?? systemPrompt(app.today(), options.locale),
   }
   const turn: ChatMessage[] = []
   const runs: ToolRun[] = []
@@ -159,7 +165,7 @@ export async function runAssistant(
       const run: ToolRun = {
         id: `${step}.${i}`,
         name: call.name,
-        title: tool?.title ?? call.name,
+        title: tool ? toolTitle(tool, options.locale) : call.name,
         access: tool?.access ?? 'read',
         args: call.arguments,
         status: 'running',
@@ -207,6 +213,7 @@ export async function runAssistant(
         const result = await tool.run(
           {
             app,
+            locale: options.locale,
             changed: (c) => {
               const change = { ...c, tool: tool.name }
               changes.push(change)

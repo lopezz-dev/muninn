@@ -10,6 +10,7 @@ import {
   type Muninn,
   millionthsFromDecimal,
   type Portfolio,
+  type PortfolioHistoryPoint,
   type Position,
   tradeKind,
   ValidationError,
@@ -17,6 +18,27 @@ import {
 import { z } from 'zod'
 import { type AnyTool, defineTool, pickByName, UUID } from './define'
 import { isoDate, limit } from './shapes'
+
+/** Primer día del periodo de `portfolio_summary.history`, contado hacia atrás desde `to`. */
+function historyFrom(range: '1m' | '3m' | '1y' | 'max', to: string) {
+  if (range === 'max') return undefined
+  const d = new Date(`${to}T00:00:00Z`)
+  d.setUTCMonth(d.getUTCMonth() - (range === '1m' ? 1 : range === '3m' ? 3 : 12))
+  return d.toISOString().slice(0, 10)
+}
+
+/** La serie diaria, un punto por semana contando hacia atrás desde el último día (que siempre sale). */
+function weekly(points: PortfolioHistoryPoint[]) {
+  return points
+    .filter((_, i) => (points.length - 1 - i) % 7 === 0)
+    .map((pt) => ({
+      date: pt.date,
+      value: formatEuros(pt.value),
+      contributed: formatEuros(pt.contributed),
+      gain: formatEuros(pt.gain),
+      ...(pt.priced ? {} : { atCost: true }),
+    }))
+}
 
 /** «1.1214» a partir de millonésimas, sin ceros de sobra (los tipos se leen como los publica el BCE). */
 const decimal = (millionths: number) => String(millionths / FX_ONE)
@@ -191,19 +213,28 @@ export const investTools: AnyTool[] = [
       since: isoDate
         .optional()
         .describe('Desde cuándo calcular el efecto divisa; por defecto, hace 30 días'),
+      history: z
+        .enum(['1m', '3m', '1y', 'max'])
+        .optional()
+        .describe(
+          'Añade la evolución del valor en ese periodo (un punto por semana hasta `date`; max = desde la primera operación). Solo si te preguntan cómo ha ido',
+        ),
     },
     access: 'read',
     module: 'finance',
     detail: (a) => a.account,
-    run: async ({ app }, { account, date, since }) => {
+    run: async ({ app }, { account, date, since, history }) => {
       const acc = account ? await investAccount(app, account) : undefined
       const to = date ?? app.today()
       const from =
         since ??
         new Date(Date.parse(`${to}T00:00:00Z`) - 30 * 86_400_000).toISOString().slice(0, 10)
-      const [p, effect] = await Promise.all([
+      const [p, effect, series] = await Promise.all([
         app.invest.portfolio({ accountId: acc?.id, date: to }),
         app.invest.fxEffect({ from, to, accountId: acc?.id }),
+        history
+          ? app.invest.history({ accountId: acc?.id, from: historyFrom(history, to), to })
+          : null,
       ])
       const names = new Map(p.accounts.map((a) => [a.accountId, a.name]))
       return {
@@ -249,6 +280,7 @@ export const investTools: AnyTool[] = [
             })),
         },
         positions: p.positions.map((x) => positionOut(x, acc ? undefined : names.get(x.accountId))),
+        ...(series ? { history: weekly(series.points) } : {}),
         note: 'La exposición por divisa es una estimación con los pesos de cada fondo. Los precios son de cierre: mira priceDate.',
       }
     },

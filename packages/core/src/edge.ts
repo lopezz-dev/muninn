@@ -7,7 +7,6 @@
 export { ECB_URLS, FX_HISTORY_FROM, parseEcbRates, planEcbFetch } from './fx'
 export * from './github-sync'
 export { runLoginAlerts } from './login-alerts'
-export { TEST_ALERT } from './push'
 export { createMuninn } from './service'
 export {
   createSupabaseStore,

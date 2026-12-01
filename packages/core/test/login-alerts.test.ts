@@ -134,6 +134,14 @@ describe('planLoginAlerts', () => {
     )
     expect(plan[0]?.decision).toBe('known')
   })
+
+  it('la clave de una app conectada no cambia con el idioma de la cuenta (ADR-0077)', () => {
+    const app = { userAgent: 'python-httpx/0.28.1', appName: 'Claude', deviceName: null }
+    expect(loginDeviceKey(app)).toBe('Claude · app conectada')
+    const known = [{ ownerId: 'alex', deviceKey: 'Claude · app conectada' }]
+    const plan = planLoginAlerts([login({ ...app, locale: 'en' })], known)
+    expect(plan[0]?.decision).toBe('known')
+  })
 })
 
 describe('loginAlertMail', () => {
@@ -163,6 +171,23 @@ describe('loginAlertMail', () => {
     expect(mail.subject).toBe('2 sign-ins to Muninn we don’t recognise')
     expect(mail.text.match(/Device:/g)).toHaveLength(2)
     expect(mail.text.match(/IP:/g)).toHaveLength(1)
+  })
+
+  it('el tipo de dispositivo sale en el idioma del correo', () => {
+    const opts = { appUrl: 'https://app.example.com', timeZone: 'UTC' }
+    const app = { userAgent: 'python-httpx/0.28.1', appName: 'Claude' }
+    expect(loginAlertMail([login({ ...app, locale: 'en' })], opts).subject).toBe(
+      'Sign-in to Muninn: Claude · connected app',
+    )
+    expect(loginAlertMail([login({ ...app, locale: 'es' })], opts).subject).toBe(
+      'Inicio de sesión en Muninn: Claude · app conectada',
+    )
+    expect(loginAlertMail([login({ userAgent: null, locale: 'en' })], opts).text).toContain(
+      'Device: Unknown device',
+    )
+    expect(loginAlertMail([login({ userAgent: null, locale: 'es' })], opts).text).toContain(
+      'Dispositivo: Dispositivo desconocido',
+    )
   })
 
   it('escapa el HTML de lo que viene del nombre o de la app', () => {
