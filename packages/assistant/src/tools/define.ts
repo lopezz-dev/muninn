@@ -1,4 +1,10 @@
-import { type ModuleName, type Muninn, NotFoundError, ValidationError } from '@muninn/core'
+import {
+  type DataLocale,
+  type ModuleName,
+  type Muninn,
+  NotFoundError,
+  ValidationError,
+} from '@muninn/core'
 import type { z } from 'zod'
 
 /**
@@ -28,7 +34,16 @@ export interface ToolContext {
   app: Muninn
   /** Anota un cambio. El MCP lo ignora; el asistente lo enseña con «Deshacer». */
   changed(change: Omit<Change, 'tool'>): void
+  /** El idioma de la cuenta: el de `Change.summary`, que lee el usuario (ADR-0077, fase 5). Por defecto, español. */
+  locale?: DataLocale
 }
+
+/**
+ * Un texto para el usuario en su idioma: `say(locale, 'Tarea creada', 'Task created')`. Solo para lo que lee el usuario
+ * (`summary` de un cambio); lo que vuelve al modelo sigue en español.
+ */
+export const say = (locale: DataLocale | undefined, es: string, en: string) =>
+  locale === 'en' ? en : es
 
 export interface Tool<S extends z.ZodRawShape = z.ZodRawShape> {
   name: string

@@ -33,7 +33,7 @@ describe('sendEmailCode', () => {
     await sendEmailCode('tu@correo.com', 'tok-123')
     expect(signInWithOtp).toHaveBeenCalledWith({
       email: 'tu@correo.com',
-      options: { shouldCreateUser: true, captchaToken: 'tok-123' },
+      options: { shouldCreateUser: true, data: { locale: 'es' }, captchaToken: 'tok-123' },
     })
   })
 
@@ -41,7 +41,7 @@ describe('sendEmailCode', () => {
     await sendEmailCode('tu@correo.com')
     expect(signInWithOtp).toHaveBeenCalledWith({
       email: 'tu@correo.com',
-      options: { shouldCreateUser: true },
+      options: { shouldCreateUser: true, data: { locale: 'es' } },
     })
   })
 })

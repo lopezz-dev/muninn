@@ -1,10 +1,11 @@
 import type { z } from 'zod'
 import { createAccount } from './account'
-import { type DataLocale, defaultColumns, isDataLocale } from './defaults'
+import { type DataLocale, defaultColumns } from './defaults'
 import { ValidationError } from './errors'
 import { createFinance } from './finance'
 import { createFx } from './fx'
 import { createInvest } from './invest'
+import { accountLocale } from './locale'
 import { DEFAULT_SETTINGS } from './memory-store'
 import { createNews } from './news'
 import { createNoteComments } from './note-comments'
@@ -286,13 +287,12 @@ export function createMuninn(store: Store, options: MuninnOptions = {}) {
     return r.data
   }
 
+  /** El idioma de la cuenta (ADR-0077): el elegido o, con «automático», el del navegador con el que entró. */
+  const userLocale = async (): Promise<DataLocale> =>
+    accountLocale((await store.settings.get())?.preferences)
+
   /** El idioma de lo que se crea por defecto: el que diga quien llama o, si no, el de la cuenta. */
-  const dataLocale = async (): Promise<DataLocale> => {
-    const given = options.locale?.()
-    if (given) return given
-    const locale = (await store.settings.get())?.preferences.locale
-    return isDataLocale(locale) ? locale : 'en'
-  }
+  const dataLocale = async (): Promise<DataLocale> => options.locale?.() ?? userLocale()
 
   /** Tipos de cambio del BCE (ADR-0085), solo lectura. */
   const fx = createFx({ store, today, parse })
@@ -308,7 +308,7 @@ export function createMuninn(store: Store, options: MuninnOptions = {}) {
     valuation: invest.accountValues,
   })
   const news = createNews({ store, nowIso, today, parse, log })
-  const push = createPush({ store, nowIso, today, parse })
+  const push = createPush({ store, nowIso, today, parse, locale: userLocale })
   const account = createAccount({ store, parse })
 
   const must = async <T>(p: Promise<T | null>, entity: string, id: string) => {
@@ -1689,6 +1689,8 @@ export function createMuninn(store: Store, options: MuninnOptions = {}) {
     settings: {
       get: getSettings,
       update: updateSettings,
+      /** El idioma de la cuenta para lo que sale del servidor (ADR-0077, fase 5): `en` o `es`. */
+      locale: userLocale,
     },
     github: {
       applyIssue: applyGithubIssue,

@@ -159,6 +159,20 @@ Realtime. No copies este patrón para nada que escriba un usuario: eso va siempr
   sirviéndolas con Vite (`http://localhost:5173/@fs/<ruta del repo>/supabase/templates/acceso.html`).
 - **Ref:** [ADR-0022](../adr/0022-auth-y-sesion.md)
 
+### Correos de Supabase Auth en el idioma de la cuenta (paso manual)
+
+- **Síntoma:** el código de entrada llega en inglés a una cuenta en español (o al revés), o el asunto sale con
+  `{{ if … }}` a la vista.
+- **Causa:** Supabase no tiene plantillas por idioma ni las lee del repo en el proyecto alojado: hay una sola por tipo, y
+  se pega a mano. El idioma lo decide la propia plantilla con `user_metadata.locale` (`{{ .Data.locale }}`), que pone la
+  app (`sendEmailCode` al crear la cuenta y `mail-locale.ts` al entrar o cambiar de idioma). Una cuenta que no ha vuelto a
+  abrir la app desde el cambio no lo tiene y recibe el correo en inglés.
+- **Solución:** pega `acceso.html` y `registro.html` **y sus asuntos** (los de `supabase/templates/README.md`, en una
+  línea; el asunto también es una plantilla). Antes de guardar, mira la vista previa del panel: un error de sintaxis de
+  Go no se ve hasta que se envía. Para probar: Ajustes › Apariencia › Idioma en español, cierra sesión y pide el código.
+- **Ojo:** `eq .Data.locale "es"` a secas falla si la cuenta no tiene `locale`; por eso va con `with .Data` y `printf "%v"`.
+- **Ref:** [ADR-0077](../adr/0077-i18n-ingles-por-defecto-con-i18next.md)
+
 ### Activar GitHub OAuth (paso manual)
 
 - **Síntoma:** en la pantalla de entrada no sale «Continuar con GitHub».

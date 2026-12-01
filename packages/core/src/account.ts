@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { DataLocale } from './defaults'
 import {
   type AccountSession,
   type MfaEnrollment,
@@ -21,13 +22,36 @@ export function desktopDeviceName(ua: string | null | undefined): string | null 
   return (ua && /\bMuninn\/\S+ \(([^()]{1,40})\)/.exec(ua)?.[1]?.trim()) || null
 }
 
+const DEVICE_WORDS = {
+  es: {
+    connected: 'app conectada',
+    unknown: 'Dispositivo desconocido',
+    desktopFor: (os: string) => `Muninn para ${os}`,
+    desktop: 'Muninn de escritorio',
+    program: 'Programa o servidor',
+  },
+  en: {
+    connected: 'connected app',
+    unknown: 'Unknown device',
+    desktopFor: (os: string) => `Muninn for ${os}`,
+    desktop: 'Muninn desktop',
+    program: 'Program or server',
+  },
+} satisfies Record<DataLocale, unknown>
+
 /**
- * «Mac · Chrome», «iPhone · Safari», «Muninn para Windows», «Claude · app conectada»: el nombre que enseña la lista de
- * sesiones. `appName` es la app OAuth que abrió la sesión (claude.ai manda `python-httpx/…`, que no dice nada).
+ * «Mac · Chrome», «iPhone · Safari», «Muninn for Windows», «Claude · connected app»: el nombre que enseña la lista de
+ * sesiones, en el idioma que se pida (inglés por defecto, ADR-0077). `appName` es la app OAuth que abrió la sesión
+ * (claude.ai manda `python-httpx/…`, que no dice nada).
  */
-export function sessionDeviceLabel(ua: string | null | undefined, appName?: string | null): string {
-  if (appName) return `${appName} · app conectada`
-  if (!ua) return 'Dispositivo desconocido'
+export function sessionDeviceLabel(
+  ua: string | null | undefined,
+  appName?: string | null,
+  locale: DataLocale = 'en',
+): string {
+  const w = DEVICE_WORDS[locale]
+  if (appName) return `${appName} · ${w.connected}`
+  if (!ua) return w.unknown
   const os = /iPhone|iPod/.test(ua)
     ? 'iPhone'
     : /iPad/.test(ua)
@@ -45,12 +69,12 @@ export function sessionDeviceLabel(ua: string | null | undefined, appName?: stri
   // (el MCP, scripts, servidores OAuth como el de claude.ai).
   // Desde la 0.10, la app añade el nombre del equipo: `Muninn/0.10.0 (PC-ALEX)` (ADR-0081).
   if (/\bMuninn\/|Tauri/i.test(ua)) {
-    const app = os ? `Muninn para ${os}` : 'Muninn de escritorio'
+    const app = os ? w.desktopFor(os) : w.desktop
     const name = desktopDeviceName(ua)
     return name ? `${name} · ${app}` : app
   }
   if (/^node|undici|Deno|supabase-js-node|curl|python-httpx|python-requests|aiohttp/i.test(ua))
-    return 'Programa o servidor'
+    return w.program
   const browser = /Edg\//.test(ua)
     ? 'Edge'
     : /Firefox\/|FxiOS/.test(ua)
@@ -61,7 +85,7 @@ export function sessionDeviceLabel(ua: string | null | undefined, appName?: stri
           ? 'Safari'
           : null
   if (os && browser) return `${os} · ${browser}`
-  return os ?? browser ?? 'Dispositivo desconocido'
+  return os ?? browser ?? w.unknown
 }
 
 /** Las sesiones de una app conectada por OAuth, juntas en una sola fila (ADR-0081). */

@@ -164,7 +164,12 @@ follows you to all your devices; in demo mode, only on this one.
 > **Keep in mind:** the whole app and these guides are in English and Spanish. What Muninn creates for you (the columns of a
 > new project, the Finance categories, the news topics you add from the suggestions) comes out in the language you're using at
 > that moment. Changing the language later doesn't rename it, but you can rename it yourself. When Claude creates a project
-> for you, it uses the language set here; with **Automatic**, English.
+> for you, it uses the language set here; with **Automatic**, the language of the browser you first signed in with.
+>
+> What reaches you without opening the app follows this language too: the email with your sign-in code, subscription
+> charge notifications and the test notification, the email about a sign-in from a new device, the morning report, the
+> note you save from a news article, what the [Assistant](11-assistant.md) replies and the tool names you see in Claude.
+> What was already saved (yesterday's report, a note) stays as it was.
 
 > **Coming soon:** light theme.
 
