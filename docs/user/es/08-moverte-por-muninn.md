@@ -164,7 +164,12 @@ sigue a todos tus dispositivos; en modo demo, solo en este.
 > **Ten en cuenta:** toda la app y estas guías están en inglés y en español. Lo que Muninn crea por ti (las columnas de un
 > proyecto nuevo, las categorías de Finanzas, los temas de noticias que añades desde las sugerencias) sale en el idioma que
 > uses en ese momento. Cambiar de idioma después no lo renombra, pero puedes renombrarlo tú. Cuando Claude te crea un
-> proyecto, usa el idioma que elijas aquí; con **Automático**, inglés.
+> proyecto, usa el idioma que elijas aquí; con **Automático**, el del navegador con el que entraste por primera vez.
+>
+> Lo que te llega sin abrir la app también sigue este idioma: el correo con el código para entrar, los avisos de cobros
+> y la notificación de prueba, el correo de inicio de sesión desde un dispositivo nuevo, el informe de la mañana, la nota
+> que guardas desde una noticia, lo que te contesta el [Asistente](11-asistente.md) y los nombres de las herramientas que
+> ves en Claude. Lo que ya estaba guardado (un informe de ayer, una nota) se queda como estaba.
 
 > **Próximamente:** tema claro.
 

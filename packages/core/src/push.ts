@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { DataLocale } from './defaults'
 import { formatEuros } from './finance'
 import {
   isPushServiceUrl,
@@ -14,6 +15,8 @@ export interface PushContext {
   nowIso: () => string
   today: () => string
   parse: <S extends z.ZodType>(schema: S, value: unknown) => z.output<S>
+  /** El idioma de la cuenta (ADR-0077): los avisos se escriben en él. Por defecto, inglés. */
+  locale?: () => Promise<DataLocale>
 }
 
 /** Un aviso listo para enviar: lo que lee `push-sw.js` (`title`, `body`, `url`, `tag`) y su clave en `push_log`. */
@@ -40,27 +43,55 @@ export const isGone = (status: number) => status === 404 || status === 410
 
 export const SUBSCRIPTIONS_URL = '/finance?view=subscriptions'
 
-/** El aviso de «Probar» en Ajustes › Notificaciones. Sin clave: no se apunta en `push_log`. */
-export const TEST_ALERT: PushAlert = {
+/** Los textos de los avisos en cada idioma (ADR-0077, fase 5). */
+const PUSH_TEXT = {
+  es: {
+    test: 'Los avisos funcionan en este dispositivo.',
+    chargeTitle: 'Próximo cobro',
+    today: 'Hoy',
+    tomorrow: 'Mañana',
+    inDays: (n: number) => `En ${n} días`,
+    charge: (when: string, name: string, amount: string) => `${when} te cobran ${name} · ${amount}`,
+  },
+  en: {
+    test: 'Notifications work on this device.',
+    chargeTitle: 'Upcoming charge',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    inDays: (n: number) => `In ${n} days`,
+    charge: (when: string, name: string, amount: string) =>
+      `${when}: ${name} charges you ${amount}`,
+  },
+} satisfies Record<DataLocale, unknown>
+
+/** El aviso de «Probar» en Ajustes › Notificaciones, en el idioma de la cuenta. Sin clave: no se apunta en `push_log`. */
+export const testAlert = (locale: DataLocale = 'en'): PushAlert => ({
   key: '',
   title: 'Muninn',
-  body: 'Los avisos funcionan en este dispositivo.',
+  body: PUSH_TEXT[locale].test,
   url: '/settings/notifications',
   tag: 'test',
-}
+})
 
-/** «Hoy», «Mañana» o «En 3 días»: cuándo es el cobro, para el texto del aviso. */
-export function whenText(daysUntil: number) {
-  if (daysUntil <= 0) return 'Hoy'
-  if (daysUntil === 1) return 'Mañana'
-  return `En ${daysUntil} días`
+/** «Hoy», «Mañana» o «En 3 días» («Today», «Tomorrow», «In 3 days»): cuándo es el cobro, para el texto del aviso. */
+export function whenText(daysUntil: number, locale: DataLocale = 'en') {
+  const t = PUSH_TEXT[locale]
+  if (daysUntil <= 0) return t.today
+  if (daysUntil === 1) return t.tomorrow
+  return t.inDays(daysUntil)
 }
 
 /**
  * Avisos push (ADR-0040): los dispositivos de este usuario y los avisos de cobro que tocan. Enviar lo hace la Edge
  * Function `push` (con la clave privada VAPID); aquí solo se decide qué y a quién.
  */
-export function createPush({ store, nowIso, today, parse }: PushContext) {
+export function createPush({
+  store,
+  nowIso,
+  today,
+  parse,
+  locale = async () => 'en',
+}: PushContext) {
   const devices = () => store.pushDevices.list()
 
   /** Guarda (o refresca) la suscripción de este navegador. Volver a activar en el mismo dispositivo no duplica. */
@@ -103,10 +134,12 @@ export function createPush({ store, nowIso, today, parse }: PushContext) {
       .map((s) => ({ s, daysUntil: daysBetween(t0, s.nextDate) }))
       .filter(({ s, daysUntil }) => daysUntil >= 0 && daysUntil <= s.remindDays)
     if (!due.length) return []
+    const lang = await locale()
+    const t = PUSH_TEXT[lang]
     const alerts = due.map(({ s, daysUntil }) => ({
       key: `charge:${s.id}:${s.nextDate}`,
-      title: 'Próximo cobro',
-      body: `${whenText(daysUntil)} te cobran ${s.name} · ${formatEuros(s.amount)}`,
+      title: t.chargeTitle,
+      body: t.charge(whenText(daysUntil, lang), s.name, formatEuros(s.amount, lang)),
       url: SUBSCRIPTIONS_URL,
       tag: `charge:${s.id}`,
     }))
@@ -150,6 +183,9 @@ export function createPush({ store, nowIso, today, parse }: PushContext) {
     return summary
   }
 
+  /** El aviso de prueba en el idioma de la cuenta: lo envía la Edge Function `push` (`/push/test`). */
+  const testAlertForAccount = async () => testAlert(await locale())
+
   /** Aviso de prueba a todos tus dispositivos. Sin la función `push` (modo demo), no hay con qué enviarlo. */
   const canTest = () => Boolean(store.pushDelivery)
   async function test() {
@@ -166,6 +202,7 @@ export function createPush({ store, nowIso, today, parse }: PushContext) {
     chargeAlerts,
     markSent,
     deliver,
+    testAlert: testAlertForAccount,
     canTest,
     test,
   }

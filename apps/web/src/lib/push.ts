@@ -98,6 +98,30 @@ export function deviceLabel(ua: string, maxTouchPoints = 0, standalone = false) 
   return `${os} · ${browser}`
 }
 
+/** Las palabras genéricas de `deviceLabel`, en cualquiera de los dos idiomas. */
+const GENERIC_DEVICE: Record<string, 'push.device' | 'push.browser' | 'push.app'> = {
+  Device: 'push.device',
+  Dispositivo: 'push.device',
+  Browser: 'push.browser',
+  Navegador: 'push.browser',
+  App: 'push.app',
+}
+
+/**
+ * El nombre guardado de un dispositivo, en el idioma de ahora: `label` se guarda en el idioma en que se activó («Windows ·
+ * Navegador»), y solo sus palabras genéricas cambian con el idioma (ADR-0077, fase 5). `null` → «Dispositivo».
+ */
+export function shownDeviceLabel(label: string | null | undefined) {
+  if (!label) return t('push.device')
+  return label
+    .split(' · ')
+    .map((part) => {
+      const key = GENERIC_DEVICE[part]
+      return key ? t(key) : part
+    })
+    .join(' · ')
+}
+
 /** La clave VAPID en base64url, como la pide `pushManager.subscribe`. */
 export function vapidKeyBytes(base64url: string) {
   const padded = base64url

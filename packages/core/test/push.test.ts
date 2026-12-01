@@ -3,7 +3,7 @@ import {
   createMemoryStore,
   createMuninn,
   type PushSender,
-  TEST_ALERT,
+  testAlert,
   ValidationError,
   whenText,
 } from '../src'
@@ -115,7 +115,7 @@ describe('dispositivos', () => {
       lastSeenAt: clock.toISOString(),
     })
     let calls = 0
-    const res = await push.deliver([TEST_ALERT], async () => {
+    const res = await push.deliver([testAlert()], async () => {
       calls++
       return 201
     })
@@ -149,7 +149,8 @@ describe('avisos de cobro', () => {
   }
 
   it('avisa de los cobros dentro de sus días de aviso, con texto y enlace', async () => {
-    const { push, make } = await withSubscriptions()
+    const { app, push, make } = await withSubscriptions()
+    await app.settings.update({ preferences: { locale: 'es' } })
     const vercel = await make('Vercel Pro', '2026-10-29', 3, 2000)
     await make('Spotify', '2026-10-28')
     await make('Dominio', '2026-11-20')
@@ -164,6 +165,39 @@ describe('avisos de cobro', () => {
       tag: `charge:${vercel.id}`,
       title: 'Próximo cobro',
       url: '/finance?view=subscriptions',
+    })
+  })
+
+  it('en inglés si la cuenta está en inglés o en «automático» sin idioma del navegador (ADR-0077)', async () => {
+    const { app, push, make } = await withSubscriptions()
+    await make('Vercel Pro', '2026-10-29', 3, 2000)
+    await make('Spotify', '2026-10-31')
+    const english = [
+      'Tomorrow: Vercel Pro charges you €20.00',
+      'In 3 days: Spotify charges you €9.99',
+    ]
+    const bodies = async () => (await push.chargeAlerts()).map((a) => a.body.replace(/\s/g, ' '))
+    expect(await bodies()).toEqual(english)
+    expect((await push.chargeAlerts())[0]?.title).toBe('Upcoming charge')
+    await app.settings.update({ preferences: { locale: 'en' } })
+    expect(await bodies()).toEqual(english)
+    // «Automático»: el idioma del navegador con el que entró.
+    await app.settings.update({ preferences: { locale: 'auto', browserLocale: 'es' } })
+    expect(await bodies()).toEqual([
+      'Mañana te cobran Vercel Pro · 20,00 €',
+      'En 3 días te cobran Spotify · 9,99 €',
+    ])
+  })
+
+  it('el aviso de prueba sale en el idioma de la cuenta', async () => {
+    const { app, push } = setup()
+    expect(await push.testAlert()).toMatchObject({ body: 'Notifications work on this device.' })
+    await app.settings.update({ preferences: { locale: 'es' } })
+    expect(await push.testAlert()).toMatchObject({
+      key: '',
+      title: 'Muninn',
+      body: 'Los avisos funcionan en este dispositivo.',
+      tag: 'test',
     })
   })
 
@@ -219,12 +253,15 @@ describe('avisos de cobro', () => {
     })
     expect(await push.chargeAlerts()).toHaveLength(1)
     // El de prueba no lleva clave: no se apunta.
-    expect(await push.deliver([TEST_ALERT], async () => 201)).toMatchObject({ sent: 1 })
+    expect(await push.deliver([testAlert()], async () => 201)).toMatchObject({ sent: 1 })
   })
 
   it('texto de cuándo', () => {
-    expect(whenText(0)).toBe('Hoy')
-    expect(whenText(1)).toBe('Mañana')
-    expect(whenText(4)).toBe('En 4 días')
+    expect(whenText(0, 'es')).toBe('Hoy')
+    expect(whenText(1, 'es')).toBe('Mañana')
+    expect(whenText(4, 'es')).toBe('En 4 días')
+    expect(whenText(0)).toBe('Today')
+    expect(whenText(1, 'en')).toBe('Tomorrow')
+    expect(whenText(4, 'en')).toBe('In 4 days')
   })
 })

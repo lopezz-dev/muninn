@@ -1,4 +1,6 @@
 import { desktopDeviceName, sessionDeviceLabel } from './account'
+import type { DataLocale } from './defaults'
+import { intlLocaleOf, toDataLocale } from './locale'
 
 /**
  * Aviso por correo al entrar desde un dispositivo sin nombre o nuevo (ADR-0080). Lo ejecuta el cron de la Edge Function
@@ -84,10 +86,12 @@ const DAY_MS = 86_400_000
 export function loginDeviceKey(
   login: Pick<PendingLogin, 'userAgent' | 'appName' | 'deviceName'>,
 ): string | null {
+  // La de una app conectada, siempre en español («Claude · app conectada»): es la clave ya guardada en `known_devices`, y
+  // si cambiara con el idioma de la cuenta, esa app volvería a avisar como nueva.
   const name =
     login.deviceName?.trim() ||
     desktopDeviceName(login.userAgent) ||
-    (login.appName ? sessionDeviceLabel(null, login.appName) : null)
+    (login.appName ? sessionDeviceLabel(null, login.appName, 'es') : null)
   return name ? name.slice(0, 120) : null
 }
 
@@ -140,8 +144,8 @@ const escapeHtml = (s: string) =>
   )
 
 /** «Portátil del curro (Windows · Chrome)», o solo el tipo si no tiene nombre. */
-const describe = (login: PendingLogin) => {
-  const kind = sessionDeviceLabel(login.userAgent, login.appName)
+const describe = (login: PendingLogin, locale: DataLocale) => {
+  const kind = sessionDeviceLabel(login.userAgent, login.appName, locale)
   const name = login.deviceName?.trim()
   return name ? `${name} (${kind})` : kind
 }
@@ -156,8 +160,9 @@ export function loginAlertMail(
 ): LoginAlertMail {
   const first = logins[0]
   if (!first) throw new Error('Sin sesiones de las que avisar')
-  const es = first.locale?.toLowerCase().startsWith('es') ?? false
-  const fmt = new Intl.DateTimeFormat(es ? 'es-ES' : 'en-GB', {
+  const locale = toDataLocale(first.locale)
+  const es = locale === 'es'
+  const fmt = new Intl.DateTimeFormat(intlLocaleOf(locale), {
     dateStyle: 'full',
     timeStyle: 'short',
     timeZone,
@@ -168,7 +173,7 @@ export function loginAlertMail(
     ? {
         subject: many
           ? `${logins.length} inicios de sesión en Muninn que no reconocemos`
-          : `Inicio de sesión en Muninn: ${describe(first)}`,
+          : `Inicio de sesión en Muninn: ${describe(first, locale)}`,
         intro: many
           ? 'Alguien ha entrado en tu cuenta de Muninn desde dispositivos que no reconocemos:'
           : 'Alguien ha entrado en tu cuenta de Muninn desde un dispositivo que no reconocemos:',
@@ -183,7 +188,7 @@ export function loginAlertMail(
     : {
         subject: many
           ? `${logins.length} sign-ins to Muninn we don’t recognise`
-          : `Sign-in to Muninn: ${describe(first)}`,
+          : `Sign-in to Muninn: ${describe(first, locale)}`,
         intro: many
           ? 'Someone signed in to your Muninn account from devices we don’t recognise:'
           : 'Someone signed in to your Muninn account from a device we don’t recognise:',
@@ -197,7 +202,7 @@ export function loginAlertMail(
         footer: 'We send at most one alert a day. You can turn them off in Settings › Account.',
       }
   const blocks = logins.map((l) => [
-    [t.device, describe(l)] as [string, string],
+    [t.device, describe(l, locale)] as [string, string],
     [t.when, fmt.format(new Date(l.createdAt))] as [string, string],
     ...(l.ip ? [[t.ip, l.ip] as [string, string]] : []),
   ])

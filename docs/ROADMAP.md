@@ -449,7 +449,16 @@ Inglés por defecto y español con prefijo `/es`, i18next y rutas en inglés (AD
 - [x] Fase 4: guías en los dos idiomas (`docs/user/en` y `docs/user/es`, emparejadas por número), `/docs/notes` y
   `/es/docs/notas`, prerender por idioma con `hreflang`, `og:locale` y sitemap, y el aviso «Esta página también está en
   español» para quien entra sin sesión (abajo a la derecha; en el móvil, abajo)
-- [ ] Fase 5 (0.13): correos de Supabase, avisos push y lo que escriben el asistente y el MCP para el usuario
+- [ ] Fase 5 (0.13): lo que sale del servidor, en el idioma de la cuenta (`preferences.locale`; con «automático», el del
+  navegador con el que entró, `preferences.browserLocale`, o inglés; `accountLocale` del core)
+  - [x] Correos de Supabase Auth: plantillas con `{{ .Data.locale }}` (`user_metadata.locale`, que pone la app). Pegarlas en
+    el panel es un paso manual (`docs/gotchas/db.md`)
+  - [x] Avisos push (cobros y prueba) y el nombre guardado de cada dispositivo, que se enseña en el idioma de ahora
+  - [x] Informe de la mañana (texto, título de la nota y entradilla del modelo) y nota desde una noticia
+  - [x] Asistente: respuesta, cambios con «Deshacer» y títulos de las herramientas; MCP: títulos y descripción del conector.
+    Lo que va al modelo (descripciones, errores) sigue en español
+  - [x] `sessionDeviceLabel` y el aviso de dispositivo nuevo («automático» incluido)
+  - [ ] Pegar las plantillas en el panel y redesplegar `push`, `security` y `mcp` (fase final)
 
 ## Backlog
 - GitHub para varios usuarios: GitHub App con instalación por usuario en lugar de un token personal (ADR-0031, consecuencias)

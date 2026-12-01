@@ -1,12 +1,14 @@
 import {
+  type DataLocale,
   formatEuros,
+  intlLocaleOf,
   type Muninn,
   type NewsDigest,
   type OverviewReport,
   type UpcomingCharge,
   withActor,
 } from '@muninn/core'
-import { spokenDate } from './prompt'
+import { languageName } from './prompt'
 import type { ChatProvider } from './provider'
 
 /**
@@ -26,20 +28,61 @@ export interface MorningReportData {
   generatedAt: Date
   scheduledTime: string
   timeZone?: string
+  /** El idioma de la cuenta: el del informe (ADR-0077, fase 5). Por defecto, español. */
+  locale?: DataLocale
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+/** Los textos fijos del informe en cada idioma (ADR-0077, fase 5): la nota se guarda en el idioma de la cuenta. */
+const REPORT_TEXT = {
+  es: {
+    title: 'Informe de la mañana',
+    late: (at: string, scheduled: string) =>
+      `_Hecho a las ${at}: a las ${scheduled} el ordenador estaba apagado o Muninn cerrado._`,
+    done: (at: string, date: string) => `_Hecho a las ${at}, ${date}._`,
+    tasks: 'Tareas',
+    nothing: 'Nada para hoy ni vencido. Buen momento para adelantar algo.',
+    overdue: 'Vencidas',
+    since: (date: string) => `desde el ${date}`,
+    dueToday: 'Para hoy',
+    inProgress: 'En curso',
+    charges: 'Cobros próximos',
+    noCharges: 'Ningún cobro de suscripciones en los próximos días.',
+    news: 'Noticias',
+    when: (days: number) =>
+      days < 0
+        ? `vencido hace ${-days} ${days === -1 ? 'día' : 'días'}`
+        : days === 0
+          ? 'hoy'
+          : days === 1
+            ? 'mañana'
+            : `en ${days} días`,
+  },
+  en: {
+    title: 'Morning report',
+    late: (at: string, scheduled: string) =>
+      `_Made at ${at}: at ${scheduled} the computer was off or Muninn was closed._`,
+    done: (at: string, date: string) => `_Made at ${at}, ${date}._`,
+    tasks: 'Tasks',
+    nothing: 'Nothing due today or overdue. A good moment to get ahead on something.',
+    overdue: 'Overdue',
+    since: (date: string) => `since ${date}`,
+    dueToday: 'Due today',
+    inProgress: 'In progress',
+    charges: 'Upcoming charges',
+    noCharges: 'No subscription charges in the next few days.',
+    news: 'News',
+    when: (days: number) =>
+      days < 0
+        ? `overdue by ${-days} ${days === -1 ? 'day' : 'days'}`
+        : days === 0
+          ? 'today'
+          : days === 1
+            ? 'tomorrow'
+            : `in ${days} days`,
+  },
+} satisfies Record<DataLocale, unknown>
 
-const when = (days: number) =>
-  days < 0
-    ? `vencido hace ${plural(-days, 'día', 'días')}`
-    : days === 0
-      ? 'hoy'
-      : days === 1
-        ? 'mañana'
-        : `en ${days} días`
-
-/** «08:30» en la zona del usuario. */
+/** «08:30» en la zona del usuario (igual en los dos idiomas). */
 export function clockOf(d: Date, timeZone?: string) {
   return new Intl.DateTimeFormat('es-ES', {
     hour: '2-digit',
@@ -56,69 +99,80 @@ export function minutesLate(scheduled: string, actual: string) {
   return ah * 60 + am - (sh * 60 + sm)
 }
 
-/** «19 oct» de una fecha `AAAA-MM-DD`. */
-export function shortDate(iso: string) {
-  return new Intl.DateTimeFormat('es-ES', {
+const atNoon = (iso: string) => new Date(`${iso}T12:00:00Z`)
+
+/** «19 oct» / «19 Oct» de una fecha `AAAA-MM-DD`. */
+export function shortDate(iso: string, locale: DataLocale = 'es') {
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
-  }).format(new Date(`${iso}T12:00:00Z`))
+  }).format(atNoon(iso))
 }
 
-export function reportTitle(today: string) {
-  const d = new Date(`${today}T12:00:00Z`)
-  const day = new Intl.DateTimeFormat('es-ES', {
+/** «jueves, 22 de octubre de 2026» / «Thursday 22 October 2026». */
+function longDate(iso: string, locale: DataLocale) {
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(atNoon(iso))
+}
+
+/** El título de la nota: «Informe de la mañana · jueves, 22 oct» / «Morning report · Thursday 22 Oct». */
+export function reportTitle(today: string, locale: DataLocale = 'es') {
+  const day = new Intl.DateTimeFormat(intlLocaleOf(locale), {
     weekday: 'long',
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
-  }).format(d)
-  return `Informe de la mañana · ${day}`
+  }).format(atNoon(today))
+  return `${REPORT_TEXT[locale].title} · ${day}`
 }
 
 /** El cuerpo del informe, solo con datos. Las secciones de módulos desactivados no salen. */
 export function buildMorningReport(data: MorningReportData): string {
+  const locale = data.locale ?? 'es'
+  const t = REPORT_TEXT[locale]
   const out: string[] = []
   const at = clockOf(data.generatedAt, data.timeZone)
   const late = minutesLate(data.scheduledTime, at)
-  out.push(
-    late > 15
-      ? `_Hecho a las ${at}: a las ${data.scheduledTime} el ordenador estaba apagado o Muninn cerrado._`
-      : `_Hecho a las ${at}, ${spokenDate(data.today).replace(/ \(.*\)$/, '')}._`,
-  )
+  out.push(late > 15 ? t.late(at, data.scheduledTime) : t.done(at, longDate(data.today, locale)))
 
   if (data.overview) {
     const o = data.overview
-    out.push('', '## Tareas')
+    out.push('', `## ${t.tasks}`)
     if (!o.dueToday.length && !o.overdue.length && !o.inProgress.length) {
-      out.push('Nada para hoy ni vencido. Buen momento para adelantar algo.')
+      out.push(t.nothing)
     }
     if (o.overdue.length) {
-      out.push('', `**Vencidas (${o.overdue.length})**`)
-      for (const t of o.overdue.slice(0, 8))
+      out.push('', `**${t.overdue} (${o.overdue.length})**`)
+      for (const task of o.overdue.slice(0, 8))
         out.push(
-          `- ${t.title} · ${t.projectName}${t.dueDate ? ` · desde el ${shortDate(t.dueDate)}` : ''}`,
+          `- ${task.title} · ${task.projectName}${task.dueDate ? ` · ${t.since(shortDate(task.dueDate, locale))}` : ''}`,
         )
     }
     if (o.dueToday.length) {
-      out.push('', `**Para hoy (${o.dueToday.length})**`)
-      for (const t of o.dueToday.slice(0, 8)) out.push(`- ${t.title} · ${t.projectName}`)
+      out.push('', `**${t.dueToday} (${o.dueToday.length})**`)
+      for (const task of o.dueToday.slice(0, 8)) out.push(`- ${task.title} · ${task.projectName}`)
     }
     if (o.inProgress.length) {
-      out.push('', `**En curso (${o.inProgress.length})**`)
-      for (const t of o.inProgress.slice(0, 5)) out.push(`- ${t.title} · ${t.projectName}`)
+      out.push('', `**${t.inProgress} (${o.inProgress.length})**`)
+      for (const task of o.inProgress.slice(0, 5)) out.push(`- ${task.title} · ${task.projectName}`)
     }
   }
 
   if (data.charges) {
-    out.push('', '## Cobros próximos')
-    if (!data.charges.length) out.push('Ningún cobro de suscripciones en los próximos días.')
+    out.push('', `## ${t.charges}`)
+    if (!data.charges.length) out.push(t.noCharges)
     for (const c of data.charges)
-      out.push(`- ${c.name} · ${formatEuros(c.amount)} · ${when(c.daysUntil)}`)
+      out.push(`- ${c.name} · ${formatEuros(c.amount, locale)} · ${t.when(c.daysUntil)}`)
   }
 
   if (data.digest) {
-    out.push('', '## Noticias', data.digest.content.trim())
+    out.push('', `## ${t.news}`, data.digest.content.trim())
   }
   return out.join('\n')
 }
@@ -131,6 +185,7 @@ export async function reportIntro(
   provider: ChatProvider,
   body: string,
   timeoutMs = 60_000,
+  locale: DataLocale = 'es',
 ): Promise<string | null> {
   const signal = AbortSignal.timeout(timeoutMs)
   let text = ''
@@ -140,8 +195,7 @@ export async function reportIntro(
       messages: [
         {
           role: 'system',
-          content:
-            'Eres Muninn, el asistente personal del usuario. Con su informe de la mañana, escribe UNA o DOS frases en español, de tú, con lo más importante del día (lo urgente primero). Sin saludos largos ni listas, y sin inventar nada que no esté en el informe.',
+          content: `Eres Muninn, el asistente personal del usuario. Con su informe de la mañana, escribe UNA o DOS frases en ${languageName(locale)}, de tú, con lo más importante del día (lo urgente primero). Sin saludos largos ni listas, y sin inventar nada que no esté en el informe.`,
         },
         { role: 'user', content: body },
       ],
