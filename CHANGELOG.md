@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.13.0](https://github.com/lopezz-dev/muninn/compare/v0.12.0...v0.13.0) (2026-12-01)
+
+
+### Features
+
+* **core,mcp:** i18n fase 5, lo que sale del servidor en el idioma de la cuenta ([45f6019](https://github.com/lopezz-dev/muninn/commit/45f60195d17847bf4fb365bc55d59792f0edd5b1))
+* **core,mcp:** i18n fase 5, lo que sale del servidor en el idioma de la cuenta ([eb592b5](https://github.com/lopezz-dev/muninn/commit/eb592b5ced104fac27780a97189bfd7fe04f6597))
+* **core,web:** ahorro, inversión y libre como variación neta de sus cuentas (ADR-0089) ([4ba0c1f](https://github.com/lopezz-dev/muninn/commit/4ba0c1fe269a45c9f5e56f9f2b0cd92b968b281a))
+* **core,web:** ahorro, inversión y libre como variación neta de sus cuentas (ADR-0089) ([6948195](https://github.com/lopezz-dev/muninn/commit/69481954d82f946ebb73f640ab382ae4f58e2882))
+* **core,web:** aviso de las divisas sin tipo del BCE ([d7d48dd](https://github.com/lopezz-dev/muninn/commit/d7d48dd9acd769f047dbdb9f521be3f11b635801))
+* **core,web:** aviso de las divisas sin tipo del BCE ([5354021](https://github.com/lopezz-dev/muninn/commit/5354021d9d1d7c491fb2f1e334064bcb5ffda25a))
+* **core,web:** escribir sin conexión, paso 1 (ADR-0034) ([e9f9d2a](https://github.com/lopezz-dev/muninn/commit/e9f9d2ab404854ff8abffb6dec8c33924ae7476a))
+* **core,web:** escribir sin conexión, paso 1 (ADR-0034) ([c3630f2](https://github.com/lopezz-dev/muninn/commit/c3630f20a61352b5f5da7053cb35e4c7238adf8d))
+* **core,web:** evolución del valor de la cartera ([3b13380](https://github.com/lopezz-dev/muninn/commit/3b1338077f492b95e7dcdeae3c0cebde98d97c89))
+* **core,web:** evolución del valor de la cartera ([5033b22](https://github.com/lopezz-dev/muninn/commit/5033b222a9ce3b58c7821033514d65978c3eab9d))
+
+
+### Bug Fixes
+
+* **db:** reparar el historial de las migraciones aplicadas a mano (Supabase Preview) ([b9cc630](https://github.com/lopezz-dev/muninn/commit/b9cc63020c5bc17a292f854a5441098588d0574e))
+* **db:** reparar el historial de las migraciones aplicadas a mano (Supabase Preview) ([3f83f36](https://github.com/lopezz-dev/muninn/commit/3f83f3676c001b5ebb8c7bba70caec1607a7509b))
+
 ## [0.12.0](https://github.com/lopezz-dev/muninn/compare/v0.11.0...v0.12.0) (2026-11-30)
 
 
