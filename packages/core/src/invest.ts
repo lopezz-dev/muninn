@@ -170,6 +170,11 @@ export interface FxEffect {
   /** Lo que movió el cambio, por divisa de exposición y en total. */
   byCurrency: { currency: string; exposureEur: number; change: number | null; effect: number }[]
   fxEffect: number
+  /**
+   * Divisas de exposición sin tipo del BCE al principio o al final (TWD, SAR…): su efecto no se cuenta (queda en el de
+   * mercado). Con lo que pesan, para avisarlo; de más a menos.
+   */
+  missing: { currency: string; exposureEur: number }[]
   /** Variación − compras netas − efecto divisa. */
   marketEffect: number
 }
@@ -779,6 +784,9 @@ export function createInvest({ store, actor, nowIso, today, parse, log, fx }: In
       }
     })
     const effect = byCurrency.reduce((s, c) => s + c.effect, 0)
+    const missing = byCurrency
+      .filter((c) => c.change === null && c.exposureEur > 0)
+      .map((c) => ({ currency: c.currency, exposureEur: c.exposureEur }))
     const delta = end.totals.positionsValue - start.totals.positionsValue
     return {
       from,
@@ -788,6 +796,7 @@ export function createInvest({ store, actor, nowIso, today, parse, log, fx }: In
       netInvested,
       byCurrency,
       fxEffect: effect,
+      missing,
       marketEffect: delta - netInvested - effect,
     }
   }

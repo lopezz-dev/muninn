@@ -373,6 +373,10 @@ export const finance = {
       total: 'Total',
       netInvested: 'Net buys in the period: {{amount}} (not counted as market or currency).',
       changeLine: '{{currency}} vs. euro: {{pct}}.',
+      missing_one:
+        '{{currencies}} ({{amount}} of exposure) has no ECB rate: its currency effect isn’t counted and stays in market.',
+      missing_other:
+        '{{currencies}} ({{amount}} of exposure) have no ECB rate: their currency effect isn’t counted and stays in market.',
       simulator: 'Simulator',
       ifDown: 'If {{currency}} falls {{pct}}% against the euro',
       ifUp: 'If {{currency}} rises {{pct}}% against the euro',

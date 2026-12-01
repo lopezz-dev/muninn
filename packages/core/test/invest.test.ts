@@ -307,6 +307,49 @@ describe('m.invest.fxEffect y precios', () => {
     expect(e.byCurrency[0]?.change).toBeCloseTo(1.14 / 1.1214 - 1, 6)
   })
 
+  it('las divisas sin tipo del BCE salen en `missing`, con lo que pesan, y no cuentan en el efecto', async () => {
+    const { m, ibkr, sxr8 } = await setup()
+    const emim = await m.invest.instruments.create({
+      symbol: 'EMIM',
+      name: 'iShares Core MSCI EM IMI',
+      assetClass: 'etf',
+      currency: 'EUR',
+      exposure: { USD: 5000, TWD: 3000, SAR: 1000 },
+    })
+    for (const instrumentId of [sxr8.id, emim.id]) {
+      await m.invest.trades.create({
+        accountId: ibkr.id,
+        instrumentId,
+        kind: 'opening',
+        date: '2026-11-02',
+        quantity: u(1),
+        amount: 10_000,
+      })
+    }
+    const e = await m.invest.fxEffect({ from: '2026-11-02', to: '2026-11-10' })
+    // EMIM vale su coste (sin precio): 30 € de TWD y 10 € de SAR, de más a menos; el euro nunca falta.
+    expect(e.missing).toEqual([
+      { currency: 'TWD', exposureEur: 3_000 },
+      { currency: 'SAR', exposureEur: 1_000 },
+    ])
+    expect(e.byCurrency.find((c) => c.currency === 'TWD')).toMatchObject({
+      change: null,
+      effect: 0,
+    })
+
+    // Sin divisas raras, la lista va vacía.
+    const one = await m.invest.fxEffect({
+      from: '2026-11-02',
+      to: '2026-11-10',
+      accountId: ibkr.id,
+    })
+    expect(one.missing).toHaveLength(2)
+    await m.invest.trades.archive(
+      (await m.invest.trades.list({ instrumentId: emim.id }))[0]?.id as string,
+    )
+    expect((await m.invest.fxEffect({ from: '2026-11-02', to: '2026-11-10' })).missing).toEqual([])
+  })
+
   it('los precios que escribe Claude salen como `mcp`; uno del mismo día sustituye al anterior', async () => {
     const { as, sxr8 } = await setup()
     const mcp = as('mcp')

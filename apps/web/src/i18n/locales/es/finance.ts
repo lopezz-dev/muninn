@@ -375,6 +375,10 @@ export const finance: Messages<typeof en> = {
       netInvested:
         'Compras netas en el periodo: {{amount}} (no cuentan como mercado ni como divisa).',
       changeLine: '{{currency}} frente al euro: {{pct}}.',
+      missing_one:
+        '{{currencies}} ({{amount}} de exposición) no tiene tipo del BCE: su efecto divisa no se cuenta y queda en el de mercado.',
+      missing_other:
+        '{{currencies}} ({{amount}} de exposición) no tienen tipo del BCE: su efecto divisa no se cuenta y queda en el de mercado.',
       simulator: 'Simulador',
       ifDown: 'Si el {{currency}} baja un {{pct}} % frente al euro',
       ifUp: 'Si el {{currency}} sube un {{pct}} % frente al euro',
