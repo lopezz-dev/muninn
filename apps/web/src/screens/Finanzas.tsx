@@ -208,34 +208,37 @@ export function Finanzas() {
 
   return (
     <Page className={inlineForm ? 'lg:min-h-0' : undefined}>
+      {/* Cabecera y pestañas fijas en todas las vistas: al cambiar de pestaña no se mueve nada de arriba. */}
       <PageHeader
         title={t('title')}
-        description={view === 'transactions' || view === 'overview' ? undefined : t('description')}
+        description={t('description')}
         actions={
-          hasAccounts ? (
-            <>
-              {view === 'transactions' || view === 'overview' ? monthNav : null}
-              {inlineForm || view === 'investments' ? null : (
-                <Button variant="primary" size={desktop ? 'md' : 'lg'} onClick={() => openTx()}>
-                  <Icon name="plus" />
-                  {t('transactionButton')}
-                </Button>
-              )}
-            </>
+          hasAccounts && !inlineForm ? (
+            <Button
+              variant={view === 'investments' ? 'secondary' : 'primary'}
+              size={desktop ? 'md' : 'lg'}
+              onClick={() => openTx()}
+            >
+              <Icon name="plus" />
+              {t('transactionButton')}
+            </Button>
           ) : null
         }
       />
       {hasAccounts ? (
-        // Cinco pestañas no caben en un teléfono: la tira se desliza de lado sin mover la página.
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0">
-          <SegmentedControl
-            aria-label={t('sectionNav')}
-            value={view}
-            onValueChange={setView}
-            options={VIEWS.map((v) => ({ value: v, label: t(`views.${v}`) }))}
-            size={desktop ? 'md' : 'lg'}
-            className="w-max"
-          />
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          {/* Cinco pestañas no caben en un teléfono: la tira se desliza de lado sin mover la página. */}
+          <div className="-mx-4 overflow-x-auto pl-4 pr-16 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0 md:[mask-image:none]">
+            <SegmentedControl
+              aria-label={t('sectionNav')}
+              value={view}
+              onValueChange={setView}
+              options={VIEWS.map((v) => ({ value: v, label: t(`views.${v}`) }))}
+              size={desktop ? 'md' : 'lg'}
+              className="w-max"
+            />
+          </div>
+          {view === 'transactions' || view === 'overview' ? monthNav : null}
         </div>
       ) : null}
       {body}

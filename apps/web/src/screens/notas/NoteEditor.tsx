@@ -424,11 +424,19 @@ export function NoteEditor({ note, desktop }: EditorProps) {
               </Link>
             </span>
           ))}
-          <icons.chevronRight size={12} aria-hidden="true" className="shrink-0 text-fg-faint" />
-          <span className="max-w-[14rem] truncate text-fg-muted">{noteTitle(draft)}</span>
+          {/* En el teléfono no cabe en una línea y repite el título de justo debajo. */}
+          <icons.chevronRight
+            size={12}
+            aria-hidden="true"
+            className="hidden shrink-0 text-fg-faint md:block"
+          />
+          <span className="hidden max-w-[14rem] truncate text-fg-muted md:inline">
+            {noteTitle(draft)}
+          </span>
         </nav>
         <input
           ref={titleRef}
+          data-keep-size
           aria-label={t('editor.titleLabel')}
           placeholder={t('untitled')}
           value={draft.title}

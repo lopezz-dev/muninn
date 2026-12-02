@@ -253,6 +253,9 @@
 - **Solución:** una regla global en `apps/web/src/index.css`, bajo `@media (pointer: coarse)` y **fuera de `@layer`** (así gana a las clases
   de Tailwind, que están en capa). Un campo con `text-xs` pasa a 16 px en el móvil: si en un campo muy pequeño (la etiqueta de la tarea)
   se ve apretado, ajusta el alto, no la letra. Sin probar aún en un iPhone real: va en [pruebas-iphone](../pruebas-iphone.md).
+- **Ojo con los campos grandes:** la regla también *encoge* los que miden más de 16 px (el título de una nota, el importe de un
+  movimiento), y en el móvil salían como texto normal. Esos llevan `data-keep-size`, en el campo o en un contenedor, y la regla
+  los salta.
 
 ### Animaciones con `requestAnimationFrame` y ventanas sin pintar
 
@@ -993,3 +996,10 @@
   - El prerender (`vite/seo.ts`) escribe `dist/docs/…` y `dist/es/docs/…` con `lang`, `og:locale`, `hreflang` (con `x-default` en
     inglés) y el `<noscript>` de cada idioma; `index.html`, la plantilla, está en inglés.
 - **Ref:** [ADR-0077](../adr/0077-i18n-ingles-por-defecto-con-i18next.md)
+
+### `sticky top-7` dentro de `<main>` baja el bloque 28 px de más
+
+- **Síntoma:** en escritorio, la columna de Notas, el menú de Ajustes o la lista de conversaciones empiezan más abajo que el
+  título de las demás pantallas (56 px en vez de 28).
+- **Causa:** `<main>` es el contenedor con scroll y ya tiene `md:pt-7`; el desplazamiento de `sticky` se suma a ese relleno.
+- **Solución:** en los bloques pegajosos dentro de `<main>`, `top-0`: el relleno de `<main>` ya da el margen de arriba.

@@ -205,7 +205,7 @@ export function Asistente() {
       <div className="flex flex-1 gap-6">
         {desktop ? (
           <aside className="hidden w-[250px] shrink-0 lg:block">
-            <div className="sticky top-7 max-h-[calc(100dvh-3.5rem)] overflow-y-auto pr-1">
+            <div className="sticky top-0 max-h-[calc(100dvh-3.5rem)] overflow-y-auto pr-1">
               {list}
             </div>
           </aside>
@@ -266,8 +266,9 @@ export function Asistente() {
                 )}
               </div>
             ) : ready ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-4 py-10 text-center">
-                <Logo className="size-14 drop-shadow-[0_8px_24px_var(--mn-color-accent-soft)]" />
+              <div className="flex flex-1 flex-col items-center justify-center gap-4 py-2 text-center md:py-10">
+                {/* En el teléfono sin el logo: así caben las sugerencias sin quedar debajo de la caja de escribir. */}
+                <Logo className="hidden size-14 md:block drop-shadow-[0_8px_24px_var(--mn-color-accent-soft)]" />
                 <div className="flex flex-col gap-1.5">
                   <h2 className="text-2xl font-semibold tracking-tight">{t('welcome.title')}</h2>
                   <p className="max-w-md text-[15px] text-fg-muted text-pretty">

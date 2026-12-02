@@ -497,7 +497,7 @@ export function Noticias() {
         </div>
         <aside
           aria-label={t('sources.title')}
-          className="w-full shrink-0 lg:sticky lg:top-7 lg:w-[300px]"
+          className="w-full shrink-0 lg:sticky lg:top-0 lg:w-[300px]"
         >
           <Sources sources={sources} />
         </aside>

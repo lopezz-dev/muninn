@@ -139,9 +139,12 @@ export function Sidebar({ className }: { className?: string }) {
             rail ? 'h-11 justify-center' : 'h-[34px] justify-start px-2.5',
           )}
         >
-          <Icon name="search" size={rail ? 20 : undefined} />
-          <span className={rail ? 'sr-only' : undefined}>{t('shell.searchOrAskEllipsis')}</span>
-          {rail ? null : <Kbd className="ml-auto">{PALETTE_SHORTCUT}</Kbd>}
+          {/* shrink-0: si el texto no cabe, se recorta él; sin esto, la lupa encogía hasta casi desaparecer. */}
+          <Icon name="search" size={rail ? 20 : 15} className="shrink-0" />
+          <span className={rail ? 'sr-only' : 'min-w-0 truncate'}>
+            {t('shell.searchOrAskEllipsis')}
+          </span>
+          {rail ? null : <Kbd className="ml-auto shrink-0">{PALETTE_SHORTCUT}</Kbd>}
         </button>
       </RailTip>
 
