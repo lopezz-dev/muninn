@@ -89,7 +89,9 @@ function TitleRow({ task, touch }: Pick<BodyProps, 'task' | 'touch'>) {
             e.currentTarget.blur()
           }
         }}
-        // `field-sizing` hace crecer el campo con el texto, sin medir nada en JS.
+        // `field-sizing` hace crecer el campo con el texto, sin medir nada en JS. `data-keep-size`: ya pasa de
+        // 16 px, así que la regla anti-zoom del iPhone no debe encogerlo (gotchas/web).
+        data-keep-size
         className={cn(
           'min-w-0 flex-1 resize-none rounded-md bg-transparent px-1 font-semibold tracking-tight outline-none [field-sizing:content] focus:bg-surface-sunken',
           touch ? 'text-2xl leading-tight' : 'text-xl leading-snug',

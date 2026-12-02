@@ -7,6 +7,7 @@ import {
   DialogClose,
   DialogContent,
   Icon,
+  SheetContent,
   TextField,
 } from '@muninn/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -17,6 +18,7 @@ import { PRIORITIES } from '../lib/board'
 import { useMuninn } from '../lib/muninn'
 import { boardQuery, projectsQuery } from '../lib/queries'
 import { createTask } from '../lib/task-actions'
+import { useIsDesktop } from '../lib/use-media'
 import type { NewTaskPreset } from './shell-context'
 
 /**
@@ -45,6 +47,7 @@ export function NewTaskDialog({
   const [dueDate, setDueDate] = useState('')
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
+  const desktop = useIsDesktop()
 
   // Al abrir, vuelve a empezar: el proyecto y la columna que mande quien lo abre, o el primero.
   useEffect(() => {
@@ -85,83 +88,80 @@ export function NewTaskDialog({
     if (task) onOpenChange(false)
   }
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        title={t('newTask.title')}
-        description={projects.length ? t('newTask.description') : t('newTask.needsProject')}
-      >
-        {projects.length === 0 ? (
-          <div className="flex flex-col items-start gap-3">
-            <p className="text-sm text-fg-muted">{t('newTask.noProjects')}</p>
-            <Button
-              variant="primary"
-              onClick={() => {
-                onOpenChange(false)
-                onNewProject()
-              }}
-            >
-              <Icon name="plus" />
-              {t('newTask.newProject')}
-            </Button>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-            <TextField
-              label={t('newTask.titleField')}
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value)
-                setError(undefined)
-              }}
-              error={error}
-              maxLength={300}
-              autoComplete="off"
-              autoFocus
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-fg-muted">{t('newTask.project')}</span>
-                <SelectMenu
-                  label={t('newTask.project')}
-                  value={effectiveProject ?? ''}
-                  options={projects.map((p) => ({ value: p.id, label: p.name, dot: p.color }))}
-                  onChange={(id) => {
-                    setProjectId(id)
-                    setColumnId('')
-                  }}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-fg-muted">{t('newTask.column')}</span>
-                <SelectMenu
-                  label={t('newTask.column')}
-                  value={effectiveColumn ?? ''}
-                  options={columns.map((c) => ({
-                    value: c.id,
-                    label: c.name,
-                    dot: columnKinds[c.kind],
-                  }))}
-                  onChange={setColumnId}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-fg-muted">{t('newTask.priority')}</span>
-                <SelectMenu
-                  label={t('newTask.priority')}
-                  value={priority}
-                  options={PRIORITIES.map((p) => ({ value: p.value, label: p.label }))}
-                  onChange={setPriority}
-                />
-              </div>
-              <DateField
-                label={t('newTask.due')}
-                value={dueDate}
-                onChange={setDueDate}
-                today={m.today()}
-                clearable
+  const content = (
+    <>
+      {projects.length === 0 ? (
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-sm text-fg-muted">{t('newTask.noProjects')}</p>
+          <Button
+            variant="primary"
+            onClick={() => {
+              onOpenChange(false)
+              onNewProject()
+            }}
+          >
+            <Icon name="plus" />
+            {t('newTask.newProject')}
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+          <TextField
+            label={t('newTask.titleField')}
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value)
+              setError(undefined)
+            }}
+            error={error}
+            maxLength={300}
+            autoComplete="off"
+            autoFocus
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-fg-muted">{t('newTask.project')}</span>
+              <SelectMenu
+                label={t('newTask.project')}
+                value={effectiveProject ?? ''}
+                options={projects.map((p) => ({ value: p.id, label: p.name, dot: p.color }))}
+                onChange={(id) => {
+                  setProjectId(id)
+                  setColumnId('')
+                }}
               />
             </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-fg-muted">{t('newTask.column')}</span>
+              <SelectMenu
+                label={t('newTask.column')}
+                value={effectiveColumn ?? ''}
+                options={columns.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                  dot: columnKinds[c.kind],
+                }))}
+                onChange={setColumnId}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-fg-muted">{t('newTask.priority')}</span>
+              <SelectMenu
+                label={t('newTask.priority')}
+                value={priority}
+                options={PRIORITIES.map((p) => ({ value: p.value, label: p.label }))}
+                onChange={setPriority}
+              />
+            </div>
+            <DateField
+              label={t('newTask.due')}
+              value={dueDate}
+              onChange={setDueDate}
+              today={m.today()}
+              clearable
+            />
+          </div>
+          {desktop ? (
             <div className="flex justify-end gap-2 pt-1">
               <DialogClose asChild>
                 <Button variant="ghost">{t('actions.cancel')}</Button>
@@ -170,9 +170,43 @@ export function NewTaskDialog({
                 {t('newTask.create')}
               </Button>
             </div>
-          </form>
-        )}
-      </DialogContent>
+          ) : (
+            // En el teléfono se cierra con la X o arrastrando el asa: basta un botón ancho, al alcance del pulgar.
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="mt-1 h-12 w-full text-md"
+              disabled={saving || !effectiveColumn}
+            >
+              {t('newTask.create')}
+            </Button>
+          )}
+        </form>
+      )}
+    </>
+  )
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {desktop ? (
+        <DialogContent
+          title={t('newTask.title')}
+          description={projects.length ? t('newTask.description') : t('newTask.needsProject')}
+        >
+          {content}
+        </DialogContent>
+      ) : (
+        // En el teléfono, hoja desde abajo como «Nuevo movimiento» (fase 3 del rediseño móvil).
+        <SheetContent side="bottom" title={t('newTask.title')}>
+          <div className="flex flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
+            <p className="text-sm text-fg-muted">
+              {projects.length ? t('newTask.description') : t('newTask.needsProject')}
+            </p>
+            {content}
+          </div>
+        </SheetContent>
+      )}
     </Dialog>
   )
 }
