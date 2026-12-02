@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Toaster as SonnerToaster, toast } from 'sonner'
+import { Toaster as SonnerToaster, toast, useSonner } from 'sonner'
 import { cn } from '../cn'
 import { type IconName, icons } from '../icons'
 import { useUiLocale } from '../locale'
@@ -212,6 +212,14 @@ export const notify = {
       throw err
     }
   },
+}
+
+/**
+ * `true` mientras hay algún aviso en pantalla. Para apartar lo que el aviso taparía arriba (la barra de
+ * la nota en el teléfono), sin mover los avisos de su sitio (ADR-0019).
+ */
+export function useToastShowing(): boolean {
+  return useSonner().toasts.length > 0
 }
 
 /** Va una vez en la raíz de la app. */

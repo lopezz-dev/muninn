@@ -3,6 +3,7 @@ export const assistant = {
   description: 'Ask or request anything about your tasks, notes and finances.',
   chat: 'Chat',
   conversations: 'Conversations',
+  backToChat: 'Back to the chat',
   newConversation: 'New conversation',
   untitled: 'Conversation',
   morningReport: 'Morning report',

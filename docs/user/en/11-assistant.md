@@ -10,8 +10,9 @@ icon: assistant
 # Assistant
 
 The **Assistant** is Muninn talking with you. You ask it about your tasks, notes and finances, and you can also ask it to
-do things: create a task, move it, log an expense, write a note… You'll find it in the menu, on the button with the Muninn
-logo next to the tabs on your phone, and in the search box (**Ctrl K** or **⌘ K**, type your question and choose **Ask Muninn**).
+do things: create a task, move it, log an expense, write a note… You'll find it in the menu and in the search box (**Ctrl K** or **⌘ K**,
+type your question and choose **Ask Muninn**). On your phone it opens as a sheet from the bottom, on top of whatever you're
+looking at: close it with the **×** or by dragging it down, and if you tap a task or a note in its answer, you go straight to it.
 
 > **Before you start:** install **Ollama** and a model on your computer (see [Install Ollama](#install-ollama)); without them, the
 > Assistant can't answer. In the **demo** you can see how it works with scripted replies.

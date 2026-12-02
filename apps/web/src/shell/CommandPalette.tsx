@@ -119,7 +119,7 @@ export function CommandPalette({ open, onOpenChange, initialQuery = '' }: Comman
         label: t('ask.muninn', { query: q }),
         icon: 'assistant',
         keywords: q,
-        run: () => navigate({ to: '/assistant', search: { q } }),
+        run: () => shell.openAssistant(q),
       })
       if (sectionEnabled('news', modules)) {
         all.push({
@@ -242,6 +242,7 @@ export function CommandPalette({ open, onOpenChange, initialQuery = '' }: Comman
     appearance.glass,
     navigate,
     shell.openNewProject,
+    shell.openAssistant,
     auth.kind,
     endSession,
     t,

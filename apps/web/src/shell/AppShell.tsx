@@ -38,6 +38,9 @@ const ProjectDialog = lazy(() =>
 // La hoja «Tu cuenta» del teléfono lleva el contenido de Ajustes: solo se descarga al abrirla.
 const AccountSheet = lazy(() => import('./AccountSheet').then((m) => ({ default: m.AccountSheet })))
 // El menú «Abrir · Copiar» de los enlaces externos (táctil, ADR-0073): se pide al primer toque en uno.
+const AssistantSheet = lazy(() =>
+  import('./AssistantSheet').then((m) => ({ default: m.AssistantSheet })),
+)
 const LinkMenu = lazy(() => import('./LinkMenu').then((m) => ({ default: m.LinkMenu })))
 
 /**
@@ -137,9 +140,25 @@ export function AppShell() {
     (preset: NewTaskPreset = {}) => setNewTask({ open: true, preset, loaded: true }),
     [],
   )
+  // El Asistente: en el teléfono, hoja sobre la pantalla en la que estás (ADR-0090); en el ordenador, su pantalla.
+  const [assistant, setAssistant] = useState<{ open: boolean; question?: string; loaded: boolean }>(
+    { open: false, loaded: false },
+  )
+  const openAssistant = useCallback(
+    (question?: string) => {
+      if (matchMedia('(min-width: 768px)').matches) {
+        void router.navigate({ to: '/assistant', search: question ? { q: question } : {} })
+      } else setAssistant({ open: true, question, loaded: true })
+    },
+    [router],
+  )
+  const onAssistantQuestionSent = useCallback(
+    () => setAssistant((a) => ({ ...a, question: undefined })),
+    [],
+  )
   const api = useMemo<ShellApi>(
-    () => ({ openPalette, openNewProject, openEditProject, openNewTask }),
-    [openPalette, openNewProject, openEditProject, openNewTask],
+    () => ({ openPalette, openNewProject, openEditProject, openNewTask, openAssistant }),
+    [openPalette, openNewProject, openEditProject, openNewTask, openAssistant],
   )
 
   // ⌘K / Ctrl+K abre y cierra el buscador desde cualquier sitio, también dentro de un campo.
@@ -263,6 +282,16 @@ export function AppShell() {
             open={projectDialog.open}
             project={projectDialog.project}
             onOpenChange={(open) => setProjectDialog((p) => ({ ...p, open }))}
+          />
+        </Suspense>
+      ) : null}
+      {assistant.loaded ? (
+        <Suspense fallback={null}>
+          <AssistantSheet
+            open={assistant.open}
+            question={assistant.question}
+            onOpenChange={(open) => setAssistant((a) => ({ ...a, open }))}
+            onQuestionSent={onAssistantQuestionSent}
           />
         </Suspense>
       ) : null}
