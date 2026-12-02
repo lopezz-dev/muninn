@@ -32,7 +32,7 @@ El **saldo inicial** es lo que hay hoy en la cuenta. Si empieza en negativo (un 
 
 ## Apuntar un movimiento
 
-Pulsa **Movimiento** (en el ordenador, en la pestaña **Movimientos**, el formulario está siempre a la derecha) y elige el tipo:
+Pulsa **Movimiento** (en el teléfono, el **+** junto a «Finanzas»; en el ordenador, en la pestaña **Movimientos**, el formulario está siempre a la derecha) y elige el tipo:
 
 | Tipo | Qué hace |
 |---|---|

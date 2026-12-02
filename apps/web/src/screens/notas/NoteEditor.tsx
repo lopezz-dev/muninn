@@ -85,7 +85,7 @@ export function NoteEditor({ note, desktop }: EditorProps) {
   // En táctil se lee por defecto; una nota vacía se abre ya para escribir.
   const [editing, setEditing] = useState(empty)
   const editable = desktop || editing
-  const titleRef = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLTextAreaElement>(null)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
   const isFolderish = note.kind === 'folder'
   const bodyBoxRef = useRef<HTMLDivElement>(null)
@@ -424,31 +424,35 @@ export function NoteEditor({ note, desktop }: EditorProps) {
               </Link>
             </span>
           ))}
-          {/* En el teléfono no cabe en una línea y repite el título de justo debajo. */}
+          {/* En el teléfono y la tableta no cabe en una línea y repite el título de justo debajo. */}
           <icons.chevronRight
             size={12}
             aria-hidden="true"
-            className="hidden shrink-0 text-fg-faint md:block"
+            className="hidden shrink-0 text-fg-faint lg:block"
           />
-          <span className="hidden max-w-[14rem] truncate text-fg-muted md:inline">
+          <span className="hidden max-w-[14rem] truncate text-fg-muted lg:inline">
             {noteTitle(draft)}
           </span>
         </nav>
-        <input
+        {/* `textarea` de una línea que crece (`field-sizing`): un título largo baja de línea en vez de cortarse,
+            sobre todo en la tableta, donde la columna del editor es estrecha. Intro no mete saltos. */}
+        <textarea
           ref={titleRef}
           data-keep-size
           aria-label={t('editor.titleLabel')}
           placeholder={t('untitled')}
           value={draft.title}
+          rows={1}
           maxLength={300}
-          onChange={(e) => change({ title: e.target.value })}
+          // Al pegar un título con saltos de línea, se quedan en espacios: el título es una sola línea.
+          onChange={(e) => change({ title: e.target.value.replace(/\n+/g, ' ') })}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
               e.preventDefault()
               edit()
             }
           }}
-          className="w-full min-w-0 bg-transparent text-2xl font-semibold tracking-tight text-fg outline-none placeholder:text-fg-faint md:text-[30px]"
+          className="w-full min-w-0 resize-none bg-transparent text-2xl leading-tight font-semibold tracking-tight text-fg outline-none [field-sizing:content] placeholder:text-fg-faint md:text-[30px]"
         />
 
         <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm">

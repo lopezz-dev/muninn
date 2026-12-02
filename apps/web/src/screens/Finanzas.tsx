@@ -212,16 +212,27 @@ export function Finanzas() {
       <PageHeader
         title={t('title')}
         description={t('description')}
+        inlineActions
         actions={
           hasAccounts && !inlineForm ? (
-            <Button
-              variant={view === 'investments' ? 'secondary' : 'primary'}
-              size={desktop ? 'md' : 'lg'}
-              onClick={() => openTx()}
-            >
-              <Icon name="plus" />
-              {t('transactionButton')}
-            </Button>
+            desktop ? (
+              <Button
+                variant={view === 'investments' ? 'secondary' : 'primary'}
+                onClick={() => openTx()}
+              >
+                <Icon name="plus" />
+                {t('transactionButton')}
+              </Button>
+            ) : (
+              // En el teléfono, el + redondo junto al título, como en Proyectos y Notas: no gasta una fila.
+              <IconButton
+                aria-label={t('newTransaction')}
+                icon={<icons.plus />}
+                variant={view === 'investments' ? 'secondary' : 'primary'}
+                onClick={() => openTx()}
+                className="size-11"
+              />
+            )
           ) : null
         }
       />
