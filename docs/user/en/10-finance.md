@@ -32,7 +32,7 @@ The **opening balance** is what's in the account today. If it starts below zero 
 
 ## Log a transaction
 
-Press **Transaction** (on a computer, in the **Transactions** tab, the form is always on the right) and choose the type:
+Press **Transaction** (on your phone, the **+** next to "Finance"; on a computer, in the **Transactions** tab, the form is always on the right) and choose the type:
 
 | Type | What it does |
 |---|---|
