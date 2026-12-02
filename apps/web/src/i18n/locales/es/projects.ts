@@ -28,7 +28,6 @@ export const projects: Messages<typeof en> = {
   overdue_other: '{{count}} vencidas',
   stateBar: '{{open}} y {{done}}',
   chip: {
-    inProgress: '{{count}} en curso',
     agent: '{{count}} con el agente',
     upToDate: 'Al día',
   },

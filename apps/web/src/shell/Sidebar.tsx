@@ -108,9 +108,7 @@ export function Sidebar({ className }: { className?: string }) {
         <span className={cn('text-md font-semibold tracking-tight', rail && 'sr-only')}>
           Muninn
         </span>
-        {rail ? null : (
-          <span className="ml-auto font-mono text-2xs text-fg-faint">v{__APP_VERSION__}</span>
-        )}
+        {/* La versión está en el menú de usuario y en Ajustes › Acerca de: aquí solo era ruido. */}
         {wide ? (
           <Tooltip
             content={folded ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
@@ -121,7 +119,10 @@ export function Sidebar({ className }: { className?: string }) {
               aria-label={folded ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
               aria-pressed={folded}
               onClick={toggleFold}
-              className="grid size-6 cursor-pointer place-items-center rounded-full text-fg-faint transition-colors hover:bg-surface-hover hover:text-fg"
+              className={cn(
+                'grid size-6 cursor-pointer place-items-center rounded-full text-fg-faint transition-colors hover:bg-surface-hover hover:text-fg',
+                !rail && 'ml-auto',
+              )}
             >
               <icons.sidebar size={15} />
             </button>
@@ -139,9 +140,12 @@ export function Sidebar({ className }: { className?: string }) {
             rail ? 'h-11 justify-center' : 'h-[34px] justify-start px-2.5',
           )}
         >
-          <Icon name="search" size={rail ? 20 : undefined} />
-          <span className={rail ? 'sr-only' : undefined}>{t('shell.searchOrAskEllipsis')}</span>
-          {rail ? null : <Kbd className="ml-auto">{PALETTE_SHORTCUT}</Kbd>}
+          {/* shrink-0: si el texto no cabe, se recorta él; sin esto, la lupa encogía hasta casi desaparecer. */}
+          <Icon name="search" size={rail ? 20 : 15} className="shrink-0" />
+          <span className={rail ? 'sr-only' : 'min-w-0 truncate'}>
+            {t('shell.searchOrAskEllipsis')}
+          </span>
+          {rail ? null : <Kbd className="ml-auto shrink-0">{PALETTE_SHORTCUT}</Kbd>}
         </button>
       </RailTip>
 

@@ -51,8 +51,8 @@ export function SegmentedControl<T extends string>({
             'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 font-medium text-fg-muted transition-colors duration-150 hover:text-fg data-[state=on]:bg-surface-raised data-[state=on]:text-fg',
             size === 'lg' ? 'h-[38px] text-sm' : 'h-[26px] text-[12.5px]',
             // Repartido: cada opción parte de su texto y se reparte el sobrante (flex-auto). El relleno es
-            // mínimo para que quepan cuatro en un móvil sin que una pise a otra.
-            fill && 'flex-auto px-1 whitespace-nowrap',
+            // mínimo y la letra un punto menor para que quepan cinco (Gasto…Traspaso) en el panel de 340 px.
+            fill && 'flex-auto px-1 whitespace-nowrap text-[13px]',
           )}
         >
           {o.icon}

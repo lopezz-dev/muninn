@@ -133,7 +133,7 @@ export function Notas() {
   const list = (
     <section
       aria-label={t('list.label')}
-      className="flex min-w-0 flex-col gap-3 md:sticky md:top-7 md:max-h-[calc(100dvh-3.5rem)] md:self-start md:pr-3"
+      className="flex min-w-0 flex-col gap-3 md:sticky md:top-0 md:max-h-[calc(100dvh-3.5rem)] md:self-start md:pr-3"
     >
       <header className="flex shrink-0 items-center gap-3">
         <h1 className="flex-1 text-2xl font-semibold tracking-tight md:text-xl">

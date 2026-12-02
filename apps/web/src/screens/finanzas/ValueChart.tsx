@@ -126,7 +126,7 @@ export function ValueChart({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
-        <span className={cn('font-mono tabular', tone)}>
+        <span className={cn('tabular', tone)}>
           {t('invest.chart.change', {
             amount: amountText(periodGain),
             pct: signedPct(first.value > 0 ? periodGain / first.value : null),
@@ -146,7 +146,7 @@ export function ValueChart({
       <p
         aria-hidden="true"
         className={cn(
-          'h-4 font-mono text-xs text-fg-muted tabular transition-opacity',
+          'h-4 text-xs text-fg-muted tabular transition-opacity',
           shown ? 'opacity-100' : 'opacity-0',
         )}
       >

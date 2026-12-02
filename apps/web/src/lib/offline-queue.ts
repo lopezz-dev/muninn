@@ -8,6 +8,7 @@ import type {
   UpdateNoteInput,
   UpdateTaskInput,
 } from '@muninn/core'
+import { extendMuninn } from '@muninn/core'
 import { notify } from '@muninn/ui'
 import type { QueryClient } from '@tanstack/react-query'
 import { createStore, del, entries as idbEntries, set, type UseStore } from 'idb-keyval'
@@ -596,7 +597,8 @@ export async function createOfflineQueue(o: QueueOptions): Promise<OfflineQueue>
     },
   } as Muninn['notes']
 
-  const muninn = { ...core, tasks, checklist, notes } as Muninn
+  // Con extendMuninn y no `{ ...core }`: el asistente necesita `withActor` sobre este objeto.
+  const muninn = extendMuninn(core, { tasks, checklist, notes })
 
   // ─── Reproducir ───
 

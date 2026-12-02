@@ -62,7 +62,7 @@ export function UpcomingCharges({ today, className }: { today: string; className
               <span className="truncate text-base">{s.name}</span>
               <span className={cn('text-xs', tone(s, today))}>{chargeLabel(s, today)}</span>
             </span>
-            <span className="font-mono text-base tabular">{amountText(s.amount, 'none')}</span>
+            <span className="text-base tabular">{amountText(s.amount, 'none')}</span>
             <span className="flex gap-1.5">
               <Button size="sm" variant="primary" onClick={() => chargeSubscription(m, qc, s)}>
                 {t('subs.charge')}

@@ -74,6 +74,9 @@ Tap a transaction to change any detail or **archive** it. Archiving removes it f
 the notification has **Undo**. The same goes for accounts and categories (in **Accounts**): an archived account is no longer shown and its
 transactions are kept; an archived category is no longer offered, but older transactions still show it.
 
+On a computer, the archive button of each account, category or subscription shows up when you hover over its row (or reach it
+with the keyboard); on your phone it's always there.
+
 ## Categories
 
 You start with a few built-in ones (Housing, Groceries, Subscriptions, Transport, Restaurants, Leisure, Health, Other; and Salary,

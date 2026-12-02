@@ -80,11 +80,7 @@ function Chips({ s }: { s: Stats }) {
           {t('overdue', { count: s.overdue })}
         </span>
       ) : null}
-      {s.byKind.in_progress ? (
-        <span className={cn(chip, 'bg-accent-soft text-accent')}>
-          {t('chip.inProgress', { count: s.byKind.in_progress })}
-        </span>
-      ) : null}
+      {/* «N en curso» ya lo dice la leyenda de la barra (en el teléfono, la línea de resumen): no se repite aquí. */}
       {s.agent ? (
         <span className={cn(chip, 'bg-project-violet/15 text-project-violet')}>
           {t('chip.agent', { count: s.agent })}
@@ -183,7 +179,7 @@ function ProjectCard({ project, s, today }: { project: Project; s?: Stats; today
               <Chips s={s} />
               {s.next.length ? (
                 <div className="-mx-4 flex flex-col border-t border-border-subtle pt-1">
-                  <span className="px-4 pt-2 pb-1 text-2xs font-semibold tracking-wider text-fg-faint uppercase">
+                  <span className="px-4 pt-2 pb-1 text-xs font-medium text-fg-subtle">
                     {t('card.next')}
                   </span>
                   {s.next.map((task, i) => (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyFormat, continueList, type Edit, type FormatCommand } from '../src/markdown/format'
-import { plainText } from '../src/markdown/plain'
+import { notePreviewText, plainText } from '../src/markdown/plain'
 import { countTasks, toggleTask } from '../src/markdown/tasks'
 
 /** Aplica un `Edit` a un texto, como lo haría el campo, y devuelve el resultado con la selección. */
@@ -168,5 +168,19 @@ describe('vista previa en texto', () => {
     const s = plainText('palabra '.repeat(50), 20)
     expect(s.endsWith('…')).toBe(true)
     expect(s.length).toBeLessThanOrEqual(21)
+  })
+})
+
+describe('vista previa de una nota', () => {
+  it('se salta los títulos y separa las líneas sin puntuación', () => {
+    const md =
+      '## Decisiones\n\n- La web sale en marzo.\n- Reservas aparte\n\n## Pendiente\n\n- [ ] Enviar el presupuesto\n- [x] Fotos'
+    expect(notePreviewText(md)).toBe(
+      'La web sale en marzo. Reservas aparte · Enviar el presupuesto · Fotos',
+    )
+  })
+
+  it('no toma por título un # dentro de un bloque de código', () => {
+    expect(notePreviewText('```sh\n# comentario\n```')).toBe('# comentario')
   })
 })

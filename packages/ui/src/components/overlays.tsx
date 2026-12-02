@@ -62,7 +62,7 @@ export function DialogContent({
         // Sin descripción, Radix exige `aria-describedby={undefined}` explícito para no avisar.
         {...(description ? {} : { 'aria-describedby': undefined })}
         className={cn(
-          'glass-raised fixed z-50 flex flex-col overflow-y-auto rounded-xl border border-border-strong shadow-popover outline-none data-[state=open]:animate-pop-in',
+          'glass-floating fixed z-50 flex flex-col overflow-y-auto rounded-xl border border-border-strong shadow-popover outline-none data-[state=open]:animate-pop-in',
           bare ? 'overflow-hidden' : 'gap-4 p-5',
           className,
         )}
@@ -194,7 +194,7 @@ export function SheetContent({
         ref={drag.ref}
         aria-describedby={undefined}
         className={cn(
-          'glass-raised fixed z-50 flex flex-col border-border-strong outline-none',
+          'glass-floating fixed z-50 flex flex-col border-border-strong outline-none',
           side === 'right'
             ? 'inset-y-0 right-0 w-[min(620px,100vw)] border-l shadow-panel data-[state=open]:animate-slide-in-right'
             : 'inset-x-0 bottom-0 max-h-[92vh] rounded-t-xl border-t shadow-popover data-[state=open]:animate-slide-in-up',
