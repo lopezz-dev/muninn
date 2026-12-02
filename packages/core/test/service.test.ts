@@ -3,6 +3,7 @@ import {
   createMemoryStore,
   createMuninn,
   DEFAULT_COLUMNS,
+  extendMuninn,
   isImageOf,
   positionAt,
   ValidationError,
@@ -834,5 +835,16 @@ describe('withActor', () => {
     expect(reopened).toMatchObject({ actor: 'user' })
     expect(reopened?.payload.context).toBeUndefined()
     expect(() => withActor({} as never, 'assistant')).toThrow()
+  })
+
+  it('sirve también con un core envuelto con extendMuninn (la cola sin conexión)', async () => {
+    const { app } = setup()
+    const wrapped = extendMuninn(app, { notes: app.notes })
+    // Un objeto copiado a mano no vale: es lo que rompía el asistente en la 0.13.
+    expect(() => withActor({ ...app }, 'assistant')).toThrow()
+    const assistant = withActor(wrapped, 'assistant')
+    const p = await assistant.projects.create({ name: 'Desde el asistente' })
+    const [created] = await app.recentActivity({ limit: 1 })
+    expect(created).toMatchObject({ actor: 'assistant', entityId: p.id })
   })
 })
