@@ -248,12 +248,8 @@ function Stat({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="text-xs text-fg-subtle">{label}</span>
-      <span className={`font-mono text-sm font-semibold tabular md:text-md ${tone ?? ''}`}>
-        {value}
-      </span>
-      {sub ? (
-        <span className={`font-mono text-xs tabular ${tone ?? 'text-fg-subtle'}`}>{sub}</span>
-      ) : null}
+      <span className={`text-sm font-semibold tabular md:text-md ${tone ?? ''}`}>{value}</span>
+      {sub ? <span className={`text-xs tabular ${tone ?? 'text-fg-subtle'}`}>{sub}</span> : null}
     </div>
   )
 }
@@ -290,7 +286,7 @@ function ValueCard({
     <Card className={`flex flex-col gap-5 p-5 md:p-6 ${className ?? ''}`}>
       <div className="flex flex-col gap-1.5">
         <span className="text-sm text-fg-muted">{t('invest.value')}</span>
-        <span className="font-mono text-4xl font-semibold tracking-tight tabular">
+        <span className="text-4xl font-semibold tracking-tight tabular">
           {amountText(totals.value, 'none')}
         </span>
         <span className="flex flex-wrap items-center gap-2">
@@ -344,9 +340,7 @@ function CurrencyCard({ portfolio: p, onOpen }: { portfolio: Portfolio; onOpen: 
         <>
           {top ? (
             <div className="flex flex-col gap-1">
-              <span className="font-mono text-3xl font-semibold tabular">
-                {pctText(top.weight, 0)}
-              </span>
+              <span className="text-3xl font-semibold tabular">{pctText(top.weight, 0)}</span>
               <span className="text-sm text-fg-muted">
                 {t('invest.fx.movesWith', { currency: currencyName(top.key, { inline: true }) })}
               </span>
@@ -364,7 +358,7 @@ function CurrencyCard({ portfolio: p, onOpen }: { portfolio: Portfolio; onOpen: 
                   style={{ background: currencyColor(b.key, i) }}
                 />
                 <span className="min-w-0 flex-1 truncate">{currencyName(b.key)}</span>
-                <span className="font-mono font-semibold tabular">{pctText(b.weight, 0)}</span>
+                <span className="font-semibold tabular">{pctText(b.weight, 0)}</span>
               </li>
             ))}
           </ul>
@@ -462,10 +456,8 @@ function PositionsCard({
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-0.5">
-                  <span className="font-mono font-semibold tabular">
-                    {amountText(x.valueEur, 'none')}
-                  </span>
-                  <span className={`font-mono text-xs tabular ${toneOf(x.unrealized)}`}>
+                  <span className="font-semibold tabular">{amountText(x.valueEur, 'none')}</span>
+                  <span className={`text-xs tabular ${toneOf(x.unrealized)}`}>
                     {amountText(x.unrealized)} · {signedPct(x.unrealizedPct)}
                   </span>
                 </span>
@@ -480,7 +472,7 @@ function PositionsCard({
   const thBase = 'h-11 px-3 text-xs font-medium text-fg-subtle whitespace-nowrap'
   const th = `${thBase} text-right`
   const thLeft = `${thBase} text-left`
-  const td = 'h-[60px] px-3 text-right font-mono tabular whitespace-nowrap'
+  const td = 'h-[60px] px-3 text-right tabular whitespace-nowrap'
   return (
     <Card className="flex flex-col overflow-hidden">
       <CardHeader title={t('invest.positions')} />
@@ -614,7 +606,7 @@ function PositionDetail({
         <span className="text-sm text-fg-muted">
           {x.name} · {t(`invest.class.${x.assetClass}`)}
         </span>
-        <span className="font-mono text-3xl font-semibold tabular">
+        <span className="text-3xl font-semibold tabular">
           {x.lastPrice === null ? '—' : priceText(x.lastPrice, x.currency)}
         </span>
         <span className="text-xs text-fg-subtle">{priceDateText(x.priceDate)}</span>
@@ -687,7 +679,7 @@ function PositionDetail({
           value={price}
           onChange={(e) => setPriceText(e.target.value)}
           placeholder={x.lastPrice === null ? '' : quantityText(x.lastPrice)}
-          className="flex-1 [&_input]:font-mono"
+          className="flex-1"
           autoComplete="off"
         />
         <Button type="submit" variant="secondary" disabled={saving || !parseDecimal(price)}>
@@ -711,7 +703,7 @@ function Detail({ label, value, tone }: { label: string; value: string; tone?: s
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="text-xs text-fg-subtle">{label}</dt>
-      <dd className={`font-mono font-semibold tabular ${tone ?? ''}`}>{value}</dd>
+      <dd className={`font-semibold tabular ${tone ?? ''}`}>{value}</dd>
     </div>
   )
 }
@@ -744,7 +736,7 @@ function TradeRow({
           {date} · {quantityText(trade.quantity)}
         </span>
       </span>
-      <span className="font-mono font-semibold tabular">
+      <span className="font-semibold tabular">
         {moneyIn(trade.amount + (trade.kind === 'sell' ? -trade.fee : trade.fee), currency)}
       </span>
       <IconButton
@@ -806,12 +798,8 @@ function CurrencyPanel({
                 style={{ background: currencyColor(b.key, i) }}
               />
               <span className="min-w-0 flex-1 truncate">{currencyName(b.key)}</span>
-              <span className="font-mono text-fg-muted tabular">
-                {amountText(b.valueEur, 'none')}
-              </span>
-              <span className="w-12 text-right font-mono font-semibold tabular">
-                {pctText(b.weight, 0)}
-              </span>
+              <span className="text-fg-muted tabular">{amountText(b.valueEur, 'none')}</span>
+              <span className="w-12 text-right font-semibold tabular">{pctText(b.weight, 0)}</span>
             </li>
           ))}
         </ul>

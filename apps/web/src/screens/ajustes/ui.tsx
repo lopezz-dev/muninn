@@ -240,7 +240,7 @@ export function HelpAside({ section }: { section: SettingsSection }) {
   return (
     <aside
       aria-label={t('help.inDocs')}
-      className="sticky top-7 ml-auto hidden w-[280px] shrink-0 flex-col gap-3 self-start 2xl:flex"
+      className="sticky top-0 ml-auto hidden w-[280px] shrink-0 flex-col gap-3 self-start 2xl:flex"
     >
       <MicroTitle icon="docs">{t('help.inDocs')}</MicroTitle>
       <GuideLink

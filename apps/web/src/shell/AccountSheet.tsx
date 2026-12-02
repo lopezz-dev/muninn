@@ -156,12 +156,19 @@ function Root() {
             </button>
           )}
           {isTauri ? (
-            <Link to="/assistant" onClick={accountSheet.close} className={tileClass}>
+            <button
+              type="button"
+              onClick={() => {
+                accountSheet.close()
+                shell.openAssistant()
+              }}
+              className={tileClass}
+            >
               <span className="grid size-[34px] place-items-center rounded-full bg-project-amber/15 text-project-amber">
                 <Icon name="assistant" size={19} />
               </span>
               {t('nav.assistant')}
-            </Link>
+            </button>
           ) : (
             // En el móvil aún no contesta (no hay modelo): atenuado, y al tocarlo se explica.
             <button

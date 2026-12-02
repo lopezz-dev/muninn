@@ -102,7 +102,7 @@ export function Ajustes() {
     <div className="flex w-full flex-1 flex-col gap-5 md:flex-row md:gap-10 xl:gap-12">
       <nav
         aria-label={t('sectionsNav')}
-        className="hidden shrink-0 md:sticky md:top-7 md:flex md:max-h-[calc(100dvh-3.5rem)] md:w-[248px] md:flex-col md:gap-3 md:self-start md:overflow-y-auto"
+        className="hidden shrink-0 md:sticky md:top-0 md:flex md:max-h-[calc(100dvh-3.5rem)] md:w-[248px] md:flex-col md:gap-3 md:self-start md:overflow-y-auto"
       >
         <p className="flex items-center gap-2 px-1 text-xl font-semibold tracking-tight">
           <AppIcon name="settings" size={18} className="text-accent" />

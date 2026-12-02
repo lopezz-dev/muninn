@@ -222,7 +222,6 @@ export function TradeForm({ accounts, instruments, today, initial, onDone, large
             setError(undefined)
           }}
           placeholder={quantityText(1_234_500)}
-          className="[&_input]:font-mono"
           autoComplete="off"
         />
         <AmountField
@@ -236,7 +235,6 @@ export function TradeForm({ accounts, instruments, today, initial, onDone, large
             setError(undefined)
           }}
           placeholder={formatAmount(0, intlLocale())}
-          className="[&_input]:font-mono"
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -249,7 +247,6 @@ export function TradeForm({ accounts, instruments, today, initial, onDone, large
             valueCents={fee}
             onValueChange={setFee}
             placeholder={formatAmount(0, intlLocale())}
-            className="[&_input]:font-mono"
           />
         )}
         <DateField
@@ -264,16 +261,14 @@ export function TradeForm({ accounts, instruments, today, initial, onDone, large
         <dl className="flex flex-col gap-1.5 rounded-lg bg-surface-raised p-3 text-sm">
           <div className="flex justify-between gap-3">
             <dt className="text-fg-muted">{t('invest.form.unitPrice')}</dt>
-            <dd className="font-mono tabular">
-              {moneyIn(Math.round((amount * 1_000_000) / qty), cur)}
-            </dd>
+            <dd className="tabular">{moneyIn(Math.round((amount * 1_000_000) / qty), cur)}</dd>
           </div>
           {cashDelta !== null && kind !== 'opening' ? (
             <div className="flex justify-between gap-3">
               <dt className="text-fg-muted">
                 {kind === 'sell' ? t('invest.form.cashIn') : t('invest.form.cashOut')}
               </dt>
-              <dd className="font-mono tabular">{moneyIn(cashDelta, cur)}</dd>
+              <dd className="tabular">{moneyIn(cashDelta, cur)}</dd>
             </div>
           ) : null}
         </dl>

@@ -11,6 +11,7 @@ import {
   MenuTrigger,
   notify,
   screenIcons,
+  useToastShowing,
 } from '@muninn/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -85,7 +86,7 @@ export function NoteEditor({ note, desktop }: EditorProps) {
   // En táctil se lee por defecto; una nota vacía se abre ya para escribir.
   const [editing, setEditing] = useState(empty)
   const editable = desktop || editing
-  const titleRef = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLTextAreaElement>(null)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
   const isFolderish = note.kind === 'folder'
   const bodyBoxRef = useRef<HTMLDivElement>(null)
@@ -268,6 +269,7 @@ export function NoteEditor({ note, desktop }: EditorProps) {
   }
 
   const touch = !desktop
+  const toastShowing = useToastShowing()
   const showRichBar = mode === 'rich' && editable && editor
   const toolBtn = cn(
     'grid cursor-pointer place-items-center rounded-sm text-sm text-fg-muted outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-accent',
@@ -276,7 +278,15 @@ export function NoteEditor({ note, desktop }: EditorProps) {
 
   return (
     <article aria-label={t('editor.label')} className="flex min-w-0 flex-col">
-      <div className="glass sticky top-0 z-10 -mx-5 flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-border-subtle px-5 pt-[env(safe-area-inset-top)] pb-1.5 md:mx-0 md:rounded-lg md:border md:px-2 md:pt-0 md:pb-0">
+      {/* En el teléfono el aviso sale arriba (ADR-0019) y taparía esta barra: mientras se ve, la barra baja
+          lo que mide el aviso (56 px: píldora de 40 más su margen), con su fondo de cristal detrás, para que el
+          lápiz, la chincheta y el «Deshacer» del aviso se puedan tocar a la vez. */}
+      <div
+        className={cn(
+          'glass sticky top-0 z-10 -mx-5 flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-border-subtle px-5 pt-[env(safe-area-inset-top)] pb-1.5 transition-[padding] duration-200 md:mx-0 md:rounded-lg md:border md:px-2 md:pt-0 md:pb-0',
+          touch && toastShowing && 'pt-[calc(env(safe-area-inset-top)+56px)]',
+        )}
+      >
         <Link
           to="/notes"
           aria-label={t('editor.back')}
@@ -424,23 +434,35 @@ export function NoteEditor({ note, desktop }: EditorProps) {
               </Link>
             </span>
           ))}
-          <icons.chevronRight size={12} aria-hidden="true" className="shrink-0 text-fg-faint" />
-          <span className="max-w-[14rem] truncate text-fg-muted">{noteTitle(draft)}</span>
+          {/* En el teléfono y la tableta no cabe en una línea y repite el título de justo debajo. */}
+          <icons.chevronRight
+            size={12}
+            aria-hidden="true"
+            className="hidden shrink-0 text-fg-faint lg:block"
+          />
+          <span className="hidden max-w-[14rem] truncate text-fg-muted lg:inline">
+            {noteTitle(draft)}
+          </span>
         </nav>
-        <input
+        {/* `textarea` de una línea que crece (`field-sizing`): un título largo baja de línea en vez de cortarse,
+            sobre todo en la tableta, donde la columna del editor es estrecha. Intro no mete saltos. */}
+        <textarea
           ref={titleRef}
+          data-keep-size
           aria-label={t('editor.titleLabel')}
           placeholder={t('untitled')}
           value={draft.title}
+          rows={1}
           maxLength={300}
-          onChange={(e) => change({ title: e.target.value })}
+          // Al pegar un título con saltos de línea, se quedan en espacios: el título es una sola línea.
+          onChange={(e) => change({ title: e.target.value.replace(/\n+/g, ' ') })}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
               e.preventDefault()
               edit()
             }
           }}
-          className="w-full min-w-0 bg-transparent text-2xl font-semibold tracking-tight text-fg outline-none placeholder:text-fg-faint md:text-[30px]"
+          className="w-full min-w-0 resize-none bg-transparent text-2xl leading-tight font-semibold tracking-tight text-fg outline-none [field-sizing:content] placeholder:text-fg-faint md:text-[30px]"
         />
 
         <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm">

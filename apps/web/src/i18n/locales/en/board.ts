@@ -73,6 +73,7 @@ export const board = {
     showTasks_other: 'See {{count}} tasks',
   },
   quickAdd: {
+    addTo: 'Add to “{{column}}”',
     add: 'Add task',
     label: 'New task title',
     placeholder: 'Task title',

@@ -61,7 +61,7 @@ function Tab({
       aria-selected={selected}
       onClick={onSelect}
       className={cn(
-        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors',
+        'inline-flex h-[38px] shrink-0 cursor-pointer items-center gap-[7px] rounded-full border px-3.5 text-sm font-medium transition-colors',
         selected
           ? 'border-border-strong bg-surface-raised text-fg'
           : 'border-border text-fg-muted hover:text-fg',
@@ -177,98 +177,113 @@ export function BoardMobile({
         onDragEnd={onDragEnd}
         onDragCancel={() => setActiveId(null)}
       >
-        <div
-          role="tablist"
-          aria-label={t('columns')}
-          className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1"
-        >
-          {board.columns.map((c) => (
-            <Tab
-              key={c.id}
-              column={c}
-              count={totals[c.id]?.length ?? 0}
-              selected={c.id === column?.id}
-              onSelect={() => setPicked(c.id)}
+        {/* Pestañas y lista juntas: el hueco de la página entre ellas las separaba demasiado. */}
+        <div className="flex flex-col gap-2">
+          <div
+            role="tablist"
+            aria-label={t('columns')}
+            className="-mx-5 flex gap-2 overflow-x-auto pt-0.5 pr-12 pb-1 pl-5 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none]"
+          >
+            {board.columns.map((c) => (
+              <Tab
+                key={c.id}
+                column={c}
+                count={totals[c.id]?.length ?? 0}
+                selected={c.id === column?.id}
+                onSelect={() => setPicked(c.id)}
+              />
+            ))}
+            <IconButton
+              aria-label={t('mobile.addColumn')}
+              icon={<icons.plus size={16} />}
+              size="lg"
+              className="size-[38px] shrink-0 rounded-full"
+              onClick={() => setEditing('new')}
             />
-          ))}
-          <IconButton
-            aria-label={t('mobile.addColumn')}
-            icon={<icons.plus size={16} />}
-            size="lg"
-            className="h-9 w-9 shrink-0"
-            onClick={() => setEditing('new')}
-          />
-        </div>
-
-        {column ? (
-          <div className="flex flex-col gap-3" role="tabpanel" aria-label={column.name}>
-            <div className="flex min-h-9 items-center gap-2 text-xs text-fg-subtle">
-              {full ? (
-                <span>
-                  <b
-                    className={cn(
-                      'font-semibold',
-                      total > (column?.wipLimit ?? 0) ? 'text-danger' : 'text-accent',
-                    )}
-                  >
-                    {total > (column?.wipLimit ?? 0) ? t('column.overLimit') : t('column.atLimit')}
-                  </b>{' '}
-                  {t('mobile.finishFirst')}
-                </span>
-              ) : (
-                <span>
-                  {tasks.length !== total
-                    ? t('mobile.countOf', { count: tasks.length, total, column: column.name })
-                    : t('mobile.count', { count: tasks.length, column: column.name })}
-                </span>
-              )}
-              {column.id === agentColumnId ? <AgentMark /> : null}
-              <span className="ml-auto">
-                <ColumnMenu
-                  column={column}
-                  columns={board.columns}
-                  taskCount={total}
-                  onEdit={setEditing}
-                  size="lg"
-                />
-              </span>
-            </div>
-
-            <SortableContext items={tasks.map((x) => x.id)} strategy={verticalListSortingStrategy}>
-              <div className="flex flex-col gap-3">
-                {tasks.map((task) => (
-                  <SwipeToComplete
-                    key={task.id}
-                    onComplete={() => {
-                      if (task.column.kind !== 'done') void completeTask(m, qc, task)
-                    }}
-                  >
-                    <SortableTaskCard
-                      task={task}
-                      progress={board.counts[task.id]}
-                      today={today}
-                      projectId={projectId}
-                      large
-                    />
-                  </SwipeToComplete>
-                ))}
-              </div>
-            </SortableContext>
-
-            {tasks.length === 0 ? (
-              <p className="rounded-md border border-dashed border-border-strong px-4 py-8 text-center text-sm text-fg-faint">
-                {total > 0 ? t('column.noMatch') : t('column.emptyIn', { column: column.name })}
-              </p>
-            ) : (
-              <p className="px-2 text-center text-xs leading-relaxed text-fg-faint">
-                {t('mobile.hint')}
-              </p>
-            )}
-            {column.kind === 'done' || column.id === agentColumnId ? null : (
-              <QuickAdd projectId={projectId} columnId={column.id} large />
-            )}
           </div>
-        ) : null}
+
+          {column ? (
+            <div className="flex flex-col gap-3" role="tabpanel" aria-label={column.name}>
+              <div className="flex min-h-9 items-center gap-2 text-xs text-fg-subtle">
+                {full ? (
+                  <span>
+                    <b
+                      className={cn(
+                        'font-semibold',
+                        total > (column?.wipLimit ?? 0) ? 'text-danger' : 'text-accent',
+                      )}
+                    >
+                      {total > (column?.wipLimit ?? 0)
+                        ? t('column.overLimit')
+                        : t('column.atLimit')}
+                    </b>{' '}
+                    {t('mobile.finishFirst')}
+                  </span>
+                ) : (
+                  <span>
+                    {tasks.length !== total
+                      ? t('mobile.countOf', { count: tasks.length, total, column: column.name })
+                      : t('mobile.count', { count: tasks.length, column: column.name })}
+                  </span>
+                )}
+                {column.id === agentColumnId ? <AgentMark /> : null}
+                <span className="ml-auto">
+                  <ColumnMenu
+                    column={column}
+                    columns={board.columns}
+                    taskCount={total}
+                    onEdit={setEditing}
+                    size="lg"
+                  />
+                </span>
+              </div>
+
+              <SortableContext
+                items={tasks.map((x) => x.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="flex flex-col gap-3">
+                  {tasks.map((task) => (
+                    <SwipeToComplete
+                      key={task.id}
+                      onComplete={() => {
+                        if (task.column.kind !== 'done') void completeTask(m, qc, task)
+                      }}
+                    >
+                      <SortableTaskCard
+                        task={task}
+                        progress={board.counts[task.id]}
+                        today={today}
+                        projectId={projectId}
+                        large
+                      />
+                    </SwipeToComplete>
+                  ))}
+                </div>
+              </SortableContext>
+
+              {tasks.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-border-strong px-4 py-8 text-center text-sm text-fg-faint">
+                  {total > 0 ? t('column.noMatch') : t('column.emptyIn', { column: column.name })}
+                </p>
+              ) : null}
+              {/* «Añadir» dentro de la columna, debajo de sus tarjetas: el pulgar ya está ahí. */}
+              {column.kind === 'done' || column.id === agentColumnId ? null : (
+                <QuickAdd
+                  projectId={projectId}
+                  columnId={column.id}
+                  columnName={column.name}
+                  large
+                />
+              )}
+              {tasks.length > 0 ? (
+                <p className="px-2 text-center text-xs leading-relaxed text-fg-faint">
+                  {t('mobile.hint')}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
 
         <DragOverlay>
           {activeTask ? (

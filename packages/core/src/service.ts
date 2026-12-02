@@ -1755,3 +1755,15 @@ export function withActor(
   if (!origin) throw new Error('withActor: este core no se creó con createMuninn')
   return createMuninn(origin.store, { ...origin.options, ...extra, actor })
 }
+
+/**
+ * Un core con algunos apartados cambiados (la cola sin conexión envuelve `tasks`, `checklist` y `notes`, ADR-0034) que
+ * sigue sirviendo para `withActor`. Sin esto, el objeto nuevo no es «un core creado con createMuninn» y el asistente
+ * y el informe de la mañana fallaban.
+ */
+export function extendMuninn(base: Muninn, overrides: Partial<Muninn>): Muninn {
+  const extended = { ...base, ...overrides } as Muninn
+  const origin = origins.get(base)
+  if (origin) origins.set(extended, origin)
+  return extended
+}

@@ -23,6 +23,8 @@ interface ComposerProps {
   noVisionMessage: string
   onSend: (text: string, images: string[]) => void
   onStop: () => void
+  /** Dentro de la hoja del Asistente (teléfono): se pega al pie de la hoja, que no tiene el dock debajo. */
+  inSheet?: boolean
 }
 
 /**
@@ -37,6 +39,7 @@ export function Composer({
   noVisionMessage,
   onSend,
   onStop,
+  inSheet,
 }: ComposerProps) {
   const { t } = useTranslation('assistant')
   const [draft, setDraft] = useState('')
@@ -74,9 +77,14 @@ export function Composer({
   return (
     <div
       className={cn(
-        // mt-auto: con pocos mensajes, la caja de escribir baja al pie de la pantalla.
-        'glass sticky z-10 -mx-2 mt-auto flex flex-col gap-2 rounded-lg px-2 pt-2 pb-2',
-        'bottom-[calc(env(safe-area-inset-bottom)+96px)] md:bottom-4',
+        // mt-auto: con pocos mensajes, la caja de escribir baja al pie de la pantalla. Detrás, un desenfoque sin color
+        // que se desvanece hacia arriba: tapa la conversación que pasa por debajo sin pintar una caja alrededor de la
+        // caja (un fondo de color dejaba ver su borde sobre el degradado de la ventana).
+        'sticky z-10 -mx-2 mt-auto flex flex-col gap-2 px-2 pt-6 pb-2',
+        'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:backdrop-blur-md before:[mask-image:linear-gradient(to_top,black_70%,transparent)]',
+        inSheet
+          ? '-bottom-5 pb-[calc(env(safe-area-inset-bottom)+12px)]'
+          : 'bottom-[calc(env(safe-area-inset-bottom)+96px)] md:bottom-4',
       )}
     >
       {/* Soltar o pegar imágenes es un atajo: el clip hace lo mismo. */}

@@ -20,6 +20,7 @@ import type { FinanceCategory } from '@muninn/core'
 import { ColorDot, cn, IconButton, icons, projectColor } from '@muninn/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { rowAction } from '../../components/row-action'
 import { archiveCategory, moveCategory } from '../../lib/finance-actions'
 import { useMuninn } from '../../lib/muninn'
 
@@ -120,7 +121,7 @@ function Row({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        'relative flex items-center gap-1 border-t border-border-subtle bg-surface py-1 pr-2 pl-1.5',
+        'group relative flex items-center gap-1 border-t border-border-subtle bg-surface py-1 pr-2 pl-1.5',
         isDragging && 'z-10 rounded-md border-transparent shadow-drag',
       )}
     >
@@ -147,7 +148,7 @@ function Row({
         aria-label={t('archive', { name: c.name })}
         icon={<icons.archive />}
         onClick={onArchive}
-        className="size-11 md:size-8"
+        className={cn('size-11 md:size-8', rowAction)}
       />
     </li>
   )

@@ -31,6 +31,10 @@ async function create(auth: AppAuthState): Promise<Muninn> {
     connectAppearance(null)
     connectLocale(null)
     const core = createMuninn(createMemoryStore(), { timeZone, locale })
+    // Solo en desarrollo: `?seed` llena la demo con datos de ejemplo para revisar la interfaz.
+    if (import.meta.env.DEV && new URLSearchParams(location.search).has('seed')) {
+      await (await import('../dev/seed-demo')).seedDemo(core)
+    }
     queryClient.setQueryData(keys.settings, await core.settings.get())
     // También en la demo se puede escribir sin conexión (ADR-0034); la cola vive en memoria, como los datos.
     const q = await queue.createOfflineQueue({

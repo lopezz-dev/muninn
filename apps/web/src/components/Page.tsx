@@ -8,6 +8,11 @@ interface PageHeaderProps {
   actions?: ReactNode
   /** Algo delante del título (color del proyecto…). */
   leading?: ReactNode
+  /**
+   * En el móvil, `actions` se queda a la derecha del título en vez de bajar (como Proyectos y Notas). Para un
+   * solo botón redondo de icono, que no roba sitio al título.
+   */
+  inlineActions?: boolean
 }
 
 /** Fija el título del documento («Notas · Muninn»). Para pantallas con cabecera propia. */
@@ -18,18 +23,35 @@ export function useDocumentTitle(title: string) {
 }
 
 /** Cabecera de pantalla. También fija el título del documento («Notas · Muninn»). */
-export function PageHeader({ title, description, actions, leading }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+  leading,
+  inlineActions,
+}: PageHeaderProps) {
   useDocumentTitle(title)
   return (
-    <header className="flex flex-wrap items-end gap-4">
-      <div className="flex min-w-0 flex-col gap-1.5">
+    <header
+      className={cn(
+        'flex gap-4',
+        inlineActions
+          ? 'items-start gap-3 md:flex-wrap md:items-end md:gap-4'
+          : 'flex-wrap items-end',
+      )}
+    >
+      <div className={cn('flex min-w-0 flex-col gap-1.5', inlineActions && 'flex-1 md:flex-none')}>
         <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
           {leading}
           <span className="truncate">{title}</span>
         </h1>
         {description ? <p className="text-base text-fg-muted">{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2 md:ml-auto">{actions}</div> : null}
+      {actions ? (
+        <div className={cn('flex flex-wrap gap-2 md:ml-auto', inlineActions && 'shrink-0')}>
+          {actions}
+        </div>
+      ) : null}
     </header>
   )
 }

@@ -32,7 +32,7 @@ The **opening balance** is what's in the account today. If it starts below zero 
 
 ## Log a transaction
 
-Press **Transaction** (on a computer, in the **Transactions** tab, the form is always on the right) and choose the type:
+Press **Transaction** (on your phone, the **+** next to "Finance"; on a computer, in the **Transactions** tab, the form is always on the right) and choose the type:
 
 | Type | What it does |
 |---|---|
@@ -73,6 +73,9 @@ When you save, a notification with **Undo** shows up, in case you made a mistake
 Tap a transaction to change any detail or **archive** it. Archiving removes it from the balances and the list, but doesn't delete it:
 the notification has **Undo**. The same goes for accounts and categories (in **Accounts**): an archived account is no longer shown and its
 transactions are kept; an archived category is no longer offered, but older transactions still show it.
+
+On a computer, the archive button of each account, category or subscription shows up when you hover over its row (or reach it
+with the keyboard); on your phone it's always there.
 
 ## Categories
 

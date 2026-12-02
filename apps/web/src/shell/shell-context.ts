@@ -20,6 +20,8 @@ export interface ShellApi {
   /** Editar nombre, descripción, color e imagen de un proyecto (o archivarlo). */
   openEditProject: (project: Project) => void
   openNewTask: (preset?: NewTaskPreset) => void
+  /** El Asistente, con una pregunta ya hecha si viene del buscador: hoja en el teléfono, pantalla en el ordenador. */
+  openAssistant: (question?: string) => void
 }
 
 export const ShellContext = createContext<ShellApi>({
@@ -27,6 +29,7 @@ export const ShellContext = createContext<ShellApi>({
   openNewProject: () => {},
   openEditProject: () => {},
   openNewTask: () => {},
+  openAssistant: () => {},
 })
 
 export const useShell = () => useContext(ShellContext)

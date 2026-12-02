@@ -26,7 +26,6 @@ export const projects = {
   overdue_other: '{{count}} overdue',
   stateBar: '{{open}} and {{done}}',
   chip: {
-    inProgress: '{{count}} in progress',
     agent: '{{count}} with the agent',
     upToDate: 'Up to date',
   },

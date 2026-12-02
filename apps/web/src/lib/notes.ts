@@ -1,6 +1,6 @@
 import type { Note } from '@muninn/core'
 import { i18n, t } from '../i18n'
-import { plainText } from '../markdown/plain'
+import { notePreviewText } from '../markdown/plain'
 import { matchesAll, words } from './text'
 
 /** Fijadas primero; dentro de cada grupo, la editada más recientemente arriba (como el core). */
@@ -47,4 +47,4 @@ void i18n.loadNamespaces('notes')
 /** Lo que se ve en la lista: el título, o «Sin título», y dos líneas de texto sin las marcas. */
 export const noteTitle = (n: Pick<Note, 'title'>) =>
   n.title.trim() || t('untitled', { ns: 'notes' })
-export const notePreview = (n: Pick<Note, 'content'>) => plainText(n.content, 180)
+export const notePreview = (n: Pick<Note, 'content'>) => notePreviewText(n.content, 180)

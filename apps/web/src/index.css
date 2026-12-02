@@ -10,8 +10,17 @@
  * Tailwind (`text-sm`, `text-xs`…), que sí están en capa. Ver docs/gotchas/web.md.
  */
 @media (pointer: coarse) {
-  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
-  textarea,
+  /* `data-keep-size` (en el campo o en un contenedor): campos de letra grande a propósito, que no deben encoger. */
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"],
+    [data-keep-size],
+    [data-keep-size] *
+  ),
+  textarea:not([data-keep-size], [data-keep-size] *),
   select {
     font-size: 16px;
   }

@@ -104,7 +104,7 @@ export function Overview({
                   <span className="truncate text-base">{a.name}</span>
                   <span className="truncate text-xs text-fg-subtle">{accountDetail(a)}</span>
                 </span>
-                <span className={`font-mono text-base tabular ${a.value < 0 ? 'text-danger' : ''}`}>
+                <span className={`text-base tabular ${a.value < 0 ? 'text-danger' : ''}`}>
                   {a.value < 0 ? amountText(a.value) : amountText(a.value, 'none')}
                 </span>
               </li>
