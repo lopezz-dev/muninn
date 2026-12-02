@@ -11,6 +11,7 @@ import {
   MenuTrigger,
   notify,
   screenIcons,
+  useToastShowing,
 } from '@muninn/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -268,6 +269,7 @@ export function NoteEditor({ note, desktop }: EditorProps) {
   }
 
   const touch = !desktop
+  const toastShowing = useToastShowing()
   const showRichBar = mode === 'rich' && editable && editor
   const toolBtn = cn(
     'grid cursor-pointer place-items-center rounded-sm text-sm text-fg-muted outline-none transition-colors hover:bg-surface-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-accent',
@@ -276,7 +278,15 @@ export function NoteEditor({ note, desktop }: EditorProps) {
 
   return (
     <article aria-label={t('editor.label')} className="flex min-w-0 flex-col">
-      <div className="glass sticky top-0 z-10 -mx-5 flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-border-subtle px-5 pt-[env(safe-area-inset-top)] pb-1.5 md:mx-0 md:rounded-lg md:border md:px-2 md:pt-0 md:pb-0">
+      {/* En el teléfono el aviso sale arriba (ADR-0019) y taparía esta barra: mientras se ve, la barra baja
+          lo que mide el aviso (56 px: píldora de 40 más su margen), con su fondo de cristal detrás, para que el
+          lápiz, la chincheta y el «Deshacer» del aviso se puedan tocar a la vez. */}
+      <div
+        className={cn(
+          'glass sticky top-0 z-10 -mx-5 flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-border-subtle px-5 pt-[env(safe-area-inset-top)] pb-1.5 transition-[padding] duration-200 md:mx-0 md:rounded-lg md:border md:px-2 md:pt-0 md:pb-0',
+          touch && toastShowing && 'pt-[calc(env(safe-area-inset-top)+56px)]',
+        )}
+      >
         <Link
           to="/notes"
           aria-label={t('editor.back')}
