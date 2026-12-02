@@ -147,7 +147,8 @@ export function TareaDetalle() {
 
       <TaskBody task={task} board={board.data} touch />
 
-      <div className="glass fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t border-border-subtle px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+14px)]">
+      {/* `glass-floating`: con el cristal puesto, `glass` dejaba leer el texto de debajo a través de la barra. */}
+      <div className="glass-floating fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t border-border-subtle px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+14px)]">
         <SelectMenu
           label={t('detail.moveTo')}
           buttonText={t('detail.moveToEllipsis')}

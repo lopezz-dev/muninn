@@ -76,6 +76,7 @@ export const board: Messages<typeof en> = {
     showTasks_other: 'Ver {{count}} tareas',
   },
   quickAdd: {
+    addTo: 'Añadir a «{{column}}»',
     add: 'Añadir tarea',
     label: 'Título de la nueva tarea',
     placeholder: 'Título de la tarea',
