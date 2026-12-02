@@ -15,7 +15,8 @@ icon: checklist
 ## Create a task
 
 There are three ways: the **New task** button (or the **N** key), the **+** in a column's header, or **Add task**
-at the bottom of the column: type the title, press **Enter** and carry on with the next one.
+at the bottom of the column: type the title, press **Enter** and carry on with the next one. On your phone it's the wide
+**Add to "…"** button, below the cards of the column you have open.
 
 A task belongs to a project. If you don't pick a column, it goes to the first one of type **To do** ("To do" on the
 default board). If you make a mistake, **Undo** in the notification archives it.

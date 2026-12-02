@@ -15,7 +15,8 @@ icon: checklist
 ## Crear una tarea
 
 Hay tres formas: el botón **Nueva tarea** (o la tecla **N**), el **+** de la cabecera de una columna, o **Añadir tarea**
-al pie de la columna: escribes el título, pulsas **Intro** y sigues con la siguiente.
+al pie de la columna: escribes el título, pulsas **Intro** y sigues con la siguiente. En el móvil es el botón ancho
+**Añadir a «…»**, debajo de las tarjetas de la columna que tienes abierta.
 
 Una tarea pertenece a un proyecto. Si no eliges columna, va a la primera de tipo **Por hacer** ("Pendiente" en el
 tablero por defecto). Si te equivocas, **Deshacer** en el aviso la archiva.

@@ -12,10 +12,13 @@ import { createTask } from '../../lib/task-actions'
 export function QuickAdd({
   projectId,
   columnId,
+  columnName,
   large,
 }: {
   projectId: string
   columnId: string
+  /** En el móvil: el botón dice a qué columna va («Añadir a "En curso"»). */
+  columnName?: string
   large?: boolean
 }) {
   const m = useMuninn()
@@ -35,12 +38,28 @@ export function QuickAdd({
     if (task) setTitle('')
   }
 
+  if (!open && large) {
+    // Móvil: botón ancho y punteado, del alto de una tarjeta pequeña, al pie de la columna.
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex h-13 cursor-pointer items-center gap-2.5 rounded-lg border border-dashed border-border-strong px-4 text-left text-base font-medium text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg"
+      >
+        <icons.plus size={18} className="shrink-0" />
+        <span className="min-w-0 truncate">
+          {columnName ? t('quickAdd.addTo', { column: columnName }) : t('quickAdd.add')}
+        </span>
+      </button>
+    )
+  }
+
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2 text-sm font-medium text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg ${large ? 'h-11' : 'h-8'}`}
+        className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-sm font-medium text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg"
       >
         <icons.plus size={14} />
         {t('quickAdd.add')}
