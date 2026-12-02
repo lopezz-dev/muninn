@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.14.0](https://github.com/lopezz-dev/muninn/compare/v0.13.0...v0.14.0) (2026-12-02)
+
+
+### Features
+
+* **web,ui:** en el teléfono, la barra de la nota se aparta del aviso ([5c80cba](https://github.com/lopezz-dev/muninn/commit/5c80cba16bd0a7c1a98197aad0ac52dfd66dabd5))
+* **web:** detalle de tarea y «Nueva tarea» en el móvil ([b6c7de7](https://github.com/lopezz-dev/muninn/commit/b6c7de78fbaf7fd9f47a8f8d16e0e3049fc485c0))
+* **web:** en el teléfono, el Asistente se abre como hoja (ADR-0090) ([45b5887](https://github.com/lopezz-dev/muninn/commit/45b5887b09e117ede71bc1f83e403c17d71e11ab))
+* **web:** fase 4 del móvil, primera tanda: Finanzas y el título de las notas ([701f64f](https://github.com/lopezz-dev/muninn/commit/701f64f7f6c59ca76e4435795ee5eaac67656091))
+* **web:** móvil, fase 4 (1): Finanzas con + junto al título y títulos de nota que no se cortan ([40b86ae](https://github.com/lopezz-dev/muninn/commit/40b86aeca2ded6b438470a96c74e20623385eb01))
+* **web:** móvil, fase 4 (2): el Asistente como hoja y la barra de la nota que se aparta del aviso ([e9fa999](https://github.com/lopezz-dev/muninn/commit/e9fa999b0ae6b861ef70d88259003ce32b2155d2))
+* **web:** pulido visual: cifras en Geist, menos ruido en filas y tarjetas ([3b15d09](https://github.com/lopezz-dev/muninn/commit/3b15d094c05136ff373df12ed8d556e2a9f57d80))
+* **web:** tablero en el móvil con pestañas en píldora y «Añadir a…» en la columna ([6407df5](https://github.com/lopezz-dev/muninn/commit/6407df53bb144402c147246fd69a303c70fcf6ae))
+* **web:** tablero, detalle de tarea y «Nueva tarea» en el móvil (fases 2b y 3) ([d21bf9e](https://github.com/lopezz-dev/muninn/commit/d21bf9e355f617eec1ada06346a6c9853ad567d0))
+
+
+### Bug Fixes
+
+* **core,web:** el asistente y el informe de la mañana fallaban con «withActor» ([b444f84](https://github.com/lopezz-dev/muninn/commit/b444f84330c4f44c6c022bbf307846e2d7cb94f8))
+* **web:** cabeceras estables y alineadas, y fallos visuales del repaso de la interfaz ([fd413cb](https://github.com/lopezz-dev/muninn/commit/fd413cb68cec959f86a22a29839dc4c2281b3f7e))
+
 ## [0.13.0](https://github.com/lopezz-dev/muninn/compare/v0.12.0...v0.13.0) (2026-12-01)
 
 
