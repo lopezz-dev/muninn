@@ -23,6 +23,8 @@ interface ComposerProps {
   noVisionMessage: string
   onSend: (text: string, images: string[]) => void
   onStop: () => void
+  /** Dentro de la hoja del Asistente (teléfono): se pega al pie de la hoja, que no tiene el dock debajo. */
+  inSheet?: boolean
 }
 
 /**
@@ -37,6 +39,7 @@ export function Composer({
   noVisionMessage,
   onSend,
   onStop,
+  inSheet,
 }: ComposerProps) {
   const { t } = useTranslation('assistant')
   const [draft, setDraft] = useState('')
@@ -79,7 +82,9 @@ export function Composer({
         // caja (un fondo de color dejaba ver su borde sobre el degradado de la ventana).
         'sticky z-10 -mx-2 mt-auto flex flex-col gap-2 px-2 pt-6 pb-2',
         'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:backdrop-blur-md before:[mask-image:linear-gradient(to_top,black_70%,transparent)]',
-        'bottom-[calc(env(safe-area-inset-bottom)+96px)] md:bottom-4',
+        inSheet
+          ? '-bottom-5 pb-[calc(env(safe-area-inset-bottom)+12px)]'
+          : 'bottom-[calc(env(safe-area-inset-bottom)+96px)] md:bottom-4',
       )}
     >
       {/* Soltar o pegar imágenes es un atajo: el clip hace lo mismo. */}

@@ -6,6 +6,7 @@ export const assistant: Messages<typeof en> = {
   description: 'Pregunta o pide algo sobre tus tareas, notas y finanzas.',
   chat: 'Chat',
   conversations: 'Conversaciones',
+  backToChat: 'Volver a la conversación',
   newConversation: 'Nueva conversación',
   untitled: 'Conversación',
   morningReport: 'Informe de la mañana',
