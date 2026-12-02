@@ -191,7 +191,7 @@ export function Movements({
             <section key={g.date} aria-label={dayLabel(g.date, today)}>
               <h3 className="flex px-4 pt-3.5 pb-1.5 text-xs font-semibold text-fg-subtle">
                 {dayLabel(g.date, today)}
-                <span className="ml-auto font-mono font-medium tabular">
+                <span className="ml-auto font-medium tabular">
                   {g.total !== 0
                     ? amountText(g.total)
                     : g.moved

@@ -11,6 +11,7 @@ import {
   Card,
   CardHeader,
   Checkbox,
+  cn,
   Dialog,
   DialogClose,
   DialogContent,
@@ -26,6 +27,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { rowAction } from '../../components/row-action'
 import { SelectMenu } from '../../components/SelectMenu'
 import { type Swatch, SwatchPicker } from '../../components/SwatchPicker'
 import { intlLocale, t as tr } from '../../i18n'
@@ -359,7 +361,7 @@ export function Accounts({
           {open.map((a) => (
             <li
               key={a.id}
-              className="flex items-center gap-3 border-t border-border-subtle py-2 pr-2 pl-4"
+              className="group flex items-center gap-3 border-t border-border-subtle py-2 pr-2 pl-4"
             >
               <button
                 type="button"
@@ -386,7 +388,7 @@ export function Accounts({
                     />
                   ) : null}
                 </span>
-                <span className={`font-mono text-base tabular ${a.value < 0 ? 'text-danger' : ''}`}>
+                <span className={`text-base tabular ${a.value < 0 ? 'text-danger' : ''}`}>
                   {a.value < 0 ? amountText(a.value) : amountText(a.value, 'none')}
                 </span>
               </button>
@@ -394,7 +396,7 @@ export function Accounts({
                 aria-label={t('archive', { name: a.name })}
                 icon={<icons.archive />}
                 onClick={() => archiveAccount(m, qc, a)}
-                className="size-11 md:size-8"
+                className={cn('size-11 md:size-8', rowAction)}
               />
             </li>
           ))}

@@ -99,14 +99,22 @@ export function TaskPill({
       )}
       <span className={cn('min-w-0 flex-1 truncate', done && 'line-through')}>{task.title}</span>
       {overdue ? <span className="sr-only">{t('calendar.overdueSr')}</span> : null}
+      {/* En la celda del mes el título necesita el sitio: la bandera solo en la fila del desplegable (en la celda,
+          la prioridad sale en la tarjeta que aparece al pasar el ratón, y el lector de pantalla la lee igual). */}
       {flag ? (
-        <icons.flag
-          size={12}
-          className={cn('shrink-0', PRIORITY_TEXT[task.priority])}
-          aria-label={t('calendar.priority', {
-            priority: priorityLabel(task.priority).toLowerCase(),
-          })}
-        />
+        row ? (
+          <icons.flag
+            size={12}
+            className={cn('shrink-0', PRIORITY_TEXT[task.priority])}
+            aria-label={t('calendar.priority', {
+              priority: priorityLabel(task.priority).toLowerCase(),
+            })}
+          />
+        ) : (
+          <span className="sr-only">
+            {t('calendar.priority', { priority: priorityLabel(task.priority).toLowerCase() })}
+          </span>
+        )
       ) : null}
     </Link>
   )

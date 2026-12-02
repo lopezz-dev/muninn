@@ -44,7 +44,7 @@ function Kpi({
         ) : null}
         {label}
       </span>
-      <span className="font-mono text-[clamp(15px,13cqi,24px)] leading-none font-medium whitespace-nowrap tabular">
+      <span className="text-[clamp(15px,13cqi,24px)] leading-none font-medium whitespace-nowrap tabular">
         {value}
       </span>
       {note ? <span className="text-xs text-fg-subtle">{note}</span> : null}
@@ -169,7 +169,7 @@ export function CategoryBars({ report }: { report: MonthReport }) {
                     }}
                   />
                 </span>
-                <span className="text-right font-mono tabular">
+                <span className="text-right tabular">
                   {euros(c.amount)}
                   <span className="sr-only">
                     {`${t('panel.share', { pct: percentText(c.share) })}${delta ? `, ${delta}` : ''}`}

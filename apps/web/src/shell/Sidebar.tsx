@@ -108,9 +108,7 @@ export function Sidebar({ className }: { className?: string }) {
         <span className={cn('text-md font-semibold tracking-tight', rail && 'sr-only')}>
           Muninn
         </span>
-        {rail ? null : (
-          <span className="ml-auto font-mono text-2xs text-fg-faint">v{__APP_VERSION__}</span>
-        )}
+        {/* La versión está en el menú de usuario y en Ajustes › Acerca de: aquí solo era ruido. */}
         {wide ? (
           <Tooltip
             content={folded ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
@@ -121,7 +119,10 @@ export function Sidebar({ className }: { className?: string }) {
               aria-label={folded ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
               aria-pressed={folded}
               onClick={toggleFold}
-              className="grid size-6 cursor-pointer place-items-center rounded-full text-fg-faint transition-colors hover:bg-surface-hover hover:text-fg"
+              className={cn(
+                'grid size-6 cursor-pointer place-items-center rounded-full text-fg-faint transition-colors hover:bg-surface-hover hover:text-fg',
+                !rail && 'ml-auto',
+              )}
             >
               <icons.sidebar size={15} />
             </button>

@@ -26,6 +26,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Ghost } from '../../components/Page'
+import { rowAction } from '../../components/row-action'
 import { SelectMenu } from '../../components/SelectMenu'
 import { intlLocale } from '../../i18n'
 import { amountText, chargeLabel, frequencyLabel } from '../../lib/finance'
@@ -89,7 +90,7 @@ export function SubscriptionsCard({ today, onManage }: { today: string; onManage
                 <span className="truncate text-base">{s.name}</span>
                 <span className={cn('text-xs', tone(s, today))}>{chargeLabel(s, today)}</span>
               </span>
-              <span className="font-mono text-base tabular">{amountText(s.amount, 'none')}</span>
+              <span className="text-base tabular">{amountText(s.amount, 'none')}</span>
             </li>
           ))}
         </ul>
@@ -327,7 +328,7 @@ export function SubscriptionsView({
             {subs.map((s) => (
               <li
                 key={s.id}
-                className="flex items-center gap-3 border-t border-border-subtle py-2 pr-2 pl-4"
+                className="group flex items-center gap-3 border-t border-border-subtle py-2 pr-2 pl-4"
               >
                 <button
                   type="button"
@@ -348,11 +349,9 @@ export function SubscriptionsView({
                     </span>
                   </span>
                   <span className="flex flex-col items-end">
-                    <span className="font-mono text-base tabular">
-                      {amountText(s.amount, 'none')}
-                    </span>
+                    <span className="text-base tabular">{amountText(s.amount, 'none')}</span>
                     {s.frequency !== 'monthly' ? (
-                      <span className="font-mono text-xs text-fg-subtle tabular">
+                      <span className="text-xs text-fg-subtle tabular">
                         {t('subs.perMonth', { amount: amountText(perMonth(s), 'none') })}
                       </span>
                     ) : null}
@@ -362,7 +361,7 @@ export function SubscriptionsView({
                   aria-label={t('archive', { name: s.name })}
                   icon={<icons.archive />}
                   onClick={() => archiveSubscription(m, qc, s)}
-                  className="size-11 md:size-8"
+                  className={cn('size-11 md:size-8', rowAction)}
                 />
               </li>
             ))}

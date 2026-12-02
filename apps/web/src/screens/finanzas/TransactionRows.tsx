@@ -101,7 +101,7 @@ export function TransactionRow({
       </span>
       <span
         className={cn(
-          'row-span-2 text-right font-mono text-base tabular',
+          'row-span-2 text-right text-base tabular',
           !compact && 'md:row-span-1',
           signed > 0 && 'text-success',
         )}

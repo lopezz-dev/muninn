@@ -172,7 +172,7 @@ export function TransactionForm({ accounts, categories, today, editing, onDone, 
         }}
         placeholder={formatAmount(0, intlLocale())}
         data-keep-size
-        className="[&_input]:h-14 [&_input]:font-mono [&_input]:text-[28px]"
+        className="[&_input]:h-14 [&_input]:text-[28px]"
         error={error}
       />
       <TextField
