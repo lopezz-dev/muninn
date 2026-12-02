@@ -73,6 +73,9 @@ Toca un movimiento para cambiar cualquier dato o **archivarlo**. Archivar lo qui
 el aviso tiene **Deshacer**. Lo mismo con las cuentas y las categorías (en **Cuentas**): una cuenta archivada deja de verse y sus
 movimientos se conservan; una categoría archivada deja de ofrecerse, pero los movimientos antiguos la siguen mostrando.
 
+En el ordenador, el botón de archivar de cada cuenta, categoría o suscripción aparece al pasar el ratón por su fila (o al llegar
+con el teclado); en el móvil se ve siempre.
+
 ## Categorías
 
 Empiezas con unas de serie (Vivienda, Supermercado, Suscripciones, Transporte, Restaurantes, Ocio, Salud, Otros; y Nómina,
