@@ -132,5 +132,5 @@ args = ["C:/sourcecode/muninn/packages/mcp/dist/index.js"]
 | `fx_rate`: the ECB exchange rate of a currency against the euro (with Finance) | |
 | `portfolio_summary`, `list_positions`, `list_trades`: your portfolio ([Investments](15-investments.md)) | `upsert_instrument`, `record_trade`, `archive_trade`, `set_prices` |
 | `list_finance_categories`, `list_subscriptions` | `create_finance_account`, `update_finance_account`, `archive_finance_account` |
-| | `create_finance_category` (categories can't be edited or archived yet) |
+| `get_finance_plan`: your salary plan; `suggest_refunds`: which expense an income may pay back | `set_finance_plan`, `create_finance_category`, `update_finance_category` (categories can't be archived yet) |
 | | `create_subscription`, `record_subscription_charge`, `skip_subscription_charge`, `archive_subscription` |

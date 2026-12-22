@@ -182,10 +182,20 @@
 
 ### Panel mensual: la tasa de ahorro no es «ahorro ÷ ingresos»
 
-- `m.finance.report.month()` define la tasa como (ingresos − gastos) ÷ ingresos ([ADR-0039](../adr/0039-panel-mensual-y-tasa-de-ahorro.md)): no la
-  «corrijas» a la cifra de ejemplo del lienzo. Ahorro e inversión salen de los traspasos que cruzan de grupo de cuenta (`totalsOf`).
+- En `m.finance.report.month()`, `savingsRate` es (nómina − gasto neto) ÷ nómina, lo que la web llama «Te quedas»
+  ([ADR-0091](../adr/0091-reparto-de-la-nomina-y-devoluciones.md), que cambia la base de [ADR-0039](../adr/0039-panel-mensual-y-tasa-de-ahorro.md)); sin
+  nómina es `null`. No la «corrijas» con `savings`: ahorro e inversión salen de los traspasos que cruzan de grupo de cuenta (`totalsOf`).
 - Pide los movimientos del primer mes del histórico al último en **una** consulta y reparte en memoria: no llames a `transactions.list`
   por mes.
+
+### Reparto de la nómina: el gasto de un mes cambia cuando llega su devolución
+
+- **Síntoma:** el informe de un mes ya cerrado enseña menos gasto que ayer, o el gasto por categoría no cuadra con la suma de la lista.
+- **Causa:** una devolución (`refundOf`) resta en el mes **del gasto**, no en el del ingreso ([ADR-0091](../adr/0091-reparto-de-la-nomina-y-devoluciones.md)).
+  `plan` y `byCategory` van en neto; `income`, `expenses`, `savings` y `free` siguen siendo el movimiento de las cuentas, sin netear.
+- **Solución:** no mezcles las dos lecturas en una misma suma. Para el coste neto usa `planLedger`/`monthPlan`; y si calculas un mes por tu cuenta,
+  pide también las devoluciones de esos gastos con cualquier fecha (`refundOf`), no solo las del mes.
+- **Ojo:** el enlace se comprueba al crearlo o cambiarlo. Archivar el gasto no lo borra: la devolución pasa a contar como otro ingreso.
 
 ### El asistente escribe con `withActor`, no con otro store
 

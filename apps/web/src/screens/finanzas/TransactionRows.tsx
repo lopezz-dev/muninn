@@ -71,6 +71,14 @@ export function TransactionRow({
               className="shrink-0 text-fg-subtle"
             />
           ) : null}
+          {tx.refundOf ? (
+            <Icon
+              name="link"
+              aria-label={t('row.refund')}
+              size={13}
+              className="shrink-0 text-fg-subtle"
+            />
+          ) : null}
         </span>
         <span className={cn('truncate text-xs text-fg-subtle', !compact && 'md:hidden')}>
           {sub ?? [category?.name ?? entryLabel(entry), to ? `${from} → ${to}` : from].join(' · ')}

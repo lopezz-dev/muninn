@@ -35,11 +35,12 @@ describe('archivar un movimiento', () => {
       accountId: s.account.id,
       concept: 'Pan',
     })
-    s.qc.setQueryData(financeKeys.recent, [tx])
+    s.qc.setQueryData(financeKeys.month(tx.date.slice(0, 7)), [tx])
     expect(await archiveTransaction(s.m, s.qc, tx)).toBe(true)
     return { ...s, tx }
   }
-  const recent = (qc: QueryClient) => qc.getQueryData<Transaction[]>(financeKeys.recent) ?? []
+  const cached = (qc: QueryClient) =>
+    qc.getQueriesData<Transaction[]>({ queryKey: ['finance', 'transactions'] })[0]?.[1] ?? []
 
   it('lo quita de la lista y «Deshacer» lo restaura', async () => {
     const { m, qc, tx } = await archived()
@@ -47,9 +48,9 @@ describe('archivar un movimiento', () => {
       'Movimiento archivado',
       expect.objectContaining({ icon: 'archive' }),
     )
-    expect(recent(qc)).toEqual([])
+    expect(cached(qc)).toEqual([])
     await clickUndo()
-    expect(recent(qc).map((t) => t.id)).toEqual([tx.id])
+    expect(cached(qc).map((t) => t.id)).toEqual([tx.id])
     expect((await m.finance.transactions.list({ limit: 6 })).map((t) => t.id)).toEqual([tx.id])
     expect(infos()).toEqual(['Movimiento recuperado'])
   })
@@ -58,7 +59,7 @@ describe('archivar un movimiento', () => {
     const { m, qc } = await archived()
     vi.spyOn(m.finance.transactions, 'restore').mockRejectedValueOnce(new Error('sin red'))
     await clickUndo()
-    expect(recent(qc)).toEqual([])
+    expect(cached(qc)).toEqual([])
     expect(notify.info).not.toHaveBeenCalled()
     expect(notify.error).toHaveBeenCalledWith('No se pudo recuperar el movimiento', {
       description: 'sin red',

@@ -833,6 +833,11 @@ export function createSupabaseStore(client: Client, ownerId: string): Store {
       if (q.kind) qb = qb.eq('kind', q.kind)
       return qb.order('position')
     }),
+    // Migración 20261222170000_reparto_nomina.
+    financeGroups: col('finance_groups', 'Grupo', (qb, q: { includeArchived?: boolean }) => {
+      if (!q.includeArchived) qb = qb.is('archived_at', null)
+      return qb.order('position')
+    }),
     financeSubscriptions: col(
       'finance_subscriptions',
       'Suscripción',
@@ -849,6 +854,9 @@ export function createSupabaseStore(client: Client, ownerId: string): Store {
         // Ids ya validados (uuid) en el servicio: no rompen la sintaxis de `or()`.
         if (q.accountId) qb = qb.or(`account_id.eq.${q.accountId},to_account_id.eq.${q.accountId}`)
         if (q.categoryId) qb = qb.eq('category_id', q.categoryId)
+        if (q.ids) qb = qb.in('id', q.ids)
+        if (q.refundOf) qb = qb.eq('refund_of', q.refundOf)
+        if (q.refunds) qb = qb.not('refund_of', 'is', null)
         if (q.subscriptionId) qb = qb.eq('subscription_id', q.subscriptionId)
         if (q.kinds) qb = qb.in('kind', q.kinds)
         if (q.from) qb = qb.gte('date', q.from)

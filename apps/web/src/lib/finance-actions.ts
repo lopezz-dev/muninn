@@ -26,7 +26,7 @@ import { fail, isBusy, serial } from './mutations'
 
 /**
  * Acciones de Finanzas con feedback y «Deshacer» (ADR-0019, ADR-0025). Los movimientos se reflejan al instante
- * en la caché (lista del mes, últimos movimientos y saldos) y se escriben de uno en uno (`serial('finance')`);
+ * en la caché (lista del mes y saldos) y se escriben de uno en uno (`serial('finance')`);
  * al vaciarse la cola se vuelve a pedir todo `['finance']` para recoger lo que calculó el servidor. «Deshacer»
  * archiva o restaura: nunca se borra.
  */
@@ -56,8 +56,8 @@ function restoreSnapshot(qc: QueryClient, snap: Snapshot) {
 }
 
 /**
- * Aplica un cambio a todas las listas de movimientos en caché: la de cada mes (si el movimiento es de ese
- * mes) y «últimos movimientos». `next` = `null` lo quita.
+ * Aplica un cambio a todas las listas de movimientos en caché: la de cada mes, si el movimiento es de ese
+ * mes. `next` = `null` lo quita.
  */
 function cacheTransaction(qc: QueryClient, id: string, next: Transaction | null) {
   for (const [key, list] of qc.getQueriesData<Transaction[]>({
@@ -65,10 +65,9 @@ function cacheTransaction(qc: QueryClient, id: string, next: Transaction | null)
   })) {
     if (!list) continue
     const scope = key[2]
-    const fits = next && (scope === 'recent' || scope === next.date.slice(0, 7))
+    const fits = next && scope === next.date.slice(0, 7)
     let out = dropTransaction(list, id)
     if (fits) out = putTransaction(out, next)
-    if (scope === 'recent') out = out.slice(0, 6)
     qc.setQueryData(key, out)
   }
 }
@@ -108,6 +107,7 @@ export async function createTransaction(
     concept: input.concept?.trim() ?? '',
     note: input.note ?? '',
     subscriptionId: input.subscriptionId ?? null,
+    refundOf: input.refundOf ?? null,
     archivedAt: null,
     createdAt: now,
     updatedAt: now,
@@ -150,6 +150,7 @@ export async function updateTransaction(
   } as Transaction
   if (guess.kind !== 'transfer') guess.toAccountId = null
   if (guess.kind === 'transfer') guess.categoryId = null
+  if (guess.kind !== 'income') guess.refundOf = null
   cacheTransaction(qc, before.id, guess)
   cacheBalances(qc, before, -1)
   cacheBalances(qc, guess, 1)
@@ -174,6 +175,7 @@ export async function updateTransaction(
     categoryId: before.categoryId,
     concept: before.concept,
     note: before.note,
+    refundOf: before.refundOf,
   }
   notifyUndo(t('toast.txEdited', { ns: 'finance' }), {
     icon: 'check',
@@ -352,6 +354,10 @@ export async function createCategory(m: Muninn, qc: QueryClient, input: CreateCa
   }
 }
 
+/** Como `incomeRoleOf` del core, que aquí no se importa: sin elegir, la nómina es la base y las demás van aparte. */
+export const incomeRoleOf = (c: Pick<FinanceCategory, 'key' | 'incomeRole'>) =>
+  c.incomeRole ?? (c.key === 'salary' ? 'base' : 'other')
+
 export async function updateCategory(
   m: Muninn,
   qc: QueryClient,
@@ -366,7 +372,12 @@ export async function updateCategory(
     const saved = await run(() => m.finance.categories.update(before.id, patch))
     settleFinance(qc)
     if (!opts.undoing) {
-      const back = { name: before.name, color: before.color as UpdateCategoryInput['color'] }
+      const back: UpdateCategoryInput = {
+        name: before.name,
+        color: before.color as UpdateCategoryInput['color'],
+        ...(patch.groupId === undefined ? {} : { groupId: before.groupId }),
+        ...(patch.incomeRole === undefined ? {} : { incomeRole: incomeRoleOf(before) }),
+      }
       notifyUndo(t('toast.categorySaved', { ns: 'finance' }), {
         icon: 'check',
         id: `category-${before.id}`,

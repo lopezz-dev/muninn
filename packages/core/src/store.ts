@@ -9,6 +9,7 @@ import type {
   CommentStatus,
   FinanceAccount,
   FinanceCategory,
+  FinanceGroup,
   FxRate,
   GithubRepoSummary,
   GithubSyncScope,
@@ -60,6 +61,8 @@ export interface Store {
   /** Finanzas (ADR-0037). */
   financeAccounts: Collection<FinanceAccount, AccountStoreQuery>
   financeCategories: Collection<FinanceCategory, CategoryStoreQuery>
+  /** Grupos del plan (ADR-0091). */
+  financeGroups: Collection<FinanceGroup, { includeArchived?: boolean }>
   transactions: Collection<Transaction, TransactionStoreQuery>
   /** Por próximo cobro, el más cercano primero (ADR-0038). */
   financeSubscriptions: Collection<Subscription, { includeArchived?: boolean }>
@@ -326,6 +329,12 @@ export interface TransactionStoreQuery {
   includeArchived?: boolean
   limit?: number
   subscriptionId?: string
+  /** Estos y ninguno más (de 100 en 100 como mucho: va en la URL). */
+  ids?: string[]
+  /** Las devoluciones de un gasto. */
+  refundOf?: string
+  /** Solo los enlazados a un gasto (ADR-0091). */
+  refunds?: boolean
 }
 
 /** Las notas, con escritura en lote para mover o archivar un subárbol en una sola sentencia (ADR-0083). */

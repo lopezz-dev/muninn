@@ -4,6 +4,7 @@ import type {
   CategoryKind,
   FinanceCategory,
   FinanceColor,
+  IncomeRole,
 } from '@muninn/core'
 import {
   AmountField,
@@ -24,7 +25,7 @@ import {
   projectColor,
   TextField,
 } from '@muninn/ui'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { rowAction } from '../../components/row-action'
@@ -36,9 +37,11 @@ import {
   archiveAccount,
   createAccount,
   createCategory,
+  incomeRoleOf,
   updateAccount,
   updateCategory,
 } from '../../lib/finance-actions'
+import { planQuery } from '../../lib/finance-queries'
 import { useMuninn } from '../../lib/muninn'
 import { SortableCategories } from './SortableCategories'
 
@@ -53,7 +56,7 @@ export const COLORS: Swatch<FinanceColor>[] = COLOR_IDS.map((value) => ({
   },
 }))
 
-const asColor = (c: string): FinanceColor =>
+export const asColor = (c: string): FinanceColor =>
   COLORS.some((s) => s.value === c) ? (c as FinanceColor) : 'gray'
 
 /** Línea secundaria de una cuenta: el tipo, o el objetivo de una hucha con su progreso. */
@@ -206,6 +209,9 @@ function AccountForm({ editing, onDone }: { editing?: AccountWithBalance; onDone
 }
 
 /** Alta y edición de una categoría. */
+const NO_GROUP = '__none__'
+const ROLES: IncomeRole[] = ['base', 'other', 'review']
+
 function CategoryDialog({
   open,
   onOpenChange,
@@ -222,6 +228,9 @@ function CategoryDialog({
   const qc = useQueryClient()
   const [name, setName] = useState('')
   const [color, setColor] = useState<FinanceColor>('gray')
+  const [role, setRole] = useState<IncomeRole>('other')
+  const [groupId, setGroupId] = useState<string | null>(null)
+  const groups = useQuery({ ...planQuery(m), enabled: open && kind === 'expense' }).data
   const [error, setError] = useState<string>()
   const [lastOpen, setLastOpen] = useState(false)
   // Al abrir, parte de la categoría que se edita (o de cero).
@@ -230,6 +239,8 @@ function CategoryDialog({
     if (open) {
       setName(editing?.name ?? '')
       setColor(asColor(editing?.color ?? 'gray'))
+      setRole(editing ? incomeRoleOf(editing) : 'other')
+      setGroupId(editing?.groupId ?? null)
       setError(undefined)
     }
   }
@@ -238,9 +249,17 @@ function CategoryDialog({
     e.preventDefault()
     const clean = name.trim()
     if (!clean) return setError(t('nameIt'))
+    const extra =
+      kind === 'income'
+        ? !editing || role !== incomeRoleOf(editing)
+          ? { incomeRole: role }
+          : {}
+        : editing && groupId !== editing.groupId
+          ? { groupId }
+          : {}
     const ok = editing
-      ? await updateCategory(m, qc, editing, { name: clean, color })
-      : await createCategory(m, qc, { name: clean, kind, color })
+      ? await updateCategory(m, qc, editing, { name: clean, color, ...extra })
+      : await createCategory(m, qc, { name: clean, kind, color, ...extra })
     if (ok) onOpenChange(false)
   }
 
@@ -275,6 +294,35 @@ function CategoryDialog({
             options={COLORS}
             onChange={setColor}
           />
+          {kind === 'income' ? (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-fg-muted">{t('categories.role')}</span>
+              <SelectMenu
+                label={t('categories.role')}
+                value={role}
+                onChange={setRole}
+                options={ROLES.map((r) => ({ value: r, label: t(`categories.roles.${r}`) }))}
+              />
+              <span className="text-xs text-fg-subtle">{t(`categories.roleHints.${role}`)}</span>
+            </div>
+          ) : editing && groups?.length ? (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-fg-muted">{t('categories.group')}</span>
+              <SelectMenu
+                label={t('categories.group')}
+                value={groupId ?? NO_GROUP}
+                onChange={(v) => setGroupId(v === NO_GROUP ? null : v)}
+                options={[
+                  { value: NO_GROUP, label: t('plan.ungrouped') },
+                  ...groups.map((g) => ({
+                    value: g.id,
+                    label: g.name,
+                    dot: projectColor(g.color),
+                  })),
+                ]}
+              />
+            </div>
+          ) : null}
           <div className="flex justify-end gap-2 pt-1">
             <DialogClose asChild>
               <Button variant="ghost">{t('cancel')}</Button>

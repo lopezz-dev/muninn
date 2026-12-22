@@ -7,14 +7,12 @@ import {
   applyToBalances,
   chargeLabel,
   dayLabel,
-  deltaText,
   entryKindOf,
   filterTransactions,
   groupByDay,
   monthLabel,
   NO_TX_FILTER,
   putTransaction,
-  rateText,
   shiftMonth,
   signedAmount,
 } from '../src/lib/finance'
@@ -31,6 +29,7 @@ const tx = (p: Partial<Transaction>): Transaction => ({
   concept: '',
   note: '',
   subscriptionId: null,
+  refundOf: null,
   archivedAt: null,
   createdAt: `2026-10-19T10:00:0${n % 10}Z`,
   updatedAt: '2026-10-19T10:00:00Z',
@@ -159,20 +158,6 @@ describe('finanzas · caché optimista', () => {
   })
 })
 
-describe('finanzas · panel', () => {
-  it('cambio respecto al mes anterior y tasa de ahorro', () => {
-    expect(deltaText(128430, 136600, '2026-09')).toBe('−6 % que en septiembre')
-    expect(deltaText(110, 100, '2026-09')).toBe('+10 % que en septiembre')
-    expect(deltaText(100, 100, '2026-12')).toBe('Igual que en diciembre')
-    expect(deltaText(100, 0, '2026-09')).toBeNull()
-    // Un mes casi vacío no da porcentajes absurdos: se dice cuánto hubo.
-    expect(deltaText(300, 100, '2026-09')).toBe('+200 % que en septiembre')
-    expect(deltaText(155_805, 999, '2026-09')).toBe('En septiembre: 9,99 €')
-    expect(rateText(0.2034)).toBe('20 %')
-    expect(rateText(null)).toBe('—')
-  })
-})
-
 describe('finanzas · suscripciones', () => {
   it('etiqueta del próximo cobro', () => {
     const t = '2026-10-21'
@@ -181,6 +166,9 @@ describe('finanzas · suscripciones', () => {
     expect(chargeLabel({ nextDate: '2026-10-24', frequency: 'monthly' }, t)).toBe('24 oct')
     expect(chargeLabel({ nextDate: '2027-03-12', frequency: 'yearly' }, t)).toBe(
       'Anual · 12 mar 2027',
+    )
+    expect(chargeLabel({ nextDate: '2027-03-12', frequency: 'quarterly' }, t)).toBe(
+      'Trimestral · 12 mar 2027',
     )
     expect(chargeLabel({ nextDate: '2026-10-18', frequency: 'monthly' }, t)).toBe(
       'Vencida · 18 oct',
@@ -191,14 +179,12 @@ describe('finanzas · suscripciones', () => {
 describe('finanzas · en inglés', () => {
   afterEach(() => i18n.changeLanguage('es'))
 
-  it('importes, días, cambios y cobros con el formato del idioma activo', async () => {
+  it('importes, días y cobros con el formato del idioma activo', async () => {
     await i18n.changeLanguage('en')
     expect(amountText(-1845)).toBe('−€18.45')
     expect(amountText(-128430, 'none')).toBe('€1,284.30')
     expect(dayLabel('2026-10-19', '2026-10-19')).toBe('Today · Monday 19')
     expect(monthLabel('2026-10')).toBe('October 2026')
-    expect(deltaText(128430, 136600, '2026-09')).toBe('−6% vs. September')
-    expect(rateText(0.2034)).toBe('20%')
     expect(chargeLabel({ nextDate: '2026-10-18', frequency: 'monthly' }, '2026-10-21')).toBe(
       'Overdue · Oct 18',
     )
@@ -212,6 +198,8 @@ describe('applyCategoryMove', () => {
     kind,
     color: 'gray',
     key: null,
+    groupId: null,
+    incomeRole: null,
     position: id,
     archivedAt: archived ? '2026-10-01T00:00:00Z' : null,
     createdAt: '2026-10-01T00:00:00Z',

@@ -23,7 +23,7 @@ import { AccountDialog, Accounts } from './finanzas/Accounts'
 import { Investments } from './finanzas/Investments'
 import { Movements } from './finanzas/Movements'
 import { Overview } from './finanzas/Overview'
-import { SubscriptionsCard, SubscriptionsView, UpcomingCharges } from './finanzas/Subscriptions'
+import { SubscriptionsView, UpcomingCharges } from './finanzas/Subscriptions'
 import { TransactionForm } from './finanzas/TransactionForm'
 import { useFinanceBase } from './finanzas/use-finance'
 
@@ -52,9 +52,12 @@ export function Finanzas() {
   const [month, setMonth] = useState(today.slice(0, 7))
   const { accounts, categories, accountById, categoryById, loading, error } = useFinanceBase()
   // Alta (`editing` vacío) o edición de un movimiento en un diálogo (o una hoja, en móvil).
-  const [txDialog, setTxDialog] = useState<{ open: boolean; editing?: Transaction }>({
-    open: false,
-  })
+  const [txDialog, setTxDialog] = useState<{
+    open: boolean
+    editing?: Transaction
+    /** Alta de la nómina desde el Resumen: ya con su tipo y su categoría. */
+    salary?: boolean
+  }>({ open: false })
   const [accountDialog, setAccountDialog] = useState<{
     open: boolean
     editing?: AccountWithBalance
@@ -105,6 +108,7 @@ export function Finanzas() {
         categories={categories}
         today={today}
         editing={txDialog.editing}
+        salary={txDialog.salary}
         large={!desktop}
         onDone={() => setTxDialog({ open: false })}
       />
@@ -190,17 +194,11 @@ export function Finanzas() {
     body = (
       <Overview
         month={month}
-        today={today}
-        accounts={accounts}
-        accountById={accountById}
+        categories={categories}
         categoryById={categoryById}
-        onOpen={openTx}
-        onAllMovements={() => setView('transactions')}
-        onAccounts={() => setView('accounts')}
-        aside={<SubscriptionsCard today={today} onManage={() => setView('subscriptions')} />}
-      >
-        <UpcomingCharges today={today} />
-      </Overview>
+        onAddIncome={() => setTxDialog({ open: true, salary: true })}
+        notices={<UpcomingCharges today={today} />}
+      />
     )
   }
 

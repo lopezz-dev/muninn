@@ -6,6 +6,7 @@ import type {
   ChecklistItem,
   FinanceAccount,
   FinanceCategory,
+  FinanceGroup,
   FxRate,
   InvestInstrument,
   InvestPrice,
@@ -59,6 +60,7 @@ export interface MemorySnapshot {
   githubOutbox: (OutboxEntry & { processedAt: string | null })[]
   financeAccounts: FinanceAccount[]
   financeCategories: FinanceCategory[]
+  financeGroups?: FinanceGroup[]
   transactions: Transaction[]
   financeSubscriptions: Subscription[]
   newsSources: NewsSource[]
@@ -215,8 +217,18 @@ export function createMemoryStore(
   let nextOutboxId = outbox.reduce((max, e) => Math.max(max, e.id), 0) + 1
   // Ni los FileStore de antes de Finanzas.
   const accounts = toMap(initial.financeAccounts ?? [])
-  const categories = toMap(initial.financeCategories ?? [])
-  const transactions = toMap(initial.transactions ?? [])
+  // Los de antes del reparto (ADR-0091) no traen grupo, papel ni devolución.
+  const groups = toMap(initial.financeGroups ?? [])
+  const categories = toMap(
+    (initial.financeCategories ?? []).map((c) => ({
+      ...c,
+      groupId: c.groupId ?? null,
+      incomeRole: c.incomeRole ?? null,
+    })),
+  )
+  const transactions = toMap(
+    (initial.transactions ?? []).map((t) => ({ ...t, refundOf: t.refundOf ?? null })),
+  )
   const subscriptions = toMap(initial.financeSubscriptions ?? [])
   // Ni los de antes de Noticias.
   const newsSources = toMap(initial.newsSources ?? [])
@@ -252,6 +264,7 @@ export function createMemoryStore(
       githubOutbox: outbox,
       financeAccounts: [...accounts.values()],
       financeCategories: [...categories.values()],
+      financeGroups: [...groups.values()],
       transactions: [...transactions.values()],
       financeSubscriptions: [...subscriptions.values()],
       newsSources: [...newsSources.values()],
@@ -559,6 +572,13 @@ export function createMemoryStore(
       changed,
       now,
     ),
+    financeGroups: new MemoryCollection<FinanceGroup, { includeArchived?: boolean }>(
+      'Grupo',
+      groups,
+      (rows, q) => rows.filter((g) => q.includeArchived || !g.archivedAt).sort(byPosition),
+      changed,
+      now,
+    ),
     financeSubscriptions: new MemoryCollection<Subscription, { includeArchived?: boolean }>(
       'Suscripción',
       subscriptions,
@@ -579,6 +599,9 @@ export function createMemoryStore(
             (t) => !q.accountId || t.accountId === q.accountId || t.toAccountId === q.accountId,
           )
           .filter((t) => !q.categoryId || t.categoryId === q.categoryId)
+          .filter((t) => !q.ids || q.ids.includes(t.id))
+          .filter((t) => !q.refundOf || t.refundOf === q.refundOf)
+          .filter((t) => !q.refunds || t.refundOf !== null)
           .filter((t) => !q.subscriptionId || t.subscriptionId === q.subscriptionId)
           .filter((t) => !q.kinds || q.kinds.includes(t.kind))
           .filter((t) => !q.from || t.date >= q.from)

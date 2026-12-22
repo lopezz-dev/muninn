@@ -35,6 +35,8 @@ describe('fechas de cobro', () => {
   })
 
   it('anual (también el 29 de febrero) y semanal', () => {
+    expect(nextChargeDate('2026-11-30', '2026-11-30', 'quarterly')).toBe('2027-02-28')
+    expect(nextChargeDate('2026-11-30', '2027-02-28', 'quarterly')).toBe('2027-05-30')
     expect(nextChargeDate('2026-03-12', '2026-03-12', 'yearly')).toBe('2027-03-12')
     expect(nextChargeDate('2028-02-29', '2028-02-29', 'yearly')).toBe('2029-02-28')
     expect(nextChargeDate('2028-02-29', '2031-02-28', 'yearly')).toBe('2032-02-29')
@@ -43,6 +45,7 @@ describe('fechas de cobro', () => {
 
   it('coste mensual equivalente', () => {
     expect(monthlyCost({ amount: 1099, frequency: 'monthly' })).toBe(1099)
+    expect(monthlyCost({ amount: 10_000, frequency: 'quarterly' })).toBe(3333)
     expect(monthlyCost({ amount: 2198, frequency: 'yearly' })).toBe(183)
     expect(monthlyCost({ amount: 500, frequency: 'weekly' })).toBe(2167)
   })

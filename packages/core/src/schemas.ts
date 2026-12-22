@@ -179,6 +179,7 @@ export interface Activity {
     | 'category'
     | 'transaction'
     | 'subscription'
+    | 'finance_group'
     | 'news_source'
     | 'news_digest'
     | 'instrument'
@@ -371,13 +372,20 @@ export const categoryKind = z.enum(['expense', 'income'])
 /** Colores de cuenta y categoría: la paleta de proyectos (`palette` en `@muninn/ui`). */
 export const financeColor = z.enum(['blue', 'violet', 'teal', 'pink', 'green', 'amber', 'gray'])
 
+/**
+ * Papel de una categoría de ingreso en el reparto (ADR-0091): `base` es el 100 %, `other` se enseña aparte y `review`
+ * sale en «Por revisar» hasta que se enlaza a un gasto o se cambia de categoría.
+ */
+export const incomeRole = z.enum(['base', 'other', 'review'])
+
 /** Cada cuánto se cobra una suscripción (ADR-0038). */
-export const subscriptionFrequency = z.enum(['weekly', 'monthly', 'yearly'])
+export const subscriptionFrequency = z.enum(['weekly', 'monthly', 'quarterly', 'yearly'])
 
 export type AccountKind = z.infer<typeof accountKind>
 export type SubscriptionFrequency = z.infer<typeof subscriptionFrequency>
 export type TransactionKind = z.infer<typeof transactionKind>
 export type CategoryKind = z.infer<typeof categoryKind>
+export type IncomeRole = z.infer<typeof incomeRole>
 export type FinanceColor = z.infer<typeof financeColor>
 
 /** Céntimos de un importe: entero positivo y como mucho 999.999.999,99 € (lo que admite `AmountField`). */
@@ -428,6 +436,23 @@ export interface FinanceCategory {
   color: string
   /** Las de serie llevan su clave (`housing`…); las propias, `null`. */
   key: string | null
+  /** Grupo del plan (ADR-0091); solo en categorías de gasto. */
+  groupId: string | null
+  /** Papel en el reparto; solo en las de ingreso. `null`: el de por defecto (`incomeRoleOf`). */
+  incomeRole: IncomeRole | null
+  position: string
+  archivedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+/** Un grupo de gasto del plan: como mucho, `targetPct` % de la nómina (ADR-0091). */
+export interface FinanceGroup {
+  id: string
+  name: string
+  color: string
+  /** Entero, de 0 a 100. */
+  targetPct: number
   position: string
   archivedAt: string | null
   createdAt: string
@@ -449,6 +474,8 @@ export interface Transaction {
   note: string
   /** El cobro de una suscripción que lo creó (ADR-0038). */
   subscriptionId: string | null
+  /** El gasto que devuelve este ingreso (ADR-0091). */
+  refundOf: string | null
   archivedAt: string | null
   createdAt: string
   updatedAt: string
@@ -494,11 +521,41 @@ export const createCategoryInput = z.object({
   name: z.string().trim().min(1).max(60),
   kind: categoryKind,
   color: financeColor.optional(),
+  /** Solo en las de ingreso. */
+  incomeRole: incomeRole.optional(),
 })
 
 export const updateCategoryInput = z.object({
   name: z.string().trim().min(1).max(60).optional(),
   color: financeColor.optional(),
+  /** Solo en las de ingreso. */
+  incomeRole: incomeRole.optional(),
+  /** Solo en las de gasto; `null` la deja sin grupo. */
+  groupId: id.nullable().optional(),
+})
+
+/**
+ * El plan entero (ADR-0091): los grupos en su orden, cada uno con sus categorías. Los que no vengan se archivan y las
+ * categorías que no estén en ninguno se quedan sin grupo.
+ */
+export const savePlanInput = z.object({
+  groups: z
+    .array(
+      z.object({
+        /** Uno que ya existe (también archivado: vuelve). Sin él, se crea. */
+        id: id.optional(),
+        name: z.string().trim().min(1).max(60),
+        color: financeColor.optional(),
+        targetPct: z.number().int().min(0).max(100),
+        categoryIds: z.array(id).max(200).optional(),
+      }),
+    )
+    .max(12),
+})
+
+/** Preferencia `finance` de la cuenta: el día desde el que una nómina cuenta para el mes siguiente; `null`, nunca. */
+export const financePreferences = z.object({
+  salaryCutoffDay: z.number().int().min(2).max(31).nullable(),
 })
 
 export const createTransactionInput = z.object({
@@ -515,6 +572,8 @@ export const createTransactionInput = z.object({
   note: z.string().max(2000).optional(),
   /** Lo pone `subscriptions.charge`: el cobro de una suscripción. */
   subscriptionId: id.nullable().optional(),
+  /** Solo en ingresos: el gasto que devuelve (ADR-0091). */
+  refundOf: id.nullable().optional(),
 })
 
 export const updateTransactionInput = z.object({
@@ -526,6 +585,8 @@ export const updateTransactionInput = z.object({
   categoryId: id.nullable().optional(),
   concept: z.string().trim().max(200).optional(),
   note: z.string().max(2000).optional(),
+  /** Solo en ingresos; `null` lo desenlaza. */
+  refundOf: id.nullable().optional(),
 })
 
 /** Un mes `AAAA-MM`. */
@@ -536,6 +597,8 @@ export const transactionQuery = z.object({
   accountId: id.optional(),
   categoryId: id.optional(),
   kinds: z.array(transactionKind).optional(),
+  /** Las devoluciones de un gasto. */
+  refundOf: id.optional(),
   /** Mes `AAAA-MM`; atajo de `from`/`to`. */
   month: monthKey.optional(),
   from: isoDate.optional(),
@@ -571,6 +634,8 @@ export type CreateAccountInput = z.input<typeof createAccountInput>
 export type UpdateAccountInput = z.input<typeof updateAccountInput>
 export type CreateCategoryInput = z.input<typeof createCategoryInput>
 export type UpdateCategoryInput = z.input<typeof updateCategoryInput>
+export type SavePlanInput = z.input<typeof savePlanInput>
+export type FinancePreferences = z.infer<typeof financePreferences>
 export type CreateTransactionInput = z.input<typeof createTransactionInput>
 export type UpdateTransactionInput = z.input<typeof updateTransactionInput>
 export type TransactionQuery = z.input<typeof transactionQuery>

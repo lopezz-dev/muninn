@@ -10,13 +10,14 @@ import {
   SegmentedControl,
   TextField,
 } from '@muninn/ui'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SelectMenu } from '../../components/SelectMenu'
 import { intlLocale } from '../../i18n'
 import {
   accountKindLabel,
+  amountText,
   categoriesFor,
   destinationKinds,
   type EntryKind,
@@ -25,8 +26,10 @@ import {
   txKindOf,
 } from '../../lib/finance'
 import { archiveTransaction, createTransaction, updateTransaction } from '../../lib/finance-actions'
+import { refundsOfQuery } from '../../lib/finance-queries'
 import { useMuninn } from '../../lib/muninn'
 import { createSubscription } from '../../lib/subscription-actions'
+import { RefundPicker } from './RefundPicker'
 
 const ENTRIES: EntryKind[] = ['expense', 'income', 'saving', 'investment', 'transfer']
 
@@ -36,17 +39,45 @@ interface Props {
   today: string
   /** Al editar: el movimiento. Sin él, es un alta. */
   editing?: Transaction
+  /** Alta de la nómina: un ingreso ya con su categoría. */
+  salary?: boolean
   /** Tras guardar o archivar (cierra el diálogo, si lo hay). */
   onDone?: () => void
   /** Táctil: campos de 44 px. */
   large?: boolean
 }
 
+/** En un gasto con devoluciones: cuánto te devolvieron y lo que te costó al final. */
+function RefundedLine({ expense }: { expense: Transaction }) {
+  const { t } = useTranslation('finance')
+  const m = useMuninn()
+  const refunds = useQuery(refundsOfQuery(m, expense.id)).data
+  const back = (refunds ?? []).reduce((s, r) => s + r.amount, 0)
+  if (back === 0) return null
+  return (
+    <p className="flex items-center gap-2 text-sm text-fg-muted">
+      <Icon name="link" size={14} className="shrink-0 text-fg-subtle" />
+      {t('refund.returned', {
+        amount: amountText(back, 'none'),
+        net: amountText(Math.max(0, expense.amount - back), 'none'),
+      })}
+    </p>
+  )
+}
+
 /**
  * Alta y edición de un movimiento (Movimientos.dc.html, M-Movimiento.dc.html). «Ahorro» e «Inversión» son
  * traspasos a una cuenta de ese tipo (ADR-0037): el destino solo ofrece esas cuentas.
  */
-export function TransactionForm({ accounts, categories, today, editing, onDone, large }: Props) {
+export function TransactionForm({
+  accounts,
+  categories,
+  today,
+  editing,
+  salary,
+  onDone,
+  large,
+}: Props) {
   const { t } = useTranslation('finance')
   const m = useMuninn()
   const qc = useQueryClient()
@@ -54,7 +85,7 @@ export function TransactionForm({ accounts, categories, today, editing, onDone, 
   const byId = new Map(accounts.map((a) => [a.id, a]))
 
   const [entry, setEntry] = useState<EntryKind>(() =>
-    editing ? entryKindOf(editing, byId) : 'expense',
+    editing ? entryKindOf(editing, byId) : salary ? 'income' : 'expense',
   )
   const [amount, setAmount] = useState<number | null>(editing?.amount ?? null)
   const [concept, setConcept] = useState(editing?.concept ?? '')
@@ -63,7 +94,13 @@ export function TransactionForm({ accounts, categories, today, editing, onDone, 
     editing?.accountId ?? (open.find((a) => a.kind === 'checking') ?? open[0])?.id ?? '',
   )
   const [toAccountId, setToAccountId] = useState(editing?.toAccountId ?? '')
-  const [categoryId, setCategoryId] = useState(editing?.categoryId ?? '')
+  const [categoryId, setCategoryId] = useState(
+    editing?.categoryId ??
+      (salary ? categories.find((c) => c.key === 'salary' && !c.archivedAt)?.id : undefined) ??
+      '',
+  )
+  const [refundOf, setRefundOf] = useState(editing?.refundOf ?? null)
+  const [linking, setLinking] = useState(Boolean(editing?.refundOf))
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
   const [repeat, setRepeat] = useState(false)
@@ -116,6 +153,7 @@ export function TransactionForm({ accounts, categories, today, editing, onDone, 
       toAccountId: kind === 'transfer' ? effectiveTo : null,
       categoryId: kind === 'transfer' ? null : effectiveCat || null,
       concept: concept.trim(),
+      refundOf: kind === 'income' ? refundOf : null,
     }
     const recurring = !editing && repeat && kind === 'expense'
     const ok = editing
@@ -142,6 +180,8 @@ export function TransactionForm({ accounts, categories, today, editing, onDone, 
       // El formulario fijo del escritorio se queda listo para el siguiente.
       setAmount(null)
       setConcept('')
+      setRefundOf(null)
+      setLinking(false)
       setRepeat(false)
     }
     onDone?.()
@@ -239,6 +279,31 @@ export function TransactionForm({ accounts, categories, today, editing, onDone, 
         onChange={setDate}
         today={m.today()}
       />
+      {editing?.kind === 'expense' ? <RefundedLine expense={editing} /> : null}
+      {kind === 'income' && linking ? (
+        <div className="flex flex-col gap-1">
+          <RefundPicker
+            income={{ id: editing?.id, amount: amount ?? 0, date: date || today, concept }}
+            categoryById={new Map(categories.map((c) => [c.id, c]))}
+            value={refundOf}
+            onChange={(e) => setRefundOf(e.id)}
+          />
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setRefundOf(null)
+              setLinking(false)
+            }}
+          >
+            {t('refund.notRefund')}
+          </Button>
+        </div>
+      ) : kind === 'income' ? (
+        <Button size={large ? 'lg' : 'md'} onClick={() => setLinking(true)}>
+          <Icon name="link" />
+          {t('refund.isRefund')}
+        </Button>
+      ) : null}
       {!editing && entry === 'expense' ? (
         <div className="flex items-center gap-2.5 text-sm">
           <Checkbox id="tx-repeat" checked={repeat} onCheckedChange={setRepeat} touch />

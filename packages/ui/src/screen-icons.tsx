@@ -18,6 +18,7 @@ import {
   ListBullets,
   ListChecks,
   ListNumbers,
+  Martini,
   Plug,
   QrCode,
   Quotes,
@@ -62,6 +63,8 @@ export const screenIcons = {
   redo: ArrowUUpRight,
   comment: ChatCircleText,
   resolve: CheckCircle,
+  // Finanzas: el grupo de ocio del plan (ADR-0091).
+  leisure: Martini,
 } satisfies Record<string, ComponentType<IconProps>>
 
 export type ScreenIconName = keyof typeof screenIcons
