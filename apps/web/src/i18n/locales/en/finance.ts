@@ -42,6 +42,7 @@ export const finance = {
   frequency: {
     weekly: 'Weekly',
     monthly: 'Monthly',
+    quarterly: 'Quarterly',
     yearly: 'Yearly',
   },
   colors: {
@@ -120,7 +121,7 @@ export const finance = {
     free: 'Free: {{amount}}',
     whereMoneyGoes: 'Where the money goes',
     noExpenses: 'No expenses this month.',
-    share: ', {{pct}} of spending',
+    share: ', {{pct}} of your salary',
     lastMonths_one: 'Last month',
     lastMonths_other: 'Last {{count}} months',
     hover: '{{month}}: income {{income}} · expenses {{expenses}}',

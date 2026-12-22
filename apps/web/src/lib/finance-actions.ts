@@ -108,6 +108,7 @@ export async function createTransaction(
     concept: input.concept?.trim() ?? '',
     note: input.note ?? '',
     subscriptionId: input.subscriptionId ?? null,
+    refundOf: input.refundOf ?? null,
     archivedAt: null,
     createdAt: now,
     updatedAt: now,

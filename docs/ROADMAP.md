@@ -306,8 +306,10 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
     0.13): salen bien aunque la nómina entre en la hucha, y una línea en el Resumen dice cómo se reparte lo que no gastaste
 - [ ] Reparto de la nómina: grupos con objetivo, plantillas (50/30/20…), devoluciones enlazadas a su gasto y un Resumen centrado en ello
   - [x] Decisión: [ADR-0091](adr/0091-reparto-de-la-nomina-y-devoluciones.md), aceptado el 22 de diciembre
-  - [ ] Lienzo del Resumen, core y migración, web, MCP y guías
-  - [ ] Suscripciones trimestrales
+  - [x] Lienzo del Resumen: [«Muninn — Reparto de la nómina»](https://claude.ai/artifact/CvoYgDRm3J6bav39xr567R), aprobado el 22 de diciembre
+  - [x] Core, MCP y migración `20261222170000_reparto_nomina` (hay que aplicarla antes de publicar)
+  - [ ] Web y guías
+  - [x] Suscripciones trimestrales
 - [ ] (v2) Importar CSV de Imagin / conexión bancaria. Fuera de la sesión del 21–22 de octubre por alcance; el modelo ya lo admite
   (movimientos en céntimos con concepto y fecha: `parseAmount`/`centsFromEuros` en el borde)
 - [ ] Rediseño responsive en tres tamaños (teléfono, tablet y ordenador), por fases. Diseño: [lienzo «Muninn — Móvil 2.0»](https://claude.ai/artifact/2T6zpnVrJUfTU7xvBUi9zg)

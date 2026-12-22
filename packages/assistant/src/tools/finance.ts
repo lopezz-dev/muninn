@@ -7,8 +7,13 @@ import {
   type FinanceCategory,
   financeColor,
   formatEuros,
+  incomeRole,
+  incomeRoleOf,
   type Muninn,
   monthlyCost,
+  PLAN_TEMPLATES,
+  type PlanGroupWithCategories,
+  type PlanTemplateKey,
   type Subscription,
   subscriptionFrequency,
   type Transaction,
@@ -31,6 +36,11 @@ const accountRef = z
   .describe('Id de la cuenta o su nombre (no distingue mayúsculas)')
 const categoryRef = z.string().min(1).describe('Id de la categoría o su nombre')
 const subscriptionRef = z.string().min(1).describe('Id o nombre de la suscripción')
+const refundRef = z
+  .uuid()
+  .describe(
+    'Id del gasto que devuelve este ingreso (un Bizum por una cena a medias); solo en ingresos',
+  )
 const month = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
@@ -142,13 +152,32 @@ const subscriptionOut = (x: Subscription) => ({
   monthlyCostText: formatEuros(monthlyCost(x)),
 })
 
+const percent = (share: number | null) => (share === null ? null : `${Math.round(share * 100)} %`)
+
+const planOut = (groups: PlanGroupWithCategories[], categories: FinanceCategory[]) => {
+  const names = new Map(categories.map((c) => [c.id, c.name]))
+  return {
+    groups: groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+      color: g.color,
+      targetPct: g.targetPct,
+      categories: g.categoryIds.map((id) => names.get(id) ?? id),
+    })),
+    keepTargetPct: groups.length ? 100 - groups.reduce((s, g) => s + g.targetPct, 0) : null,
+    ungrouped: categories
+      .filter((c) => c.kind === 'expense' && !c.archivedAt && !c.groupId)
+      .map((c) => c.name),
+  }
+}
+
 const kindName = {
   es: { expense: 'Gasto', income: 'Ingreso', transfer: 'Traspaso' },
   en: { expense: 'Expense', income: 'Income', transfer: 'Transfer' },
 } as const
 
 /**
- * Finanzas (ADR-0037, ADR-0038, ADR-0039). Los importes entran en euros y salen en céntimos (`amount`, `balance`) y con
+ * Finanzas (ADR-0037, ADR-0038, ADR-0039, ADR-0091). Los importes entran en euros y salen en céntimos (`amount`, `balance`) y con
  * texto (`amountText`, `balanceText`). No hay borrados: como mucho, archivar.
  */
 export const financeTools: AnyTool[] = [
@@ -167,11 +196,16 @@ export const financeTools: AnyTool[] = [
   defineTool({
     name: 'list_finance_categories',
     title: 'Categorías de gastos e ingresos',
-    description: 'Categorías disponibles para apuntar gastos (expense) e ingresos (income).',
+    description:
+      'Categorías disponibles para apuntar gastos (expense) e ingresos (income). En las de ingreso, `incomeRole` es su papel en el reparto: base (la nómina, el 100 %), other o review (por revisar). En las de gasto, `groupId` es su grupo del plan.',
     input: { kind: categoryKind.optional() },
     access: 'read',
     module: 'finance',
-    run: ({ app }, { kind }) => app.finance.categories.list({ kind }),
+    run: async ({ app }, { kind }) =>
+      (await app.finance.categories.list({ kind })).map((c) => ({
+        ...c,
+        incomeRole: c.kind === 'income' ? incomeRoleOf(c) : null,
+      })),
   }),
   defineTool({
     name: 'list_transactions',
@@ -213,7 +247,7 @@ export const financeTools: AnyTool[] = [
     name: 'finance_month_report',
     title: 'Panel mensual de finanzas',
     description:
-      'Entradas, salidas, ahorro, inversión, lo que queda libre y tasa de ahorro ((ingresos − gastos) / ingresos) de un mes, con el mes anterior, el gasto por categoría y el histórico de los últimos meses. Úsalo para "¿cómo voy este mes?". Céntimos y texto.',
+      'Un mes en dos lecturas. `plan`: qué parte de la nómina costó cada grupo frente a su objetivo, lo que te quedas (`keep`), otros ingresos e ingresos por revisar (`review`); el coste es neto, sin lo que te devolvieron. El resto: entradas, salidas, ahorro, inversión y libre según las cuentas, con el mes anterior, el gasto por categoría y el histórico. La tasa de ahorro es (nómina − coste neto) / nómina. Úsalo para "¿cómo voy este mes?". Céntimos y texto.',
     input: {
       month: month.optional().describe('Mes AAAA-MM; por defecto, el actual'),
       months: z.number().int().min(2).max(24).optional().describe('Meses de histórico; 6'),
@@ -232,10 +266,74 @@ export const financeTools: AnyTool[] = [
           savings: text(r.savings),
           investment: text(r.investment),
           free: text(r.free),
-          savingsRate: r.savingsRate === null ? null : `${Math.round(r.savingsRate * 100)} %`,
+          savingsRate: percent(r.savingsRate),
         },
-        byCategory: r.byCategory.map((c) => ({ ...c, amountText: text(c.amount) })),
+        plan: {
+          ...r.plan,
+          text: {
+            base: r.plan.base === null ? null : text(r.plan.base),
+            cost: text(r.plan.cost),
+            otherIncome: text(r.plan.otherIncome),
+          },
+          groups: r.plan.groups.map((g) => ({
+            ...g,
+            amountText: text(g.amount),
+            shareText: percent(g.share),
+            leftText: g.left === null ? null : text(g.left),
+          })),
+          keep: r.plan.keep && {
+            ...r.plan.keep,
+            amountText: text(r.plan.keep.amount),
+            shareText: percent(r.plan.keep.share),
+          },
+          review: {
+            amount: r.plan.review.amount,
+            items: await financeLookup(app).out(r.plan.review.items),
+          },
+        },
+        byCategory: r.byCategory.map((c) => ({
+          ...c,
+          amountText: text(c.amount),
+          shareText: percent(c.share),
+        })),
       }
+    },
+  }),
+
+  defineTool({
+    name: 'get_finance_plan',
+    title: 'Plan de la nómina',
+    description:
+      'Los grupos de gasto con su objetivo (% de la nómina, como mucho) y sus categorías, el mínimo que te quedas y las categorías sin grupo. Para ver cómo va el mes, finance_month_report.',
+    input: {},
+    access: 'read',
+    module: 'finance',
+    run: async ({ app }) => {
+      const [groups, categories] = await Promise.all([
+        app.finance.plan.get(),
+        app.finance.categories.list({ includeArchived: true }),
+      ])
+      return planOut(groups, categories)
+    },
+  }),
+  defineTool({
+    name: 'suggest_refunds',
+    title: 'Sugerir qué gasto devuelve un ingreso',
+    description:
+      'Para un ingreso que puede ser una devolución (un Bizum), los gastos que puede compensar, del más probable al menos, con lo que queda por devolver. No enlaza nada: enséñaselo al usuario y, si lo confirma, update_transaction con refundOf.',
+    input: { transactionId: z.uuid().describe('Id del ingreso') },
+    access: 'read',
+    module: 'finance',
+    run: async ({ app }, { transactionId }) => {
+      const income = await app.finance.transactions.get(transactionId)
+      if (income.kind !== 'income')
+        throw new ValidationError('Solo un ingreso puede ser una devolución')
+      const found = await app.finance.transactions.suggestRefunds(income)
+      const rows = await financeLookup(app).out(found.map((s) => s.expense))
+      return rows.map((row, i) => {
+        const remaining = found[i]?.remaining ?? 0
+        return { ...row, remaining, remainingText: formatEuros(remaining) }
+      })
     },
   }),
 
@@ -256,6 +354,7 @@ export const financeTools: AnyTool[] = [
       date: isoDate.optional(),
       concept: z.string().max(200).optional(),
       note: z.string().max(2000).optional(),
+      refundOf: refundRef.optional(),
     },
     access: 'write',
     module: 'finance',
@@ -295,7 +394,7 @@ export const financeTools: AnyTool[] = [
     name: 'update_transaction',
     title: 'Editar movimiento',
     description:
-      'Cambia tipo, importe, cuentas, categoría, fecha, concepto o nota de un movimiento. category: null la quita.',
+      'Cambia tipo, importe, cuentas, categoría, fecha, concepto o nota de un movimiento. category: null la quita. Con refundOf, un ingreso devuelve un gasto (pregunta antes de enlazar); refundOf: null lo desenlaza.',
     input: {
       transactionId: z.uuid(),
       kind: transactionKind.optional(),
@@ -306,6 +405,7 @@ export const financeTools: AnyTool[] = [
       date: isoDate.optional(),
       concept: z.string().max(200).optional(),
       note: z.string().max(2000).optional(),
+      refundOf: refundRef.nullable().optional(),
     },
     access: 'write',
     module: 'finance',
@@ -344,6 +444,7 @@ export const financeTools: AnyTool[] = [
             date: before.date,
             concept: before.concept,
             note: before.note,
+            refundOf: before.refundOf,
           }),
         target: finance,
       })
@@ -467,6 +568,7 @@ export const financeTools: AnyTool[] = [
       name: z.string().min(1).max(60),
       kind: categoryKind,
       color: financeColor.optional(),
+      incomeRole: incomeRole.optional().describe('Solo en las de ingreso; other por defecto'),
     },
     access: 'write',
     module: 'finance',
@@ -479,6 +581,85 @@ export const financeTools: AnyTool[] = [
         target: finance,
       })
       return c
+    },
+  }),
+
+  defineTool({
+    name: 'update_finance_category',
+    title: 'Editar categoría',
+    description:
+      'Cambia nombre, color o, en una de ingresos, su papel en el reparto: base (es el 100 %, como la nómina), other (aparte) o review (por revisar: para los Bizum que suelen ser devoluciones). Para moverla de grupo, set_finance_plan.',
+    input: {
+      category: categoryRef,
+      name: z.string().min(1).max(60).optional(),
+      color: financeColor.optional(),
+      incomeRole: incomeRole.optional(),
+    },
+    access: 'write',
+    module: 'finance',
+    detail: (a) => a.category,
+    run: async ({ app, changed, locale }, { category, ...patch }) => {
+      const before = await financeLookup(app).category(category, patch.incomeRole && 'income')
+      const c = await app.finance.categories.update(before.id, patch)
+      changed({
+        summary: say(locale, `Categoría «${c.name}» editada`, `Category “${c.name}” edited`),
+        undo: (m) =>
+          m.finance.categories.update(before.id, {
+            name: before.name,
+            color: financeColor.safeParse(before.color).data,
+            ...(before.kind === 'income' ? { incomeRole: incomeRoleOf(before) } : {}),
+          }),
+        target: finance,
+      })
+      return c
+    },
+  }),
+  defineTool({
+    name: 'set_finance_plan',
+    title: 'Guardar el plan de la nómina',
+    description:
+      'Deja el plan como digas: con `template` (goals: fijos 30, ocio 10, formación y regalos 10; fifty_thirty_twenty: necesidades 50, deseos 30; scratch: sin grupos) o con `groups`, la lista ENTERA de grupos en su orden. Los grupos que no vengan se archivan y las categorías que no estén en ninguno quedan sin grupo: mira antes get_finance_plan y conserva los ids. Los objetivos suman 100 como mucho; lo que falta es lo que te quedas.',
+    input: {
+      template: z.enum(PLAN_TEMPLATES as [PlanTemplateKey, ...PlanTemplateKey[]]).optional(),
+      groups: z
+        .array(
+          z.object({
+            id: z.uuid().optional().describe('El de un grupo que ya existe'),
+            name: z.string().min(1).max(60),
+            targetPct: z.number().int().min(0).max(100).describe('Como mucho, este % de la nómina'),
+            color: financeColor.optional(),
+            categories: z.array(categoryRef).optional(),
+          }),
+        )
+        .max(12)
+        .optional(),
+    },
+    access: 'write',
+    module: 'finance',
+    detail: (a) => a.template,
+    run: async ({ app, changed, locale }, { template, groups }) => {
+      if ((template === undefined) === (groups === undefined)) {
+        throw new ValidationError('Indica template o groups, uno de los dos')
+      }
+      const lookup = financeLookup(app)
+      const res = template
+        ? await app.finance.plan.applyTemplate(template)
+        : await app.finance.plan.save({
+            groups: await Promise.all(
+              (groups ?? []).map(async ({ categories, ...g }) => ({
+                ...g,
+                categoryIds: await Promise.all(
+                  (categories ?? []).map(async (c) => (await lookup.category(c, 'expense')).id),
+                ),
+              })),
+            ),
+          })
+      changed({
+        summary: say(locale, 'Plan de la nómina guardado', 'Salary plan saved'),
+        undo: (m) => m.finance.plan.save(res.previous),
+        target: finance,
+      })
+      return planOut(res.groups, await app.finance.categories.list({ includeArchived: true }))
     },
   }),
 
@@ -505,7 +686,7 @@ export const financeTools: AnyTool[] = [
     name: 'create_subscription',
     title: 'Crear suscripción',
     description:
-      'Crea una suscripción recurrente (weekly, monthly, yearly) con su próximo cobro. Sin cuenta, la primera cuenta corriente; sin categoría, Suscripciones.',
+      'Crea una suscripción recurrente (weekly, monthly, quarterly, yearly) con su próximo cobro. Sin cuenta, la primera cuenta corriente; sin categoría, Suscripciones.',
     input: {
       name: z.string().min(1).max(80),
       amount: euros,

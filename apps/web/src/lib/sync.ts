@@ -22,6 +22,7 @@ export type Table =
   | 'user_settings'
   | 'finance_accounts'
   | 'finance_categories'
+  | 'finance_groups'
   | 'finance_transactions'
   | 'finance_subscriptions'
   | 'invest_instruments'
@@ -41,6 +42,7 @@ export const SYNC_TABLES: Table[] = [
   'user_settings',
   'finance_accounts',
   'finance_categories',
+  'finance_groups',
   'finance_transactions',
   'finance_subscriptions',
   'invest_instruments',
@@ -101,6 +103,7 @@ export function scopesOf({ table, row, old }: Change): Scope[] {
     // Saldos, listas y resumen dependen unos de otros: Finanzas se refresca entera (es poco).
     case 'finance_accounts':
     case 'finance_categories':
+    case 'finance_groups':
     case 'finance_transactions':
     case 'finance_subscriptions':
     // Inversiones vive en Finanzas: una operación o un precio cambian lo que vale la cuenta.

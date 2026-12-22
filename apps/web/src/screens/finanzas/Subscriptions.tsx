@@ -47,7 +47,9 @@ const perMonth = (s: Pick<Subscription, 'amount' | 'frequency'>) =>
     ? s.amount
     : s.frequency === 'yearly'
       ? Math.round(s.amount / 12)
-      : Math.round((s.amount * 52) / 12)
+      : s.frequency === 'quarterly'
+        ? Math.round(s.amount / 3)
+        : Math.round((s.amount * 52) / 12)
 
 /** Tarjeta «Suscripciones» del Resumen: todas, por próximo cobro, con el total al mes. */
 export function SubscriptionsCard({ today, onManage }: { today: string; onManage: () => void }) {
@@ -99,7 +101,7 @@ export function SubscriptionsCard({ today, onManage }: { today: string; onManage
   )
 }
 
-const FREQUENCIES: SubscriptionFrequency[] = ['monthly', 'yearly', 'weekly']
+const FREQUENCIES: SubscriptionFrequency[] = ['monthly', 'quarterly', 'yearly', 'weekly']
 const REMIND = [0, 1, 3, 7, 14]
 
 /** Alta y edición de una suscripción. */

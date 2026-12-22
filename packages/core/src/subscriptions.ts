@@ -24,7 +24,7 @@ function addMonths(anchor: string, months: number) {
   return `${ny}-${String(nm).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-const addDays = (iso: string, days: number) => {
+export const addDays = (iso: string, days: number) => {
   const d = new Date(`${iso}T00:00:00Z`)
   d.setUTCDate(d.getUTCDate() + days)
   return d.toISOString().slice(0, 10)
@@ -40,7 +40,7 @@ export const daysBetween = (from: string, to: string) =>
  */
 export function nextChargeDate(anchor: string, current: string, frequency: SubscriptionFrequency) {
   if (frequency === 'weekly') return addDays(current, 7)
-  const step = frequency === 'yearly' ? 12 : 1
+  const step = frequency === 'yearly' ? 12 : frequency === 'quarterly' ? 3 : 1
   const [ay, am] = anchor.split('-').map(Number) as [number, number]
   const [cy, cm] = current.split('-').map(Number) as [number, number]
   const elapsed = (cy - ay) * 12 + (cm - am)
@@ -48,10 +48,11 @@ export function nextChargeDate(anchor: string, current: string, frequency: Subsc
   return addMonths(anchor, n)
 }
 
-/** Lo que cuesta al mes, redondeado al céntimo: anual / 12, semanal × 52 / 12. */
+/** Lo que cuesta al mes, redondeado al céntimo: anual / 12, trimestral / 3, semanal × 52 / 12. */
 export function monthlyCost(s: Pick<Subscription, 'amount' | 'frequency'>) {
   if (s.frequency === 'monthly') return s.amount
   if (s.frequency === 'yearly') return Math.round(s.amount / 12)
+  if (s.frequency === 'quarterly') return Math.round(s.amount / 3)
   return Math.round((s.amount * 52) / 12)
 }
 

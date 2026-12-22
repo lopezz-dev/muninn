@@ -45,6 +45,7 @@ export const finance: Messages<typeof en> = {
   frequency: {
     weekly: 'Semanal',
     monthly: 'Mensual',
+    quarterly: 'Trimestral',
     yearly: 'Anual',
   },
   colors: {
@@ -123,7 +124,7 @@ export const finance: Messages<typeof en> = {
     free: 'Libre: {{amount}}',
     whereMoneyGoes: 'En qué se va el dinero',
     noExpenses: 'Ningún gasto este mes.',
-    share: ', {{pct}} del gasto',
+    share: ', {{pct}} de tu nómina',
     lastMonths_one: 'Último mes',
     lastMonths_other: 'Últimos {{count}} meses',
     hover: '{{month}}: ingresos {{income}} · gastos {{expenses}}',

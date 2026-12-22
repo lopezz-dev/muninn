@@ -132,5 +132,5 @@ args = ["C:/sourcecode/muninn/packages/mcp/dist/index.js"]
 | `fx_rate`: tipo de cambio del BCE de una divisa frente al euro (con Finanzas) | |
 | `portfolio_summary`, `list_positions`, `list_trades`: tu cartera ([Inversiones](15-inversiones.md)) | `upsert_instrument`, `record_trade`, `archive_trade`, `set_prices` |
 | `list_finance_categories`, `list_subscriptions` | `create_finance_account`, `update_finance_account`, `archive_finance_account` |
-| | `create_finance_category` (las categorías aún no se editan ni se archivan) |
+| `get_finance_plan`: tu plan de la nómina; `suggest_refunds`: qué gasto puede devolver un ingreso | `set_finance_plan`, `create_finance_category`, `update_finance_category` (las categorías aún no se archivan) |
 | | `create_subscription`, `record_subscription_charge`, `skip_subscription_charge`, `archive_subscription` |

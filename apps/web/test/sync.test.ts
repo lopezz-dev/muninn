@@ -46,7 +46,12 @@ describe('qué refresca cada cambio', () => {
     for (const t of ['news_sources', 'news_items', 'news_digests'] as const) {
       expect(scopesOf(c(t, { id: 'x' }))).toEqual(['news'])
     }
-    for (const t of ['finance_accounts', 'finance_categories', 'finance_transactions'] as const) {
+    for (const t of [
+      'finance_accounts',
+      'finance_categories',
+      'finance_groups',
+      'finance_transactions',
+    ] as const) {
       expect(scopesOf(c(t, { id: 'x' }))).toEqual(['finance'])
     }
   })

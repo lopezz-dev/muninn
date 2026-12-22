@@ -126,7 +126,12 @@ describe('MCP · finanzas', () => {
   it('panel mensual', async () => {
     const { call } = await connect()
     await call('create_finance_account', { name: 'Imagin', kind: 'checking' })
-    await call('create_transaction', { kind: 'income', amount: 1000, date: '2026-10-01' })
+    await call('create_transaction', {
+      kind: 'income',
+      amount: 1000,
+      category: 'Nómina',
+      date: '2026-10-01',
+    })
     await call('create_transaction', {
       kind: 'expense',
       amount: 250,
@@ -138,6 +143,57 @@ describe('MCP · finanzas', () => {
     expect(r.text.savingsRate).toBe('75 %')
     expect(r.byCategory[0]).toMatchObject({ name: 'Ocio', amount: 25_000 })
     expect(r.history).toHaveLength(6)
+  })
+
+  it('plan de la nómina y devoluciones: plantilla, papel, sugerir y enlazar', async () => {
+    const { call } = await connect()
+    await call('create_finance_account', { name: 'Imagin', kind: 'checking' })
+    await call('create_finance_category', { name: 'Bizum', kind: 'income' })
+    await call('update_finance_category', { category: 'bizum', incomeRole: 'review' })
+    const tx = async (args: Record<string, unknown>) =>
+      (await call('create_transaction', args)).data
+    await tx({ kind: 'income', amount: 1000, category: 'Nómina', date: '2026-10-01' })
+    const dinner = await tx({
+      kind: 'expense',
+      amount: 60,
+      category: 'Restaurantes',
+      concept: 'Cena',
+      date: '2026-10-02',
+    })
+    const bizum = await tx({
+      kind: 'income',
+      amount: 30,
+      category: 'Bizum',
+      concept: 'Cena',
+      date: '2026-10-03',
+    })
+
+    const plan = (await call('set_finance_plan', { template: 'goals' })).data
+    expect(plan.keepTargetPct).toBe(50)
+    expect(plan.groups[1]).toMatchObject({ name: 'Ocio', categories: ['Restaurantes', 'Ocio'] })
+
+    let r = (await call('finance_month_report', { month: '2026-10' })).data
+    expect(r.plan.review.items[0]).toMatchObject({ id: bizum.id, category: 'Bizum' })
+    expect(r.plan.groups[1]).toMatchObject({ amount: 6000, shareText: '6 %' })
+
+    const found = (await call('suggest_refunds', { transactionId: bizum.id })).data
+    expect(found[0]).toMatchObject({ id: dinner.id, remaining: 6000 })
+    expect((await call('suggest_refunds', { transactionId: dinner.id })).isError).toBe(true)
+
+    await call('update_transaction', { transactionId: bizum.id, refundOf: dinner.id })
+    r = (await call('finance_month_report', { month: '2026-10' })).data
+    expect(r.plan).toMatchObject({ cost: 3000, review: { amount: 0 } })
+    expect(r.text.savingsRate).toBe('97 %')
+
+    const edited = (
+      await call('set_finance_plan', {
+        groups: [{ id: plan.groups[1].id, name: 'Salir', targetPct: 15, categories: ['ocio'] }],
+      })
+    ).data
+    expect(edited).toMatchObject({ keepTargetPct: 85, groups: [{ name: 'Salir' }] })
+    expect(edited.ungrouped).toContain('Restaurantes')
+    expect((await call('get_finance_plan')).data).toEqual(edited)
+    expect((await call('set_finance_plan', {})).isError).toBe(true)
   })
 
   it('saldo inicial negativo', async () => {
