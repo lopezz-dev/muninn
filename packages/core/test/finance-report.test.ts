@@ -116,17 +116,19 @@ describe('panel mensual', () => {
     expect(r.savings).toBe(60_000 - 10_000)
     expect(r.investment).toBe(30_000)
     expect(r.free).toBe(295_000 - 94_680 - 50_000 - 30_000)
-    expect(r.savingsRate).toBeCloseTo((295_000 - 94_680) / 295_000)
+    // Sobre la nómina, no sobre todo lo que entra (ADR-0091).
+    expect(r.savingsRate).toBeCloseTo((210_000 - 94_680) / 210_000)
   })
 
   it('compara con el mes anterior', async () => {
     const { f } = await setup()
     const r = await f.report.month('2026-10')
     expect(r.previous).toMatchObject({ month: '2026-09', income: 200_000, expenses: 80_000 })
-    expect(r.previous.savingsRate).toBeCloseTo(0.6)
+    // Septiembre no tiene nómina ni la hay antes.
+    expect(r.previous.savingsRate).toBeNull()
   })
 
-  it('gasto por categoría, con el mes anterior y su parte del total', async () => {
+  it('gasto por categoría, con el mes anterior y su parte de la nómina', async () => {
     const { f } = await setup()
     const r = await f.report.month('2026-10')
     expect(r.byCategory.map((c) => [c.name, c.amount, c.previous])).toEqual([
@@ -135,8 +137,7 @@ describe('panel mensual', () => {
       ['Sin categoría', 5_500, 0],
       ['Ocio', 0, 20_000],
     ])
-    expect(r.byCategory[0]?.share).toBeCloseTo(65_000 / 94_680)
-    expect(r.byCategory.reduce((s, c) => s + c.share, 0)).toBeCloseTo(1)
+    expect(r.byCategory[0]?.share).toBeCloseTo(65_000 / 210_000)
   })
 
   it('histórico de los últimos meses, del más antiguo al pedido', async () => {
@@ -150,7 +151,12 @@ describe('panel mensual', () => {
       '2026-09',
       '2026-10',
     ])
-    expect(r.history.at(-2)).toEqual({ month: '2026-09', income: 200_000, expenses: 80_000 })
+    expect(r.history.at(-2)).toEqual({
+      month: '2026-09',
+      income: 200_000,
+      expenses: 80_000,
+      savingsRate: null,
+    })
     expect((await f.report.month('2026-10', { months: 3 })).history).toHaveLength(3)
   })
 
@@ -216,7 +222,6 @@ describe('ahorro, inversión y libre como variación neta (ADR-0089)', () => {
     expect(r.savings).toBe(200_000 - 5_000 - 130_000 - 40_000 + 8_000)
     expect(r.investment).toBe(40_000)
     expect(r.free).toBe(80_000 - 195_000 + 130_000 - 8_000)
-    expect(r.savingsRate).toBeCloseTo(80_000 / 280_000)
     expectIdentity(r)
   })
 
@@ -250,7 +255,7 @@ describe('ahorro, inversión y libre como variación neta (ADR-0089)', () => {
       ],
       kinds,
     )
-    expect(r).toMatchObject({ income: 0, expenses: 0, savingsRate: null })
+    expect(r).toMatchObject({ income: 0, expenses: 0 })
     expect(r.savings).toBe(10_000 - 4_000)
     expect(r.investment).toBe(4_000 - 1_000)
     expect(r.free).toBe(-10_000 + 1_000)

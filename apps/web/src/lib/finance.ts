@@ -221,7 +221,7 @@ export function applyToBalances(
 export const categoriesFor = (categories: FinanceCategory[], kind: TransactionKind) =>
   kind === 'transfer' ? [] : categories.filter((c) => c.kind === kind && !c.archivedAt)
 
-type Frequency = 'weekly' | 'monthly' | 'yearly'
+type Frequency = 'weekly' | 'monthly' | 'quarterly' | 'yearly'
 
 export const frequencyLabel = (f: Frequency) => tr(`frequency.${f}`, { ns: 'finance' })
 

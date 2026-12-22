@@ -1,6 +1,14 @@
 import type { z } from 'zod'
 import { type DataLocale, defaultCategories } from './defaults'
 import { ValidationError } from './errors'
+import {
+  createFinancePlan,
+  planLedger,
+  REFUND_LOOKAHEAD_DAYS,
+  REFUND_LOOKBACK_DAYS,
+  type RefundSuggestion,
+  rankRefunds,
+} from './finance-plan'
 import { createFinanceReport } from './finance-report'
 import type { InvestAccountSummary } from './invest'
 import { positionAt, positionsFor } from './ordering'
@@ -28,7 +36,7 @@ import {
   updateTransactionInput,
 } from './schemas'
 import { NotFoundError, type Store } from './store'
-import { createSubscriptions } from './subscriptions'
+import { addDays, createSubscriptions } from './subscriptions'
 
 /**
  * Categorías con las que empieza todo usuario (ADR-0037), en inglés. Son filas normales: se renombran y se archivan.
@@ -280,6 +288,8 @@ export function createFinance({
             kind: c.kind,
             color: c.color,
             key: c.key,
+            groupId: null,
+            incomeRole: null,
             position: positions[i] as string,
             archivedAt: null,
           })
@@ -300,6 +310,9 @@ export function createFinance({
 
   async function createCategory(input: CreateCategoryInput) {
     const data = parse(createCategoryInput, input)
+    if (data.incomeRole && data.kind !== 'income') {
+      throw new ValidationError('Solo las categorías de ingresos tienen papel en el reparto')
+    }
     await ensureDefaults()
     const siblings = await store.financeCategories.list({ includeArchived: true })
     const category = await store.financeCategories.insert({
@@ -307,6 +320,8 @@ export function createFinance({
       kind: data.kind,
       color: data.color ?? 'gray',
       key: null,
+      groupId: null,
+      incomeRole: data.incomeRole ?? null,
       position: await place('financeCategories', siblings),
       archivedAt: null,
     })
@@ -319,7 +334,18 @@ export function createFinance({
 
   async function updateCategory(id: string, input: UpdateCategoryInput) {
     const patch = parse(updateCategoryInput, input)
-    await getCategoryRow(id)
+    const before = await getCategoryRow(id)
+    if (patch.incomeRole && before.kind !== 'income') {
+      throw new ValidationError('Solo las categorías de ingresos tienen papel en el reparto')
+    }
+    if (patch.groupId) {
+      if (before.kind !== 'expense') {
+        throw new ValidationError('Solo las categorías de gastos van en un grupo')
+      }
+      const group = await store.financeGroups.get(patch.groupId)
+      if (!group) throw new NotFoundError('Grupo', patch.groupId)
+      if (group.archivedAt) throw new ValidationError(`El grupo «${group.name}» está archivado`)
+    }
     const category = await store.financeCategories.update(id, patch)
     await log('category', id, 'updated', null, patch)
     return category
@@ -400,6 +426,16 @@ export function createFinance({
     }
   }
 
+  /** Un ingreso puede devolver un gasto (ADR-0091). El enlace solo se comprueba al ponerlo. */
+  async function checkRefund(t: Pick<Transaction, 'kind' | 'refundOf'>, fresh: boolean) {
+    if (!t.refundOf) return
+    if (t.kind !== 'income') throw new ValidationError('Solo un ingreso puede devolver un gasto')
+    if (!fresh) return
+    const expense = await getTransaction(t.refundOf)
+    if (expense.kind !== 'expense') throw new ValidationError('Solo se devuelve un gasto')
+    if (expense.archivedAt) throw new ValidationError('Ese gasto está archivado')
+  }
+
   const txPayload = (t: Transaction) => ({
     kind: t.kind,
     amount: t.amount,
@@ -419,12 +455,14 @@ export function createFinance({
       concept: data.concept ?? '',
       note: data.note ?? '',
       subscriptionId: data.subscriptionId ?? null,
+      refundOf: data.refundOf ?? null,
       archivedAt: null,
     }
     if (data.kind !== 'transfer' && data.toAccountId) {
       throw new ValidationError('Solo los traspasos tienen cuenta de destino')
     }
     await checkTransaction(row, { account: true, toAccount: true, category: true })
+    await checkRefund(row, true)
     if (row.subscriptionId && !(await store.financeSubscriptions.get(row.subscriptionId))) {
       throw new NotFoundError('Suscripción', row.subscriptionId)
     }
@@ -435,7 +473,7 @@ export function createFinance({
 
   /**
    * Cambiar el tipo arrastra lo que deja de encajar: a traspaso, se quita la categoría; desde traspaso, el destino; y
-   * una categoría del otro tipo se quita si no se elige otra en el mismo cambio.
+   * una categoría del otro tipo se quita si no se elige otra en el mismo cambio. Lo que deja de ser ingreso deja de devolver.
    */
   async function updateTransaction(id: string, input: UpdateTransactionInput) {
     const patch = parse(updateTransactionInput, input)
@@ -445,6 +483,7 @@ export function createFinance({
       ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)),
     }
     if (patch.kind && patch.kind !== before.kind) {
+      if (next.kind !== 'income' && patch.refundOf === undefined) next.refundOf = null
       if (next.kind === 'transfer' && patch.categoryId === undefined) next.categoryId = null
       if (next.kind !== 'transfer' && patch.toAccountId === undefined) next.toAccountId = null
       if (next.kind !== 'transfer' && patch.categoryId === undefined && next.categoryId) {
@@ -457,6 +496,7 @@ export function createFinance({
       toAccount: next.toAccountId !== before.toAccountId,
       category: next.categoryId !== before.categoryId,
     })
+    await checkRefund(next, next.refundOf !== before.refundOf)
     const fields = (
       [
         'kind',
@@ -467,6 +507,7 @@ export function createFinance({
         'categoryId',
         'concept',
         'note',
+        'refundOf',
       ] as const
     ).filter((k) => next[k] !== before[k])
     if (fields.length === 0) return before
@@ -493,7 +534,38 @@ export function createFinance({
     return restored
   }
 
+  /**
+   * Los gastos que puede devolver un ingreso, el más probable primero (ADR-0091). Vale para uno guardado (`id`) o para
+   * uno que se está escribiendo. Solo sugiere: se enlaza con `refundOf`.
+   */
+  async function suggestRefunds(
+    income: { id?: string; amount: number; date?: string; concept?: string },
+    opts: { limit?: number } = {},
+  ): Promise<RefundSuggestion[]> {
+    const date = income.date ?? today()
+    const [expenses, refunds] = await Promise.all([
+      store.transactions.list({
+        kinds: ['expense'],
+        from: addDays(date, -REFUND_LOOKBACK_DAYS),
+        to: addDays(date, REFUND_LOOKAHEAD_DAYS),
+      }),
+      store.transactions.list({ refunds: true }),
+    ])
+    const { netCost } = planLedger({
+      list: expenses,
+      // La que se está enlazando no se descuenta a sí misma.
+      refunds: refunds.filter((r) => r.id !== income.id),
+      categories: new Map(),
+      cutoffDay: null,
+    })
+    return rankRefunds(
+      { amount: income.amount, date, concept: income.concept ?? '' },
+      expenses.map((expense) => ({ expense, remaining: netCost(expense) })),
+    ).slice(0, opts.limit ?? 5)
+  }
+
   const transactions = {
+    suggestRefunds,
     list: listTransactions,
     get: getTransaction,
     create: createTransaction,
@@ -504,6 +576,7 @@ export function createFinance({
 
   return {
     report: createFinanceReport({ store, parse }),
+    plan: createFinancePlan({ store, nowIso, today, parse, log, dataLocale }, listCategories),
     subscriptions: createSubscriptions({ store, nowIso, today, parse, log }, transactions),
     accounts: {
       list: listAccounts,

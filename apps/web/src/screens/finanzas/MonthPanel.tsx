@@ -172,7 +172,7 @@ export function CategoryBars({ report }: { report: MonthReport }) {
                 <span className="text-right tabular">
                   {euros(c.amount)}
                   <span className="sr-only">
-                    {`${t('panel.share', { pct: percentText(c.share) })}${delta ? `, ${delta}` : ''}`}
+                    {`${c.share === null ? '' : t('panel.share', { pct: percentText(c.share) })}${delta ? `, ${delta}` : ''}`}
                   </span>
                 </span>
               </li>

@@ -1,6 +1,7 @@
 export * from './account'
 export * from './defaults'
 export * from './finance'
+export * from './finance-plan'
 export * from './finance-report'
 export * from './fx'
 export * from './invest'
