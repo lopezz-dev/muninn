@@ -11,9 +11,7 @@ import {
   CardHeader,
   cn,
   DateField,
-  Dialog,
   DialogClose,
-  DialogContent,
   formatAmount,
   Icon,
   IconButton,
@@ -25,6 +23,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FormSheet } from '../../components/FormSheet'
 import { Ghost } from '../../components/Page'
 import { rowAction } from '../../components/row-action'
 import { SelectMenu } from '../../components/SelectMenu'
@@ -72,23 +71,23 @@ export function SubscriptionDialog({
 }) {
   const { t } = useTranslation('finance')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        title={editing ? t('editQuoted', { name: editing.name }) : t('subs.dialogNew')}
-        description={t('subs.dialogDesc')}
-      >
-        {open ? (
-          <SubscriptionForm
-            key={editing?.id ?? 'new'}
-            editing={editing}
-            accounts={accounts}
-            categories={categories}
-            today={today}
-            onDone={() => onOpenChange(false)}
-          />
-        ) : null}
-      </DialogContent>
-    </Dialog>
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={editing ? t('editQuoted', { name: editing.name }) : t('subs.dialogNew')}
+      description={t('subs.dialogDesc')}
+    >
+      {open ? (
+        <SubscriptionForm
+          key={editing?.id ?? 'new'}
+          editing={editing}
+          accounts={accounts}
+          categories={categories}
+          today={today}
+          onDone={() => onOpenChange(false)}
+        />
+      ) : null}
+    </FormSheet>
   )
 }
 
@@ -148,20 +147,20 @@ function SubscriptionForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <TextField
-        label={t('name')}
-        value={name}
-        maxLength={80}
-        onChange={(e) => {
-          setName(e.target.value)
-          setError(undefined)
-        }}
-        placeholder="Spotify"
-        error={error}
-        autoComplete="off"
-        autoFocus
-      />
       <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          label={t('name')}
+          value={name}
+          maxLength={80}
+          onChange={(e) => {
+            setName(e.target.value)
+            setError(undefined)
+          }}
+          placeholder="Spotify"
+          error={error}
+          autoComplete="off"
+          autoFocus
+        />
         <AmountField
           locale={intlLocale()}
           label={t('subs.amount')}
@@ -172,7 +171,8 @@ function SubscriptionForm({
           }}
           placeholder={formatAmount(0, intlLocale())}
         />
-        <div className="flex flex-col gap-1.5">
+        {/* Fila propia: las cuatro frecuencias no caben en media columna. */}
+        <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
           <span className="text-xs font-medium text-fg-muted">{t('subs.every')}</span>
           <SegmentedControl
             aria-label={t('subs.frequency')}

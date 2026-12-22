@@ -13,9 +13,7 @@ import {
   CardHeader,
   Checkbox,
   cn,
-  Dialog,
   DialogClose,
-  DialogContent,
   formatAmount,
   Icon,
   IconButton,
@@ -28,6 +26,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FormSheet } from '../../components/FormSheet'
 import { rowAction } from '../../components/row-action'
 import { SelectMenu } from '../../components/SelectMenu'
 import { type Swatch, SwatchPicker } from '../../components/SwatchPicker'
@@ -91,20 +90,20 @@ export function AccountDialog({
 }) {
   const { t } = useTranslation('finance')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        title={editing ? t('editQuoted', { name: editing.name }) : t('accounts.dialogNew')}
-        description={editing ? t('accounts.descEdit') : t('accounts.descNew')}
-      >
-        {open ? (
-          <AccountForm
-            key={editing?.id ?? 'new'}
-            editing={editing}
-            onDone={() => onOpenChange(false)}
-          />
-        ) : null}
-      </DialogContent>
-    </Dialog>
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={editing ? t('editQuoted', { name: editing.name }) : t('accounts.dialogNew')}
+      description={editing ? t('accounts.descEdit') : t('accounts.descNew')}
+    >
+      {open ? (
+        <AccountForm
+          key={editing?.id ?? 'new'}
+          editing={editing}
+          onDone={() => onOpenChange(false)}
+        />
+      ) : null}
+    </FormSheet>
   )
 }
 
@@ -264,76 +263,76 @@ function CategoryDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        title={
-          editing
-            ? t('editQuoted', { name: editing.name })
-            : kind === 'expense'
-              ? t('categories.newExpense')
-              : t('categories.newIncome')
-        }
-      >
-        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-          <TextField
-            label={t('name')}
-            value={name}
-            maxLength={60}
-            onChange={(e) => {
-              setName(e.target.value)
-              setError(undefined)
-            }}
-            error={error}
-            autoComplete="off"
-            autoFocus
-          />
-          <SwatchPicker
-            legend={t('color')}
-            name="category-color"
-            value={color}
-            options={COLORS}
-            onChange={setColor}
-          />
-          {kind === 'income' ? (
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-fg-muted">{t('categories.role')}</span>
-              <SelectMenu
-                label={t('categories.role')}
-                value={role}
-                onChange={setRole}
-                options={ROLES.map((r) => ({ value: r, label: t(`categories.roles.${r}`) }))}
-              />
-              <span className="text-xs text-fg-subtle">{t(`categories.roleHints.${role}`)}</span>
-            </div>
-          ) : editing && groups?.length ? (
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-fg-muted">{t('categories.group')}</span>
-              <SelectMenu
-                label={t('categories.group')}
-                value={groupId ?? NO_GROUP}
-                onChange={(v) => setGroupId(v === NO_GROUP ? null : v)}
-                options={[
-                  { value: NO_GROUP, label: t('plan.ungrouped') },
-                  ...groups.map((g) => ({
-                    value: g.id,
-                    label: g.name,
-                    dot: projectColor(g.color),
-                  })),
-                ]}
-              />
-            </div>
-          ) : null}
-          <div className="flex justify-end gap-2 pt-1">
-            <DialogClose asChild>
-              <Button variant="ghost">{t('cancel')}</Button>
-            </DialogClose>
-            <Button type="submit" variant="primary">
-              {editing ? t('save') : t('categories.create')}
-            </Button>
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={
+        editing
+          ? t('editQuoted', { name: editing.name })
+          : kind === 'expense'
+            ? t('categories.newExpense')
+            : t('categories.newIncome')
+      }
+    >
+      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <TextField
+          label={t('name')}
+          value={name}
+          maxLength={60}
+          onChange={(e) => {
+            setName(e.target.value)
+            setError(undefined)
+          }}
+          error={error}
+          autoComplete="off"
+          autoFocus
+        />
+        <SwatchPicker
+          legend={t('color')}
+          name="category-color"
+          value={color}
+          options={COLORS}
+          onChange={setColor}
+        />
+        {kind === 'income' ? (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-fg-muted">{t('categories.role')}</span>
+            <SelectMenu
+              label={t('categories.role')}
+              value={role}
+              onChange={setRole}
+              options={ROLES.map((r) => ({ value: r, label: t(`categories.roles.${r}`) }))}
+            />
+            <span className="text-xs text-fg-subtle">{t(`categories.roleHints.${role}`)}</span>
           </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+        ) : editing && groups?.length ? (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-fg-muted">{t('categories.group')}</span>
+            <SelectMenu
+              label={t('categories.group')}
+              value={groupId ?? NO_GROUP}
+              onChange={(v) => setGroupId(v === NO_GROUP ? null : v)}
+              options={[
+                { value: NO_GROUP, label: t('plan.ungrouped') },
+                ...groups.map((g) => ({
+                  value: g.id,
+                  label: g.name,
+                  dot: projectColor(g.color),
+                })),
+              ]}
+            />
+          </div>
+        ) : null}
+        <div className="flex justify-end gap-2 pt-1">
+          <DialogClose asChild>
+            <Button variant="ghost">{t('cancel')}</Button>
+          </DialogClose>
+          <Button type="submit" variant="primary">
+            {editing ? t('save') : t('categories.create')}
+          </Button>
+        </div>
+      </form>
+    </FormSheet>
   )
 }
 

@@ -1,17 +1,9 @@
 import type { BoardColumn, ColumnKind } from '@muninn/core'
-import {
-  Button,
-  columnKinds,
-  Dialog,
-  DialogClose,
-  DialogContent,
-  type PaletteColor,
-  palette,
-  TextField,
-} from '@muninn/ui'
+import { Button, columnKinds, DialogClose, type PaletteColor, palette, TextField } from '@muninn/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FormSheet } from '../../components/FormSheet'
 import { SelectMenu } from '../../components/SelectMenu'
 import { type Swatch, SwatchPicker } from '../../components/SwatchPicker'
 import { t } from '../../i18n'
@@ -120,63 +112,63 @@ export function ColumnDialog({ projectId, target, onClose }: ColumnDialogProps) 
   }
 
   return (
-    <Dialog open={target !== null} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        title={editing ? t('columnDialog.editTitle') : t('header.newColumn')}
-        description={t('columnDialog.description')}
-      >
-        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-          <TextField
-            label={t('columnDialog.name')}
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value)
-              setError(undefined)
-            }}
-            maxLength={60}
-            autoComplete="off"
-            autoFocus
+    <FormSheet
+      open={target !== null}
+      onOpenChange={(o) => !o && onClose()}
+      title={editing ? t('columnDialog.editTitle') : t('header.newColumn')}
+      description={t('columnDialog.description')}
+    >
+      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <TextField
+          label={t('columnDialog.name')}
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value)
+            setError(undefined)
+          }}
+          maxLength={60}
+          autoComplete="off"
+          autoFocus
+        />
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-fg-muted">{t('columnDialog.kind')}</span>
+          <SelectMenu
+            label={t('columnDialog.kind')}
+            value={kind}
+            options={kindOptions()}
+            onChange={setKind}
           />
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-fg-muted">{t('columnDialog.kind')}</span>
-            <SelectMenu
-              label={t('columnDialog.kind')}
-              value={kind}
-              options={kindOptions()}
-              onChange={setKind}
-            />
-          </div>
-          <SwatchPicker
-            legend={t('columnDialog.color')}
-            name="column-color"
-            value={color}
-            options={colorOptions(kind)}
-            onChange={setColor}
-          />
-          <TextField
-            label={t('columnDialog.limit')}
-            hint={t('columnDialog.limitHint')}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
-            value={wip}
-            onChange={(e) => {
-              setWip(e.target.value)
-              setError(undefined)
-            }}
-            error={error}
-          />
-          <div className="flex justify-end gap-2 pt-1">
-            <DialogClose asChild>
-              <Button variant="ghost">{t('cancel')}</Button>
-            </DialogClose>
-            <Button type="submit" variant="primary" disabled={saving}>
-              {editing ? t('save') : t('columnDialog.create')}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </div>
+        <SwatchPicker
+          legend={t('columnDialog.color')}
+          name="column-color"
+          value={color}
+          options={colorOptions(kind)}
+          onChange={setColor}
+        />
+        <TextField
+          label={t('columnDialog.limit')}
+          hint={t('columnDialog.limitHint')}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          step={1}
+          value={wip}
+          onChange={(e) => {
+            setWip(e.target.value)
+            setError(undefined)
+          }}
+          error={error}
+        />
+        <div className="flex justify-end gap-2 pt-1">
+          <DialogClose asChild>
+            <Button variant="ghost">{t('cancel')}</Button>
+          </DialogClose>
+          <Button type="submit" variant="primary" disabled={saving}>
+            {editing ? t('save') : t('columnDialog.create')}
+          </Button>
+        </div>
+      </form>
+    </FormSheet>
   )
 }

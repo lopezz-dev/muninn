@@ -204,9 +204,9 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   conector remoto de claude.ai, que usa el mismo catálogo: −8,53 € en el MCP y en la app.)*
 
 ### F3 · Avisos push (fase final)
-> Montado el 28 de octubre sin desplegar: falta todo lo de [gotchas/web › Web Push](gotchas/web.md#publicar-la-pwa-y-activar-web-push-pasos-manuales)
-> (claves, migración, función, cron, variable en Vercel). Pasos en [fase-final.md](fase-final.md), 4b y 5.
-- [ ] `curl` a `/push/send` sin secreto da 401; con secreto, `{ users, results, pruned }`
+> Activado en producción el 22 de diciembre con los pasos de [gotchas/web › Web Push](gotchas/web.md#publicar-la-pwa-y-activar-web-push-pasos-manuales);
+> falta probarlo en un móvil. Pasos en [fase-final.md](fase-final.md), 4b y 5.
+- [x] `curl` a `/push/send` sin secreto da 401; con secreto, `{ users, results, pruned }`
 - [ ] En el iPhone instalado: Ajustes › Notificaciones › activar, **Permitir**, «Enviar prueba» llega y al tocarlo abre Notificaciones
 - [ ] Una suscripción «Prueba final» que cobra mañana: tras lanzar el cron a mano, llega «Mañana te cobran…» y abre Finanzas › Suscripciones
 - [ ] Lanzar el cron otra vez no repite el aviso; quitar el dispositivo con «Deshacer» lo recupera; cerrar sesión lo quita de la lista
@@ -283,9 +283,9 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   - [x] Publicar la web: **https://muninn-sepia.vercel.app** desde el 26 de octubre (equipo Kodemaru, rama `develop` mientras dura la fase
     final). Falta la *Site URL* de Supabase y probarla en el iPhone: [fase final](fase-final.md), pasos 4 y 5
   - [x] Implementar la suscripción (Ajustes › Notificaciones, con dispositivos y «Deshacer»), las tablas `push_subscriptions` y `push_log`
-    (migración `20261028180000_push_subscriptions`, **sin aplicar**), `m.push` en el core con tests y la Edge Function `push` con cron
+    (migración `20261028180000_push_subscriptions`, aplicada), `m.push` en el core con tests y la Edge Function `push` con cron
     diario (28 de octubre); guía [Notificaciones](user/es/13-notificaciones.md)
-  - [ ] Claves VAPID, migración, despliegue de `push`, cron y `VITE_VAPID_PUBLIC_KEY` en Vercel, y probarlo en el iPhone:
+  - [ ] Claves VAPID, función, cron y variable de Vercel, puestos el 22 de diciembre. Falta probarlo en el iPhone:
     [fase final](fase-final.md), paso 4b
 - [ ] Finanzas: cuentas, gastos, ingresos, ahorro, inversión, categorías
   - [x] Modelo de datos (ADR-0037): cuentas con saldo derivado, categorías de serie y propias, movimientos (gasto, ingreso, traspaso)
