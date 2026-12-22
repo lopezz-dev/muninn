@@ -171,19 +171,19 @@ Pasos 1–5 de [gotchas/web › Publicar la PWA](gotchas/web.md#publicar-la-pwa-
 ## 4b. Avisos push (≈ 20 min)
 
 Pasos 1–8 de [gotchas/web › Web Push](gotchas/web.md#publicar-la-pwa-y-activar-web-push-pasos-manuales). El código está montado desde el
-28 de octubre; nada de esto se ha hecho todavía.
-- [ ] Generar las claves VAPID en tu equipo (`npx web-push generate-vapid-keys`) y guardarlas en tu gestor de contraseñas.
-- [ ] Aplicar la migración `20261028180000_push_subscriptions` (y alinear la versión si usas `apply_migration`).
+28 de octubre y activado en producción el 22 de diciembre; falta probarlo en un móvil (paso 5).
+- [x] Generar las claves VAPID en tu equipo (`npx web-push generate-vapid-keys`) y guardarlas en tu gestor de contraseñas.
+- [x] Aplicar la migración `20261028180000_push_subscriptions` (y alinear la versión si usas `apply_migration`).
   Justo después, `20261029180000_require_mfa_push` (la política del segundo factor en sus dos tablas) y comprobar que hay
   tantas políticas `require_mfa` como tablas de `public` con RLS más una (hoy, 19 = 18 + 1, con `oauth_mfa_grants`).
 - [x] Después, `20261031120000_push_por_sesion` ([ADR-0074](adr/0074-avisos-push-atados-a-la-sesion.md)): `push_subscriptions.session_id`
   con borrado en cascada desde `auth.sessions` y el trigger que lo rellena. Comprobar en el editor SQL que la columna existe y que
   `push_subscriptions_set_session` no tiene `execute` para `authenticated` ni `anon`. Aplicada el 3 de noviembre.
-- [ ] Secretos de la función: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:…`).
-- [ ] `pnpm --filter @muninn/core build:edge` y desplegar `push` con `--no-verify-jwt`.
-- [ ] `VITE_VAPID_PUBLIC_KEY` (la pública) en Vercel, Production y Preview, y volver a desplegar la web.
-- [ ] Programar el cron `muninn-push-charges` (`0 7 * * *`).
-- [ ] Comprobar: `curl -X POST` a `/push/send` sin secreto da 401 y con el secreto responde `{ users, results, pruned }`.
+- [x] Secretos de la función: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:…`, con el prefijo: sin él, `/push/send` da 500).
+- [x] `pnpm --filter @muninn/core build:edge` y desplegar `push` con `--no-verify-jwt`.
+- [x] `VITE_VAPID_PUBLIC_KEY` (la pública) en Vercel, Production y Preview, y volver a desplegar la web.
+- [x] Programar el cron `muninn-push-charges` (`0 7 * * *`).
+- [x] Comprobar: `curl -X POST` a `/push/send` sin secreto da 401 y con el secreto responde `{ users, results, pruned }`.
 
 ## 4c. CAPTCHA de la entrada (≈ 20 min)
 
