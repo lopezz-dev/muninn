@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.15.0](https://github.com/lopezz-dev/muninn/compare/v0.14.0...v0.15.0) (2026-12-22)
+
+
+### Features
+
+* **core,mcp:** reparto de la nómina, devoluciones y suscripciones trimestrales ([5efdaf4](https://github.com/lopezz-dev/muninn/commit/5efdaf45161cc4f5f19361dbd756cd01efbec3dd))
+* **core,mcp:** reparto de la nómina, devoluciones y suscripciones trimestrales ([c17295d](https://github.com/lopezz-dev/muninn/commit/c17295dd737c4940ad1214e31c39236375ff65d2))
+* **web:** Resumen de Finanzas centrado en la nómina ([ebc80bc](https://github.com/lopezz-dev/muninn/commit/ebc80bc7575a1058288504faf44b3f502dcdfb68))
+* **web:** Resumen de Finanzas centrado en la nómina, plan y devoluciones ([41ddec5](https://github.com/lopezz-dev/muninn/commit/41ddec596ed2690e6e1a4c3fb0b1acf4df5caf51))
+
 ## [0.14.0](https://github.com/lopezz-dev/muninn/compare/v0.13.0...v0.14.0) (2026-12-02)
 
 
