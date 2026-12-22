@@ -3,11 +3,11 @@ import { financePrefs } from '@muninn/core'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FormSheet } from '../../components/FormSheet'
 import { EmptyState, Ghost } from '../../components/Page'
 import { monthReportQuery, planQuery } from '../../lib/finance-queries'
 import { useMuninn } from '../../lib/muninn'
 import { settingsQuery } from '../../lib/queries'
-import { FormSheet } from './FormSheet'
 import { PlanEditor } from './PlanEditor'
 import {
   AccountsMovement,
