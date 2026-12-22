@@ -5,6 +5,7 @@
 - **Área:** web
 - **Reemplaza a:** en parte a [ADR-0028](0028-modulos-activables-solo-en-la-interfaz.md) (solo la consecuencia «Inicio, con `tasks` desactivado, es
   una pantalla casi vacía»). Todo lo demás del ADR-0028 sigue vigente
+- **Amplía a:** [ADR-0050](0050-scroll-dentro-de-la-pantalla-en-escritorio.md): los paneles también caben en el teléfono
 
 ## Contexto
 
@@ -15,7 +16,23 @@ módulo que tiene apagado. Ya hay una persona usándolo así, desde el teléfono
 El ADR-0028 lo asumía «hasta tener widgets configurables». Esos widgets siguen en el backlog, y no hace falta esperarlos para que
 Inicio hable de lo que cada uno usa.
 
+Y una regla que pidió Alex al ver el primer diseño, que en el teléfono medía más de dos pantallas: **un panel se mira de un vistazo**. Lo
+que queda bajo el scroll es como si no estuviera.
+
 ## Decisión
+
+### Un panel cabe en una pantalla
+
+Vale para Inicio y para cualquier panel de resumen que se haga o se rehaga; las listas (movimientos, notas, un tablero) no son paneles.
+
+- **Medidas de referencia:** cabe entero, sin scroll, en un teléfono de 390 × 844 y en una ventana de 1280 × 720. En pantallas más
+  pequeñas, o con la letra ampliada, hace scroll como cualquier otra pantalla: nunca se corta nada.
+- **Los bloques no crecen con los datos.** Cada uno enseña las filas que le caben, las más urgentes primero, y dice cuántas hay si se
+  deja alguna («Ver las 5»). Tampoco hace scroll por dentro: esconde igual.
+- **Si no cabe todo, sobran bloques, no falta sitio.** En el teléfono se quedan fuera los secundarios que ya están a un toque en su
+  sección.
+
+### Inicio por bloques
 
 - **Inicio es una lista de bloques, y cada bloque declara su módulo** (como `SECTION_MODULE` en `shell/nav.ts`). Un bloque de un módulo
   apagado ni se pinta **ni pide sus datos**.
@@ -23,15 +40,20 @@ Inicio hable de lo que cada uno usa.
 
   | Módulo | Bloques | Acción de crear |
   |---|---|---|
-  | `tasks` | Los de hoy: cifras, Mis tareas, En curso, Próximos días, Proyectos, Últimos 7 días | Nueva tarea |
+  | `tasks` | Mis tareas, En curso, Próximos días, Proyectos, Últimos 7 días | Nueva tarea |
   | `finance` | Este mes (lo que te quedas de la nómina), Próximos cobros, Últimos movimientos | Nuevo movimiento |
   | `notes` | Notas: las fijadas y las últimas que has tocado | Nueva nota |
   | `news` | Noticias: los tres titulares más recientes | — |
   | `github` | Ninguno por ahora: sus tareas ya salen en los bloques de `tasks` | — |
 
-- **El orden es fijo:** primero lo que pide algo de ti (Próximos cobros); después, el bloque **principal** de cada módulo (Mis tareas
-  con sus cifras, Este mes, Notas) y, al final, los secundarios (En curso, Próximos días, Proyectos, Últimos 7 días, Noticias). Así, en
-  el teléfono, ningún módulo queda debajo de las seis tarjetas de otro.
+- **El orden es fijo:** primero lo que pide algo de ti (Próximos cobros); después, el bloque **principal** de cada módulo (Mis tareas,
+  Este mes, Notas) y, al final, los secundarios (En curso, Próximos días, Proyectos, Últimos 7 días, Noticias).
+- **En el teléfono, con varios módulos:** el próximo cobro en una línea, Mis tareas, Este mes y Notas a media anchura, y En curso si
+  cabe. Los demás secundarios no salen.
+- **En el ordenador, con varios módulos,** todos los bloques en una rejilla de cuatro columnas y tres filas; Mis tareas ocupa cuatro
+  celdas.
+- **La franja de cifras desaparece:** lo de hoy y lo vencido ya lo dice la frase bajo el saludo.
+- **«Saltar» un cobro** pasa al detalle de la suscripción; en Inicio queda «Apuntar», que es lo habitual.
 - **Con un solo módulo, sus bloques llenan la pantalla; con varios, `finance` y `notes` se resumen** para que las tareas sigan siendo lo
   primero: «Este mes» se queda en la cifra y su barra, y Últimos movimientos no sale. Es la misma pieza con dos tamaños.
 - **El botón principal crea en el primer módulo activo con acción**, en ese mismo orden. Con varios, el resto sigue a un toque en su
@@ -52,6 +74,8 @@ Inicio hable de lo que cada uno usa.
 - **Entrar directamente en el único módulo activo:** Inicio desaparecería como sitio y cambiaría de comportamiento al activar otro.
 - **Pantallas de Inicio distintas según el caso** (una de finanzas, una de proyectos): con cinco módulos hay demasiadas combinaciones.
 - **Una fila de tarjetas iguales, una por módulo:** ordenada, pero todas dirían poco y las tareas perderían el sitio que tienen.
+- **Dejar que la página haga scroll en el teléfono,** como hasta ahora (ADR-0050): cabe todo, pero nadie sabe que hay más abajo.
+- **Páginas que se deslizan a los lados:** esconden lo mismo, en otra dirección.
 - **Un menú de crear con todas las acciones:** añade un toque a lo que se hace a diario.
 
 ## Consecuencias
@@ -63,8 +87,8 @@ Inicio hable de lo que cada uno usa.
     molesta, será una función de toda la app y no de Inicio.
   - Hay más combinaciones que probar: solo finanzas, solo notas, solo tareas, varias y ninguna, en los tres tamaños del
     [ADR-0054](0054-shell-responsive-en-tres-tamanos.md).
-  - En el ordenador, la rejilla que cabe en la ventana ([ADR-0050](0050-scroll-dentro-de-la-pantalla-en-escritorio.md)) gana una fila si hay
-    varios módulos: con ventanas bajas hará scroll `<main>`, que es lo previsto.
+  - Se ven menos filas de cada cosa, y hay que medir cada panel nuevo en los tamaños de referencia.
+  - Finanzas › Resumen todavía no cumple la regla: se adapta aparte, con su propio diseño.
 - Fuera de este ADR: ordenar u ocultar bloques, y los widgets de otras pestañas.
 - Relacionado: `apps/web/src/screens/Inicio.tsx`, `apps/web/src/lib/modules.ts`, `apps/web/src/screens/finanzas/PlanPanel.tsx`. El
   aspecto se decide en el lienzo, no aquí.
