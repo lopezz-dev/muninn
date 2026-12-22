@@ -182,8 +182,9 @@
 
 ### Panel mensual: la tasa de ahorro no es «ahorro ÷ ingresos»
 
-- `m.finance.report.month()` define la tasa como (ingresos − gastos) ÷ ingresos ([ADR-0039](../adr/0039-panel-mensual-y-tasa-de-ahorro.md)): no la
-  «corrijas» a la cifra de ejemplo del lienzo. Ahorro e inversión salen de los traspasos que cruzan de grupo de cuenta (`totalsOf`).
+- En `m.finance.report.month()`, `savingsRate` es (nómina − gasto neto) ÷ nómina, lo que la web llama «Te quedas»
+  ([ADR-0091](../adr/0091-reparto-de-la-nomina-y-devoluciones.md), que cambia la base de [ADR-0039](../adr/0039-panel-mensual-y-tasa-de-ahorro.md)); sin
+  nómina es `null`. No la «corrijas» con `savings`: ahorro e inversión salen de los traspasos que cruzan de grupo de cuenta (`totalsOf`).
 - Pide los movimientos del primer mes del histórico al último en **una** consulta y reparte en memoria: no llames a `transactions.list`
   por mes.
 

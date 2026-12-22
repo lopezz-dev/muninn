@@ -149,7 +149,6 @@ const MONTH_YEAR = () =>
   cached('monthYear', (l) => new Intl.DateTimeFormat(l, { month: 'long', year: 'numeric' }))
 const SHORT_MONTH = () =>
   cached('shortMonth', (l) => new Intl.DateTimeFormat(l, { month: 'short' }))
-const MONTH_NAME = () => cached('monthName', (l) => new Intl.DateTimeFormat(l, { month: 'long' }))
 const NUMERIC_DATE = () =>
   cached(
     'numericDate',
@@ -236,29 +235,6 @@ export function chargeLabel(s: { nextDate: string; frequency: Frequency }, today
     ? when
     : tr('format.withFrequency', { ns: 'finance', frequency: frequencyLabel(s.frequency), when })
 }
-
-/** Por encima de esto (más del triple), un porcentaje ya no dice nada: «+15559 %». */
-const MAX_DELTA_PCT = 200
-
-/**
- * Cambio respecto al mes anterior en texto: «−6 % que en septiembre». `null` si el mes anterior fue 0 (no hay base).
- * Si se multiplicó por más de tres (un mes casi vacío, p. ej. el primero que apuntas), da la cifra de ese mes:
- * «En septiembre: 9,99 €».
- */
-export function deltaText(current: number, previous: number, previousMonth: string) {
-  if (previous === 0) return null
-  const pct = Math.round(((current - previous) / previous) * 100)
-  const month = MONTH_NAME().format(asDate(`${previousMonth}-15`))
-  if (pct > MAX_DELTA_PCT)
-    return tr('format.deltaOver', { ns: 'finance', month, amount: amountText(previous, 'none') })
-  if (pct === 0) return tr('format.deltaSame', { ns: 'finance', month })
-  const signed = `${pct > 0 ? '+' : '−'}${percentText(Math.abs(pct) / 100)}`
-  return tr('format.delta', { ns: 'finance', pct: signed, month })
-}
-
-/** Tasa de ahorro (0–1) como «20 %»; «—» sin ingresos. */
-export const rateText = (rate: number | null) =>
-  rate === null ? '—' : percentText(Math.round(rate * 100) / 100)
 
 /**
  * Reordena en la caché: `category` pasa al puesto `index` de las activas de su tipo; las demás (el otro

@@ -48,24 +48,52 @@ Al guardar sale un aviso con **Deshacer**, por si te equivocas.
 
 ## Ver y buscar
 
-- **Resumen**: el mes de un vistazo. Cambia de mes con las flechas, o pulsa el nombre del mes para saltar a cualquier mes y año:
-  - **Ingresos** y **gastos**, comparados con el mes anterior en porcentaje. Si el anterior casi no tenía datos (por ejemplo, el
-    primer mes que apuntas), en vez de un porcentaje enorme verás cuánto hubo: «En septiembre: 9,95 €».
-  - **Ahorro** e **inversión**: cuánto crecieron ese mes tus huchas y tus cuentas de inversión, entre el dinero por donde entre. Si
-    cobras la nómina en la hucha, cuenta como ahorro; lo que pasas de la hucha a la corriente, o pagas directamente desde la hucha,
-    resta. En inversión cuenta lo que **aportas**, no lo que sube o baja la cartera (eso lo ves en Inversiones).
-  - **Libre**: cuánto creció (o bajó) tu cuenta del día a día ese mes.
-  - **Tasa de ahorro**: la parte de lo que entró que **no gastaste** ((ingresos − gastos) ÷ ingresos). Debajo de las tarjetas, una
-    línea te dice cómo se reparte eso: «De lo que no gastaste (800,00 €): 330,00 € en tus huchas · 400,00 € invertidos · 70,00 € en
-    el día a día». Las tres cifras suman siempre lo que no gastaste.
-  - **En qué se va el dinero** (gasto por categoría) y los **últimos 6 meses** de ingresos y gastos (pasa el ratón por una barra para
-    ver las cifras).
-  - Tus cuentas con su saldo, tus suscripciones y los últimos movimientos.
+- **Resumen**: qué parte de tu nómina te quedas y en qué se va el resto. Cambia de mes con las flechas, o pulsa el nombre del mes para
+  saltar a cualquier mes y año. Lo tienes explicado en [Tu plan](#tu-plan). Además verás:
+  - **Lo que te quedas, mes a mes**: los últimos seis meses (en pantallas grandes).
+  - **Movimiento de tus cuentas**: todo lo que entró y salió ese mes, también lo que te devolvieron. **A tus huchas** e **Invertido**
+    dicen cuánto crecieron ese mes tus cuentas de ahorro y de inversión, entre el dinero por donde entre; si pagas algo desde la
+    hucha, resta. En inversión cuenta lo que **aportas**, no lo que sube o baja la cartera (eso lo ves en Inversiones). **Día a día**
+    es lo que creció (o bajó) el resto de tus cuentas.
 - **Movimientos**: los del mes, agrupados por día y con el total de cada día. Cambia de mes igual que en el Resumen y filtra por texto,
   tipo, categoría o cuenta. En el móvil, el tipo, la categoría y la cuenta están tras el botón de filtro (el embudo), junto a la
   búsqueda. Si filtras una cuenta, los traspasos salen con signo: lo que sale (−) y lo que entra (+).
   El texto busca en el concepto y en la nota, sin importar mayúsculas ni tildes; si escribes varias palabras, salen los movimientos
   que las tienen todas, en el orden que sea («leche café» encuentra «Café con leche»).
+
+## Tu plan
+
+El plan reparte tu **nómina neta** en grupos con un tope: por ejemplo, un 30 % para gastos fijos y un 10 % para ocio. Lo que no asignas
+es lo que quieres quedarte como mínimo.
+
+Pulsa **Crear mi plan** en el Resumen y empieza por una plantilla:
+
+- **Por objetivos**: gastos fijos 30 %, ocio 10 %, formación y regalos 10 %. Te quedas al menos un 50 %.
+- **50/30/20**: el reparto clásico entre necesidades, deseos y ahorro.
+- **Desde cero**: tú pones los grupos.
+
+Son un punto de partida, no un consejo: sube o baja cada tope con **−** y **+**, y toca un grupo para cambiarle el nombre, el color o
+las categorías que cuentan en él. Al guardar puedes **Deshacer**.
+
+En el Resumen, cada grupo enseña cuánto llevas, su tope (la marca de la barra) y si te queda margen o te has pasado. Tócalo para ver sus
+categorías. Lo que gastes en una categoría sin grupo sale aparte, en **Sin grupo**. Sin plan también verás qué parte de la nómina se va en
+cada categoría.
+
+**Qué nómina se usa.** La suma de los ingresos de ese mes cuya categoría sea tu nómina. Si cobras a final de mes, la nómina cuenta para el
+mes siguiente: por defecto desde el día 25, y lo cambias en el plan. Si la de este mes aún no está apuntada, se usa la última y te lo avisa.
+
+## Cuando te devuelven dinero
+
+Si pagas una cena de 34,50 € y te hacen un Bizum de 17,00 €, la cena te ha costado 17,50 €. Para que el Resumen lo cuente así, enlaza el
+ingreso con su gasto:
+
+- Al apuntar o editar un ingreso, toca **Es la devolución de un gasto** y elige cuál. Muninn propone los que mejor encajan, y puedes
+  buscar otro por su concepto.
+- Si tienes una categoría para los Bizum, edítala en **Cuentas** y en **Cómo cuenta** elige **Por revisar**. Los ingresos de esa categoría
+  esperan en el Resumen: en cada uno eliges el gasto o pulsas **No es una devolución**. Muninn no enlaza nada por su cuenta.
+
+La devolución resta en el mes **del gasto**, aunque te llegue más tarde. Si te devuelven más de lo que costó, lo que sobra cuenta como
+otro ingreso. Los saldos de tus cuentas no cambian: el dinero entró igual.
 
 ## Editar y archivar
 
@@ -80,6 +108,7 @@ con el teclado); en el móvil se ve siempre.
 
 Empiezas con unas de serie (Vivienda, Supermercado, Suscripciones, Transporte, Restaurantes, Ocio, Salud, Otros; y Nómina,
 Facturas y Otros ingresos). En **Cuentas** puedes renombrarlas, cambiarles el color, archivarlas o crear las tuyas.
+En las de gasto eliges también su grupo del plan, y en las de ingreso, si es tu nómina, otro ingreso o algo por revisar.
 
 Para **ordenarlas** a tu gusto, arrástralas por el asa de la izquierda (⠿). Con el teclado: ve al asa con Tab, pulsa Espacio o
 Enter, muévela con las flechas y vuelve a pulsar para soltarla. Gastos e ingresos se ordenan por separado, y en ese orden te salen
@@ -87,7 +116,7 @@ al apuntar un movimiento y en los filtros. Sale un aviso con **Deshacer**.
 
 ## Suscripciones
 
-En la pestaña **Suscripciones** apuntas lo que pagas cada semana, mes o año (Spotify, el gimnasio, un dominio): nombre, importe,
+En la pestaña **Suscripciones** apuntas lo que pagas cada semana, mes, trimestre o año (Spotify, el seguro del coche, un dominio): nombre, importe,
 cuenta, categoría, próximo cobro y cuántos días antes quieres el aviso (3 por defecto). Verás cuánto suman al mes y al año.
 
 Cuando se acerca un cobro, sale en **Próximos cobros**, en Inicio y en Finanzas, y si activaste los avisos te llega uno al móvil
@@ -106,7 +135,7 @@ Una suscripción que ya no pagas se **archiva** (deja de avisar; sus cobros apun
 ## Con el asistente
 
 Si tienes un asistente conectado ([Conectar Claude y otros](06-asistentes-ia.md)), puedes decirle «He gastado 24,90 en el cine» o
-«¿Cuánto tengo en la hucha?», «¿Cómo voy este mes?», y también «¿Qué suscripciones me cobran esta semana?» o «Apunta el cobro de Spotify». Tampoco
+«¿Cuánto tengo en la hucha?», «¿Cómo voy este mes?» o «¿Me he pasado en ocio?», y también «¿Qué suscripciones me cobran esta semana?» o «Apunta el cobro de Spotify». Tampoco
 puede borrar nada: como mucho, archivar.
 
 ## Lo que aún no hay
