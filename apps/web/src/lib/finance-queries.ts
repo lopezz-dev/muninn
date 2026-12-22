@@ -11,8 +11,9 @@ export const financeKeys = {
   /** Con las archivadas: para nombrar movimientos antiguos y para Ajustes de categorías. */
   categories: ['finance', 'categories'] as const,
   month: (month: string) => ['finance', 'transactions', month] as const,
-  recent: ['finance', 'transactions', 'recent'] as const,
   subscriptions: ['finance', 'subscriptions'] as const,
+  /** Los grupos del plan con sus categorías (ADR-0091). */
+  plan: ['finance', 'plan'] as const,
   /** Panel del mes `AAAA-MM` (lo calcula el core). */
   report: (month: string) => ['finance', 'report', month] as const,
   /** Los cobros que hay que avisar (Inicio y Resumen). */
@@ -65,10 +66,41 @@ export const monthTransactionsQuery = (m: Muninn, month: string) =>
     queryFn: () => m.finance.transactions.list({ month }),
   })
 
-export const recentTransactionsQuery = (m: Muninn) =>
+/** El plan guardado: grupos en orden, con sus categorías. */
+export const planQuery = (m: Muninn) =>
+  queryOptions({ queryKey: financeKeys.plan, queryFn: () => m.finance.plan.get() })
+
+/** Gastos que puede devolver un ingreso, el más probable primero. */
+export const refundSuggestionsQuery = (
+  m: Muninn,
+  income: { id?: string; amount: number; date: string; concept: string },
+) =>
   queryOptions({
-    queryKey: financeKeys.recent,
-    queryFn: () => m.finance.transactions.list({ limit: 6 }),
+    queryKey: ['finance', 'refunds', 'suggest', income] as const,
+    queryFn: () => m.finance.transactions.suggestRefunds(income, { limit: 3 }),
+  })
+
+/** Gastos cuyo concepto contiene `search`. */
+export const expenseSearchQuery = (m: Muninn, search: string) =>
+  queryOptions({
+    queryKey: ['finance', 'refunds', 'search', search] as const,
+    queryFn: () => m.finance.transactions.list({ kinds: ['expense'], search, limit: 8 }),
+    enabled: search.length > 1,
+  })
+
+/** Lo que ya han devuelto de un gasto. */
+export const refundsOfQuery = (m: Muninn, expenseId: string | null) =>
+  queryOptions({
+    queryKey: ['finance', 'refunds', 'of', expenseId] as const,
+    queryFn: () => m.finance.transactions.list({ refundOf: expenseId as string }),
+    enabled: expenseId !== null,
+  })
+
+export const transactionQuery = (m: Muninn, id: string | null) =>
+  queryOptions({
+    queryKey: ['finance', 'transaction', id] as const,
+    queryFn: () => m.finance.transactions.get(id as string),
+    enabled: id !== null,
   })
 
 /** Panel mensual: entradas, salidas, ahorro, por categoría y últimos 6 meses (calculado en el core). */

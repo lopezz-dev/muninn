@@ -338,7 +338,9 @@ export function rankRefunds(
     return (
       Math.min(common, 2) * 2 +
       (income.amount <= remaining ? 1 : 0) +
-      Math.max(0, 1 - days / REFUND_LOOKBACK_DAYS)
+      Math.max(0, 1 - days / REFUND_LOOKBACK_DAYS) -
+      // Lo normal es que te devuelvan algo ya pagado.
+      (expense.date > income.date ? 0.5 : 0)
     )
   }
   return candidates

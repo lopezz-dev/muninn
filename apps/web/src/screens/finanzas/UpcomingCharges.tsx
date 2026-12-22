@@ -58,12 +58,12 @@ export function UpcomingCharges({ today, className }: { today: string; className
             className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border-subtle px-4 py-2.5"
           >
             <Logo name={s.name} />
-            <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex min-w-36 flex-1 flex-col">
               <span className="truncate text-base">{s.name}</span>
               <span className={cn('text-xs', tone(s, today))}>{chargeLabel(s, today)}</span>
             </span>
             <span className="text-base tabular">{amountText(s.amount, 'none')}</span>
-            <span className="flex gap-1.5">
+            <span className="ml-auto flex gap-1.5">
               <Button size="sm" variant="primary" onClick={() => chargeSubscription(m, qc, s)}>
                 {t('subs.charge')}
               </Button>

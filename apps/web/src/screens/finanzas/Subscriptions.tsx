@@ -51,56 +51,6 @@ const perMonth = (s: Pick<Subscription, 'amount' | 'frequency'>) =>
         ? Math.round(s.amount / 3)
         : Math.round((s.amount * 52) / 12)
 
-/** Tarjeta «Suscripciones» del Resumen: todas, por próximo cobro, con el total al mes. */
-export function SubscriptionsCard({ today, onManage }: { today: string; onManage: () => void }) {
-  const { t } = useTranslation('finance')
-  const m = useMuninn()
-  const subs = useQuery(subscriptionsQuery(m)).data
-  const total = (subs ?? []).reduce((sum, s) => sum + perMonth(s), 0)
-  return (
-    <Card className="flex flex-col">
-      <CardHeader
-        title={t('subs.title')}
-        description={
-          subs?.length ? t('subs.perMonth', { amount: amountText(total, 'none') }) : undefined
-        }
-        action={
-          <button
-            type="button"
-            onClick={onManage}
-            className="cursor-pointer text-sm text-accent hover:text-accent-hover"
-          >
-            {t('manage')}
-          </button>
-        }
-      />
-      {!subs ? (
-        <Ghost className="mx-4 mb-4 h-10" />
-      ) : subs.length === 0 ? (
-        <p className="border-t border-border-subtle px-4 py-5 text-sm text-fg-subtle">
-          {t('subs.emptyCard')}
-        </p>
-      ) : (
-        <ul className="flex flex-col pb-1.5">
-          {subs.slice(0, 6).map((s) => (
-            <li
-              key={s.id}
-              className="flex items-center gap-3 border-t border-border-subtle px-4 py-2.5"
-            >
-              <Logo name={s.name} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-base">{s.name}</span>
-                <span className={cn('text-xs', tone(s, today))}>{chargeLabel(s, today)}</span>
-              </span>
-              <span className="text-base tabular">{amountText(s.amount, 'none')}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  )
-}
-
 const FREQUENCIES: SubscriptionFrequency[] = ['monthly', 'quarterly', 'yearly', 'weekly']
 const REMIND = [0, 1, 3, 7, 14]
 

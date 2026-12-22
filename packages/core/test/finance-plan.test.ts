@@ -293,3 +293,26 @@ describe('guardar el plan', () => {
     expect((await app.recentActivity({ limit: 200 })).length).toBe(before)
   })
 })
+
+describe('sugerencias de devolución', () => {
+  it('entre dos gastos igual de cercanos, propone antes el ya pagado', async () => {
+    const app = createMuninn(createMemoryStore())
+    const account = await app.finance.accounts.create({ name: 'Corriente', kind: 'checking' })
+    const spend = (concept: string, date: string) =>
+      app.finance.transactions.create({
+        kind: 'expense',
+        amount: 3000,
+        date,
+        accountId: account.id,
+        concept,
+      })
+    await spend('Cena de empresa', '2026-11-11')
+    const before = await spend('Cena japonesa', '2026-11-05')
+    const [first] = await app.finance.transactions.suggestRefunds({
+      amount: 1700,
+      date: '2026-11-08',
+      concept: 'Bizum cena',
+    })
+    expect(first?.expense.id).toBe(before.id)
+  })
+})

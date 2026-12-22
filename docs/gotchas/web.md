@@ -572,7 +572,7 @@
 ### Finanzas: una sola cola y un solo prefijo de caché
 
 - **Síntoma:** un saldo que «salta» atrás un instante tras apuntar un movimiento, o un cambio de otro dispositivo que no se ve en el resumen.
-- **Causa:** saldos, listas del mes y últimos movimientos dependen unos de otros. Por eso todas las escrituras de Finanzas van por la misma
+- **Causa:** saldos, listas del mes, plan y devoluciones dependen unos de otros. Por eso todas las escrituras de Finanzas van por la misma
   cola (`serial('finance')`, `lib/finance-actions.ts`) y todas las consultas cuelgan de `['finance', …]` (`lib/finance-queries.ts`).
 - **Solución:** una acción nueva de Finanzas usa `run` (la cola) y `settleFinance`; una consulta nueva cuelga de `['finance', …]`. El tiempo
   real refresca ese prefijo entero (`scope` `finance`) y espera a que se vacíe la cola. Lo optimista (`cacheTransaction`, `cacheBalances`)
