@@ -147,20 +147,20 @@ function SubscriptionForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <TextField
-        label={t('name')}
-        value={name}
-        maxLength={80}
-        onChange={(e) => {
-          setName(e.target.value)
-          setError(undefined)
-        }}
-        placeholder="Spotify"
-        error={error}
-        autoComplete="off"
-        autoFocus
-      />
       <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          label={t('name')}
+          value={name}
+          maxLength={80}
+          onChange={(e) => {
+            setName(e.target.value)
+            setError(undefined)
+          }}
+          placeholder="Spotify"
+          error={error}
+          autoComplete="off"
+          autoFocus
+        />
         <AmountField
           locale={intlLocale()}
           label={t('subs.amount')}
@@ -171,7 +171,8 @@ function SubscriptionForm({
           }}
           placeholder={formatAmount(0, intlLocale())}
         />
-        <div className="flex flex-col gap-1.5">
+        {/* Fila propia: las cuatro frecuencias no caben en media columna. */}
+        <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
           <span className="text-xs font-medium text-fg-muted">{t('subs.every')}</span>
           <SegmentedControl
             aria-label={t('subs.frequency')}
