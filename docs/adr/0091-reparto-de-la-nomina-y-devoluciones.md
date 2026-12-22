@@ -1,10 +1,10 @@
 # ADR-0091: Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (22 de diciembre de 2026, por Alex, en la PR [#181](https://github.com/lopezz-dev/muninn/pull/181))
 - **Fecha:** 2026-12-22
 - **Área:** core, db, mcp, ui
-- **Reemplaza a:** en parte a [ADR-0039](0039-panel-mensual-y-tasa-de-ahorro.md) (la **tasa de ahorro** y el gasto por categoría), si se
-  acepta. El resto del ADR-0039 y todo el [ADR-0089](0089-ahorro-inversion-y-libre-como-variacion-neta.md) siguen vigentes
+- **Reemplaza a:** en parte a [ADR-0039](0039-panel-mensual-y-tasa-de-ahorro.md) (la **tasa de ahorro** y el gasto por categoría).
+  El resto del ADR-0039 y todo el [ADR-0089](0089-ahorro-inversion-y-libre-como-variacion-neta.md) siguen vigentes
 - **Relacionado:** [ADR-0037](0037-modelo-de-datos-de-finanzas.md), [ADR-0018](0018-dinero-en-centimos.md),
   [ADR-0034](0034-escribir-sin-conexion.md), tarea «Finanzas: reparto de la nómina en porcentajes, plantillas y devoluciones»
 

@@ -55,7 +55,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0035](0035-repos-de-github-desde-la-funcion.md) — El selector de repos pide la lista a la Edge Function `github`, con la sesión del dueño
 - [ADR-0037](0037-modelo-de-datos-de-finanzas.md) — Finanzas: cuentas, categorías y movimientos, con el saldo derivado *(lo que vale una cuenta de inversión: ADR-0086; ahorro e inversión del panel: ADR-0089)*
 - [ADR-0038](0038-suscripciones-avisan-y-se-confirman.md) — Las suscripciones avisan antes del cobro y el movimiento lo confirma el usuario
-- [ADR-0039](0039-panel-mensual-y-tasa-de-ahorro.md) — Panel mensual calculado en el core, con la tasa de ahorro como lo que no gastas *(ahorro, inversión y libre: ADR-0089)*
+- [ADR-0039](0039-panel-mensual-y-tasa-de-ahorro.md) — Panel mensual calculado en el core, con la tasa de ahorro como lo que no gastas *(ahorro, inversión y libre: ADR-0089; tasa de ahorro y gasto por categoría: ADR-0091)*
 - [ADR-0041](0041-asistente-local-con-catalogo-unico.md) — Asistente con modelo local (Ollama) en la app, con un catálogo único de herramientas compartido con el MCP
 - [ADR-0042](0042-noticias-rss-con-descarga-en-servidor.md) — Noticias: fuentes RSS por usuario, descarga en una Edge Function con cron y resumen diario en local
 - [ADR-0043](0043-informe-de-la-manana-en-local.md) — Informe de la mañana generado en el ordenador y guardado como nota fijada
@@ -81,7 +81,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0085](0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md) — Divisas: tipos de cambio diarios del BCE en una tabla compartida, y dos divisas por instrumento (cotización y exposición)
 - [ADR-0086](0086-inversiones-libro-de-operaciones-y-cartera-derivada.md) — Inversiones: libro de operaciones con la cartera derivada, y la cuenta de inversión vale lo que vale su cartera
 - [ADR-0089](0089-ahorro-inversion-y-libre-como-variacion-neta.md) — Ahorro, inversión y libre como la variación neta de sus cuentas en el mes
-- [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto *(propuesto)*
+- [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto
 
 ### db
 - [ADR-0003](0003-stores-intercambiables-supabase.md) — Stores intercambiables, con Supabase como backend inicial
@@ -111,7 +111,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0083](0083-notas-en-arbol-con-un-espacio-por-proyecto.md) — Notas en árbol (páginas con hijas, carpetas incluidas) y un espacio por proyecto
 - [ADR-0085](0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md) — Divisas: tipos de cambio diarios del BCE en una tabla compartida, y dos divisas por instrumento (cotización y exposición)
 - [ADR-0086](0086-inversiones-libro-de-operaciones-y-cartera-derivada.md) — Inversiones: libro de operaciones con la cartera derivada, y la cuenta de inversión vale lo que vale su cartera
-- [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto *(propuesto)*
+- [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto
 
 ### mcp
 - [ADR-0009](0009-mcp-stdio-sin-borrados.md) — MCP por stdio, sin borrados definitivos y con resolución por nombre
@@ -126,7 +126,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0083](0083-notas-en-arbol-con-un-espacio-por-proyecto.md) — Notas en árbol (páginas con hijas, carpetas incluidas) y un espacio por proyecto
 - [ADR-0085](0085-divisas-tipos-del-bce-y-exposicion-por-instrumento.md) — Divisas: tipos de cambio diarios del BCE en una tabla compartida, y dos divisas por instrumento (cotización y exposición)
 - [ADR-0086](0086-inversiones-libro-de-operaciones-y-cartera-derivada.md) — Inversiones: libro de operaciones con la cartera derivada, y la cuenta de inversión vale lo que vale su cartera
-- [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto *(propuesto)*
+- [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto
 
 ### ui
 - [ADR-0014](0014-tokens-y-tailwind-v4.md) — Tokens en TypeScript → variables CSS, con Tailwind v4 como capa de utilidades *(valores de los radios: ADR-0087)*
@@ -136,7 +136,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0018](0018-dinero-en-centimos.md) — El dinero se maneja en céntimos enteros
 - [ADR-0019](0019-feedback-con-notificaciones.md) — Toda acción da feedback: notificaciones en píldora con «Deshacer»
 - [ADR-0021](0021-shell-de-la-app.md) — Shell de la app: barra lateral en escritorio, dock con menisco en móvil y ⌘K *(reemplazado en parte por ADR-0054)*
-- [ADR-0039](0039-panel-mensual-y-tasa-de-ahorro.md) — Panel mensual calculado en el core, con la tasa de ahorro como lo que no gastas *(ahorro, inversión y libre: ADR-0089)*
+- [ADR-0039](0039-panel-mensual-y-tasa-de-ahorro.md) — Panel mensual calculado en el core, con la tasa de ahorro como lo que no gastas *(ahorro, inversión y libre: ADR-0089; tasa de ahorro y gasto por categoría: ADR-0091)*
 - [ADR-0048](0048-pantallas-a-todo-el-ancho-y-alto.md) — Las pantallas ocupan todo el ancho y, en escritorio, todo el alto
 - [ADR-0058](0058-iconos-generados-con-los-grosores-que-se-usan.md) — Iconos de Phosphor generados con solo los grosores que se usan
 - [ADR-0049](0049-calendario-propio-con-raton-nativo-en-tactil.md) — Fechas con un calendario propio con ratón y el selector nativo en táctil
@@ -149,7 +149,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0073](0073-menu-de-enlace-externo-en-tactil.md) — En táctil, un enlace que sale de Muninn abre antes un menú «Abrir enlace · Copiar enlace»
 - [ADR-0078](0078-editor-de-notas-en-sitio-con-tiptap.md) — Notas editadas en sitio con TipTap, guardando Markdown; en el teléfono, para leer y comentar
 - [ADR-0087](0087-estilo-nuevo-capsula-radios-y-margenes.md) — Estilo nuevo: barra de abajo en cápsula, radios más grandes por papel, superficies sin borde y cifra protagonista
-- [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto *(propuesto)*
+- [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto
 
 ### web
 - [ADR-0008](0008-tauri-escritorio-pwa-movil.md) — Tauri 2 para escritorio y PWA para móvil
