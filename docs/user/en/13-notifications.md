@@ -38,7 +38,7 @@ If you remove Muninn from your Home Screen, that iPhone stops getting notificati
   its **notice days**, for example "Spotify charges you tomorrow · €9.99". You choose the notice days for each subscription
   ([Finance](10-finance.md)); by default, 3. Tapping the notification opens **Finance › Subscriptions**, where you log the charge or skip it.
 - Each charge notifies you **only once**. Once you log it or skip it, the next charge will notify you when it's due.
-- Charges that are already overdue don't notify you on your phone: they stay in **Home › Upcoming charges** until you log them or skip them.
+- Charges that are already overdue don't notify you on your phone: they stay in **Upcoming charges** until you log them or skip them.
 
 ## Your devices
 

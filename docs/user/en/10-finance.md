@@ -124,7 +124,7 @@ When a charge is coming up, it shows up in **Upcoming charges**, on Home and in 
 ([Notifications](13-notifications.md)):
 
 - **Log** saves it as an expense (with a repeat icon in the list) and moves the subscription on to the next period.
-- **Skip** moves on to the next period without logging anything (you weren't charged that month).
+- **Skip** moves on to the next period without logging anything (you weren't charged that month). It's in Finance; Home only has **Log**.
 
 Both have **Undo**. **Muninn never logs a charge on its own**: it isn't connected to your bank and doesn't know whether you were actually charged,
 whether the price changed or whether you cancelled. If you don't open the app, the charge stays "overdue" until you log it or skip it.

@@ -82,16 +82,28 @@ como siempre.
 
 ## Inicio
 
-La primera pantalla te resume el día: arriba, la fecha y una línea con lo importante («Nada vence hoy · 4 en curso»),
-y una franja con cuatro cifras: **Para hoy**, **En curso**, **Vencidas** y **Hechas · 7 días**. Debajo, tus tareas vencidas,
-las de hoy y las que has completado hoy (si no hay ninguna, verás «Día despejado» y cuál es tu siguiente tarea); lo que
-tienes **en curso**; lo que vence en los **próximos días** y aún no has empezado (lo que ya está en curso no se repite);
-cada **proyecto** con su progreso («3 de 8») y una gráfica de los **últimos 7 días**. Con Finanzas activado, también ves
-los **Próximos cobros** de tus suscripciones. Marca la casilla de una
-tarea para completarla; púlsala de nuevo para reabrirla. Si algo no aplica, verás un mensaje en su sitio (por ejemplo,
-«Nada vence hoy ni está atrasado»), no un hueco.
+La primera pantalla te resume el día con **lo que usas**: cada módulo activo pone sus bloques, y lo que tengas desactivado no
+aparece. Está pensada para verse entera de un vistazo, sin bajar, en el teléfono y en el ordenador. En una pantalla más pequeña,
+o con la letra ampliada, sí tendrás que bajar un poco.
 
-Si aún no tienes proyectos o tareas, Inicio te lo dice y te ofrece crear el primero.
+| Módulo | Qué verás en Inicio |
+|---|---|
+| **Tareas y proyectos** | Tus tareas vencidas, las de hoy y las que has completado hoy; lo que tienes **en curso**; los **próximos días**; cada **proyecto** con su progreso y una gráfica de los **últimos 7 días** |
+| **Finanzas** | Los **próximos cobros**, qué parte te quedas de tu nómina **este mes** y los **últimos movimientos** |
+| **Notas** | Las fijadas y las últimas que has tocado |
+| **Noticias** | Los titulares más recientes |
+
+- Arriba, bajo el saludo, una línea con lo importante, y el botón **+** para crear lo del primer módulo que tengas activo: una
+  tarea, un movimiento o una nota.
+- **Si solo usas un módulo**, ocupa toda la pantalla. Con Finanzas, por ejemplo, ves también cómo va cada grupo de tu plan.
+- **Si usas varios**, las tareas van primero y lo demás se resume. En el teléfono se queda lo principal; los proyectos, los
+  próximos días o los últimos movimientos los tienes en su sección.
+- Cada bloque enseña lo más urgente. Si hay más, te lo dice («Ver las 7») y te lleva a su sección.
+- Marca la casilla de una tarea para completarla; púlsala de nuevo para reabrirla. Con **Apuntar** guardas un cobro. Para
+  saltarlo, pulsa su nombre y hazlo desde **Suscripciones**.
+
+Si aún no tienes proyectos, tareas o cuentas, Inicio te lo dice y te ofrece crear lo primero. Y si no tienes ningún módulo de estos
+activo, te lleva a elegirlos. De momento no se puede cambiar el orden de los bloques ni ocultarlos por separado.
 
 ## Documentación
 

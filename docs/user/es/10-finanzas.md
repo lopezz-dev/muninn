@@ -123,7 +123,7 @@ Cuando se acerca un cobro, sale en **Próximos cobros**, en Inicio y en Finanzas
 ([Notificaciones](13-notificaciones.md)):
 
 - **Apuntar** lo guarda como gasto (con un icono de repetición en la lista) y pasa la suscripción al siguiente periodo.
-- **Saltar** pasa al siguiente periodo sin apuntar nada (ese mes no te cobraron).
+- **Saltar** pasa al siguiente periodo sin apuntar nada (ese mes no te cobraron). Está en Finanzas; en Inicio solo sale **Apuntar**.
 
 Los dos tienen **Deshacer**. **Muninn nunca apunta un cobro solo**: no está conectado a tu banco y no sabe si al final te lo cobraron,
 si cambió el precio o si cancelaste. Si no abres la app, el cobro se queda como «vencido» hasta que lo apuntes o lo saltes.

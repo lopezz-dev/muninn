@@ -149,7 +149,7 @@ function AppFrame() {
 const homeRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/',
-  component: screen(() => import('./screens/Inicio'), 'Inicio', ['home', 'finance', 'task']),
+  component: screen(() => import('./screens/Inicio'), 'Inicio', ['home', 'task']),
 })
 
 const projectsRoute = createRoute({

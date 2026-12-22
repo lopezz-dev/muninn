@@ -1,33 +1,60 @@
-import type { OverviewReport } from '@muninn/core'
-import {
-  Button,
-  Card,
-  CardHeader,
-  Checkbox,
-  ColorDot,
-  cn,
-  Icon,
-  IconButton,
-  icons,
-  Kbd,
-  ProgressBar,
-} from '@muninn/ui'
+import type { ModuleName } from '@muninn/core'
+import { Button, cn, Icon, IconButton, Kbd } from '@muninn/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { type ComponentType, lazy, type ReactNode, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState, Ghost, Page, useDocumentTitle } from '../components/Page'
-import { DueDate, PriorityFlag } from '../components/task-meta'
-import { currentLocale } from '../i18n'
-import { clock, weekdayShort } from '../lib/dates'
-import { useEnabledModules } from '../lib/modules'
+import { currentLocale, i18n } from '../i18n'
+import { accountsQuery, upcomingChargesQuery } from '../lib/finance-queries'
+import { MODULE_ORDER } from '../lib/modules'
 import { useAuth, useMuninn } from '../lib/muninn'
-import { checklistCountsQuery, overviewQuery } from '../lib/queries'
-import { completeTask, reopenTask } from '../lib/task-actions'
+import { overviewQuery, settingsQuery } from '../lib/queries'
+import { useIsDesktop, useMediaQuery } from '../lib/use-media'
 import { useShell } from '../shell/shell-context'
-import { UpcomingCharges } from './finanzas/UpcomingCharges'
+import {
+  type BlockId,
+  firstModule,
+  type HomeSize,
+  homeLayout,
+  type PlacedBlock,
+} from './inicio/layout'
+import { InProgress, MyTasks, Projects, Start, Upcoming, Week } from './inicio/Tasks'
 
-type Task = OverviewReport['dueToday'][number]
+/*
+ * Inicio (lienzo «Muninn — Inicio por módulos»; ADR-0092): cada módulo activo aporta sus bloques y la pantalla cabe
+ * entera, sin scroll. Los bloques que no son de `tasks` se cargan en diferido, con sus textos.
+ */
+
+type BlockProps = { block: PlacedBlock; size: HomeSize }
+
+const deferred = <P,>(ns: string, load: () => Promise<ComponentType<P>>) =>
+  lazy(() =>
+    Promise.all([load(), i18n.loadNamespaces(ns)]).then(([component]) => ({ default: component })),
+  )
+
+const finance = () => import('./inicio/Finance')
+const DEFERRED: Partial<Record<BlockId, ComponentType<BlockProps>>> = {
+  charges: deferred<BlockProps>('finance', () => finance().then((x) => x.Charges)),
+  month: deferred<BlockProps>('finance', () => finance().then((x) => x.Month)),
+  transactions: deferred<BlockProps>('finance', () => finance().then((x) => x.LastTransactions)),
+  notes: deferred<BlockProps>('notes', () => import('./inicio/Notes').then((x) => x.Notes)),
+  news: deferred<BlockProps>('news', () => import('./inicio/News').then((x) => x.News)),
+}
+const TASKS = {
+  tasks: MyTasks,
+  start: Start,
+  inProgress: InProgress,
+  upcoming: Upcoming,
+  projects: Projects,
+  week: Week,
+}
+const NewTransaction = deferred<{ open: boolean; onOpenChange: (open: boolean) => void }>(
+  'finance',
+  () => import('./inicio/NewTransaction').then((x) => x.NewTransaction),
+)
+
+const ALL: ReadonlySet<ModuleName> = new Set(MODULE_ORDER)
 
 /** El saludo según la hora: de madrugada y por la noche, el mismo. */
 const daypart = (h: number) =>
@@ -44,250 +71,119 @@ const longDate = (d: Date) =>
 /** «Alex» de «Alex López»; nada si el nombre es el correo o el de reserva (`lib/auth.ts`). */
 const firstName = (name: string) => (name.includes('@') || name === 'Tú' ? '' : name.split(' ')[0])
 
-function Stat({
-  label,
-  value,
-  total,
-  tone,
-}: {
-  label: string
-  value: number
-  total?: number
-  tone?: 'danger'
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5 px-3 py-3 md:px-4 md:py-3.5">
-      <span
-        className={cn(
-          'text-[22px] leading-none font-semibold tracking-tight tabular md:text-[26px]',
-          tone === 'danger' && value > 0 && 'text-danger',
-        )}
-      >
-        {value}
-        {total !== undefined && total > value ? (
-          <span className="text-sm font-medium text-fg-subtle md:text-md"> / {total}</span>
-        ) : null}
-      </span>
-      <span className="text-xs leading-tight font-medium text-pretty text-fg-subtle">{label}</span>
-    </div>
-  )
-}
-
-interface RowProps {
-  task: Task
-  color: string
-  today: string
-  progress?: { done: number; total: number }
-  /** Es una tarea ya hecha (de «Hechas hoy»): tachada, y la casilla la reabre. */
-  done?: boolean
-  pending: boolean
-  onToggle: (task: Task) => void
-}
-
-/** Fila de tarea: casilla para completar, título (enlace al detalle) y sus datos. */
-function TaskRow({ task, color, today, progress, done, pending, onToggle }: RowProps) {
-  const { t } = useTranslation('home')
-  const checked = done || pending
-  return (
-    <li className="flex items-center gap-3 border-t border-border-subtle px-4 py-2.5 first:border-t-0 hover:bg-surface-hover/60">
-      <Checkbox
-        checked={checked}
-        onCheckedChange={() => onToggle(task)}
-        aria-label={t(done ? 'row.reopen' : 'row.complete', { title: task.title })}
-        touch
-        size="lg"
-        className="md:size-4 md:rounded-xs"
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <Link
-          to="/projects/$projectId/tasks/$taskId"
-          params={{ projectId: task.projectId, taskId: task.id }}
-          // La fila se adapta al ancho de su tarjeta (`@container`), no al de la pantalla: en una tarjeta estrecha
-          // (teléfono, tablet o la columna de «En curso») el título ocupa hasta dos líneas y los datos van debajo.
-          className={cn(
-            'line-clamp-2 text-md @md:line-clamp-1 md:text-base',
-            checked ? 'text-fg-subtle line-through' : 'text-fg',
-          )}
-        >
-          {task.title}
-        </Link>
-        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-fg-subtle @md:hidden">
-          <span className="inline-flex items-center gap-1.5">
-            <ColorDot color={color} />
-            {task.projectName}
-          </span>
-          {task.dueDate && !done ? <DueDate due={task.dueDate} today={today} /> : null}
-          {progress?.total ? (
-            <span className="tabular">
-              {progress.done}/{progress.total}
-            </span>
-          ) : null}
-        </span>
-      </span>
-      <span className="hidden shrink-0 items-center gap-2.5 text-xs text-fg-subtle @md:flex">
-        <span className="inline-flex items-center gap-1.5">
-          <ColorDot color={color} />
-          {task.projectName}
-        </span>
-        {progress?.total ? (
-          <span className="tabular">
-            {progress.done}/{progress.total}
-          </span>
-        ) : null}
-        {done && task.completedAt ? (
-          <span>{t('row.doneAt', { time: clock(task.completedAt) })}</span>
-        ) : task.dueDate ? (
-          <DueDate due={task.dueDate} today={today} />
-        ) : null}
-      </span>
-      {done ? null : <PriorityFlag priority={task.priority} className="shrink-0" />}
-    </li>
-  )
-}
-
-/** «Mis tareas» sin nada para hoy: en vez de un hueco, qué viene después. */
-function Clear({ next, today }: { next?: Task; today: string }) {
-  const { t } = useTranslation('home')
-  return (
-    <div className="border-t border-border-subtle">
-      <div className="flex items-center gap-3.5 px-4 py-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success-soft text-success">
-          <Icon name="check" size={20} />
-        </span>
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-md font-semibold">{t('clear.title')}</span>
-          <span className="text-sm text-fg-muted">{t('clear.description')}</span>
-        </span>
-      </div>
-      {next ? (
-        <Link
-          to="/projects/$projectId/tasks/$taskId"
-          params={{ projectId: next.projectId, taskId: next.id }}
-          className="flex items-center gap-3 border-t border-border-subtle px-4 py-3 transition-colors hover:bg-surface-hover/60"
-        >
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex items-center gap-1.5 text-xs font-medium text-fg-subtle">
-              {t('clear.next')}
-              {next.dueDate ? (
-                <>
-                  {' · '}
-                  <DueDate due={next.dueDate} today={today} />
-                </>
-              ) : null}
-            </span>
-            <span className="text-md max-md:line-clamp-2 md:truncate md:text-base">
-              {next.title}
-            </span>
-          </span>
-          <icons.chevronRight aria-hidden="true" className="shrink-0 text-fg-faint" />
-        </Link>
-      ) : (
-        <p className="border-t border-border-subtle px-4 py-3 text-sm text-fg-muted">
-          {t('clear.noDates')}
-        </p>
-      )}
-    </div>
-  )
-}
-
 export function Inicio() {
-  const { t } = useTranslation(['home', 'common', 'finance'])
+  const { t } = useTranslation(['home', 'common'])
   const m = useMuninn()
   const qc = useQueryClient()
+  const navigate = useNavigate()
   const shell = useShell()
   const auth = useAuth()
-  const { data } = useQuery(overviewQuery(m))
-  const [pending, setPending] = useState<ReadonlySet<string>>(new Set())
+  const wide = useMediaQuery('(min-width: 1024px)')
+  const notPhone = useIsDesktop()
+  const size: HomeSize = wide ? 'desktop' : notPhone ? 'tablet' : 'phone'
 
-  const ids = data
-    ? [...data.overdue, ...data.dueToday, ...data.inProgress, ...data.upcoming].map(
-        (task) => task.id,
-      )
-    : []
-  const counts = useQuery(checklistCountsQuery(m, [...new Set(ids)].sort())).data ?? {}
-  const color = new Map(data?.projects.map((p) => [p.id, p.color]))
+  // Mientras no se sepa qué módulos hay, el esqueleto: enseñarlo todo sería un parpadeo de contenido ajeno.
+  const settings = useQuery(settingsQuery(m))
+  const modules: ReadonlySet<ModuleName> | null = settings.data
+    ? new Set(settings.data.enabledModules)
+    : settings.isError
+      ? ALL
+      : null
+  // Un módulo apagado tampoco pide sus datos.
+  const tasksOn = modules?.has('tasks') ?? false
+  const financeOn = modules?.has('finance') ?? false
+  const { data } = useQuery({ ...overviewQuery(m), enabled: tasksOn })
+  const charges = useQuery(upcomingChargesQuery(m, financeOn))
+  const [txDialog, setTxDialog] = useState({ open: false, loaded: false })
 
   const now = new Date()
-  const date = longDate(now)
   const name = auth.kind === 'user' ? firstName(auth.account.name) : ''
-  const today = data?.today ?? m.today()
-  const modules = useEnabledModules()
-  // Con Finanzas oculta no se pregunta por cobros (ADR-0028); mientras no se sepa, tampoco.
-  const financeOn = modules?.has('finance') ?? false
-  const projectCount = data?.projects.length ?? 0
   const part = daypart(now.getHours())
   const title = name ? t(`greetingNamed.${part}`, { name }) : t(`greeting.${part}`)
   useDocumentTitle(title)
-  const totalTasks = data?.projects.reduce((n, p) => n + p.open + p.done, 0) ?? 0
 
-  const toggle = async (task: Task, done: boolean) => {
-    setPending((s) => new Set(s).add(task.id))
-    await (done ? reopenTask(m, qc, task) : completeTask(m, qc, task))
-    setPending((s) => {
-      const next = new Set(s)
-      next.delete(task.id)
-      return next
-    })
+  const ready = modules && (!tasksOn || data) && (!financeOn || !charges.isPending)
+  const first = modules ? firstModule(modules) : null
+  const noProjects = data?.projects.length === 0
+  const layout = ready
+    ? homeLayout(
+        {
+          modules,
+          tasks: noProjects
+            ? 'noProjects'
+            : data?.projects.every((p) => p.open + p.done === 0)
+              ? 'noTasks'
+              : 'ready',
+          charges: Boolean(charges.data?.length),
+        },
+        size,
+      )
+    : null
+
+  const newTransaction = async () => {
+    // Sin cuentas no hay dónde apuntarlo: Finanzas explica cómo empezar.
+    const accounts = await qc.ensureQueryData(accountsQuery(m)).catch(() => [])
+    if (accounts.some((a) => !a.archivedAt)) setTxDialog({ open: true, loaded: true })
+    else void navigate({ to: '/finance' })
+  }
+  const newNote = async () => {
+    const { createNote } = await import('../lib/note-actions')
+    const note = await createNote(m, qc, {}, { onUndo: () => navigate({ to: '/', replace: true }) })
+    if (note) void navigate({ to: '/notes/$noteId', params: { noteId: note.id } })
   }
 
-  const rows = (list: Task[], done = false) =>
-    list.map((task) => (
-      <TaskRow
-        key={task.id}
-        task={task}
-        color={color.get(task.projectId) ?? 'gray'}
-        today={today}
-        progress={counts[task.id]}
-        done={done}
-        pending={pending.has(task.id)}
-        onToggle={(task) => toggle(task, done)}
-      />
-    ))
-
-  const todayTasks = data ? [...data.overdue, ...data.dueToday] : []
-  // Lo que ya está en curso sale en su tarjeta: en «Próximos días» no se repite.
-  const inProgressIds = new Set(data?.inProgress.map((task) => task.id))
-  const upcoming = data?.upcoming.filter((task) => !inProgressIds.has(task.id)) ?? []
-  const summary = data
-    ? [
-        data.overdue.length ? t('summary.overdue', { count: data.overdue.length }) : null,
+  // Lo que se crea y la frase del saludo salen del primer módulo activo.
+  let create: { label: string; run: () => void; key?: string } | null = null
+  let summary = ''
+  if (first === 'tasks' && data) {
+    create = noProjects
+      ? { label: t('shell.newProject', { ns: 'common' }), run: shell.openNewProject }
+      : { label: t('newTask'), run: () => shell.openNewTask(), key: 'N' }
+    if (!noProjects)
+      summary = [
         data.dueToday.length ? t('summary.dueToday', { count: data.dueToday.length }) : null,
+        data.overdue.length ? t('summary.overdue', { count: data.overdue.length }) : null,
         data.overdue.length || data.dueToday.length ? null : t('summary.nothingDue'),
-        data.inProgress.length ? t('summary.inProgress', { count: data.inProgress.length }) : null,
+        // En el teléfono la línea no da para más, y «En curso» ya tiene su bloque.
+        size !== 'phone' && data.inProgress.length
+          ? t('summary.inProgress', { count: data.inProgress.length })
+          : null,
       ]
         .filter(Boolean)
         .join(' · ')
-    : ''
-  const doneToday = data?.completedTodayTasks ?? []
-  const dueTodayDone = doneToday.filter((task) => task.dueDate === today).length
-  const week = data?.completedByDay ?? []
-  const weekTotal = week.reduce((n, d) => n + d.count, 0)
-  const weekMax = Math.max(1, ...week.map((d) => d.count))
+  } else if (first === 'finance') {
+    create = { label: t('newTransaction'), run: () => void newTransaction() }
+    if (charges.data)
+      summary = charges.data.length
+        ? t('summary.charges', { count: charges.data.length })
+        : t('summary.noCharges')
+  } else if (first === 'notes') {
+    create = { label: t('newNote'), run: () => void newNote() }
+  }
 
-  const newTask = (
-    <Button variant="primary" onClick={() => shell.openNewTask()}>
-      <Icon name="plus" />
-      {t('newTask')}
-      <Kbd className="border-accent-fg/30 text-accent-fg max-md:hidden">N</Kbd>
-    </Button>
-  )
-  const newProject = (
-    <Button variant="primary" onClick={shell.openNewProject}>
-      <Icon name="plus" />
-      {t('shell.newProject', { ns: 'common' })}
-    </Button>
-  )
+  const render = (block: PlacedBlock): ReactNode => {
+    const Deferred = DEFERRED[block.id]
+    if (Deferred)
+      return (
+        <Suspense fallback={<Ghost className="h-full min-h-32 opacity-40" />}>
+          <Deferred block={block} size={size} />
+        </Suspense>
+      )
+    const Tasks = TASKS[block.id as keyof typeof TASKS]
+    return data ? <Tasks data={data} block={block} size={size} /> : null
+  }
 
   return (
-    // lg: el panel mide la ventana; cada tarjeta lleva el scroll de su lista (ADR-0050).
-    <Page className="lg:min-h-0">
+    // lg: el panel mide la ventana (ADR-0050); si es muy baja, hace scroll `<main>` y no se corta nada. En el teléfono
+    // aprovecha parte del hueco que `<main>` deja sobre la barra.
+    <Page className="gap-3 max-md:-mb-6 md:gap-4 lg:min-h-0">
       <header className="flex items-start gap-3 md:items-end md:gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="text-xs font-semibold tracking-wider text-fg-subtle uppercase">{date}</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
-          {projectCount > 0 && summary ? (
-            <p className="text-base text-fg-muted">{summary}</p>
-          ) : null}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="text-xs font-semibold tracking-wider text-fg-subtle uppercase">
+            {longDate(now)}
+          </p>
+          <h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
+          {summary ? <p className="truncate text-base text-fg-muted">{summary}</p> : null}
         </div>
         <div className="flex shrink-0 gap-2 md:hidden">
           <IconButton
@@ -297,13 +193,15 @@ export function Inicio() {
             icon={<Icon name="search" size={20} />}
             onClick={() => shell.openPalette()}
           />
-          <IconButton
-            variant="primary"
-            size="lg"
-            aria-label={projectCount > 0 ? t('newTask') : t('shell.newProject', { ns: 'common' })}
-            icon={<Icon name="plus" size={20} />}
-            onClick={() => (projectCount > 0 ? shell.openNewTask() : shell.openNewProject())}
-          />
+          {create ? (
+            <IconButton
+              variant="primary"
+              size="lg"
+              aria-label={create.label}
+              icon={<Icon name="plus" size={20} />}
+              onClick={create.run}
+            />
+          ) : null}
         </div>
         <div className="hidden shrink-0 flex-wrap gap-2 md:flex">
           <Button asChild>
@@ -312,237 +210,71 @@ export function Inicio() {
               {t('askMuninn')}
             </Link>
           </Button>
-          {projectCount > 0 ? newTask : newProject}
+          {create ? (
+            <Button variant="primary" onClick={create.run}>
+              <Icon name="plus" />
+              {create.label}
+              {create.key ? (
+                <Kbd className="border-accent-fg/30 text-accent-fg">{create.key}</Kbd>
+              ) : null}
+            </Button>
+          ) : null}
         </div>
       </header>
 
-      {financeOn ? <UpcomingCharges today={today} /> : null}
-
-      {!data ? (
-        <div aria-hidden="true">
-          <Ghost className="h-[74px]" />
+      {!ready ? (
+        <div aria-hidden="true" className="flex flex-col gap-3">
+          <Ghost className="h-14 opacity-40" />
+          <Ghost className="h-56 opacity-40" />
         </div>
-      ) : projectCount === 0 ? (
-        <EmptyState
-          icon="projects"
-          title={t('empty.projectsTitle')}
-          actions={newProject}
-          preview={
-            <div className="grid grid-cols-3 gap-3 pb-6">
-              {[0.6, 0.85, 0.4].map((w) => (
-                <div key={w} className="flex flex-col gap-2 rounded-lg border border-border p-3">
-                  <Ghost className="h-2.5 w-1/2" />
-                  <Ghost className="h-1 w-full" />
-                  <div className="h-1 rounded-full bg-accent/40" style={{ width: `${w * 100}%` }} />
-                </div>
-              ))}
+      ) : layout ? (
+        <section
+          aria-label={t('summary.label')}
+          className={cn('grid gap-2.5 md:gap-3', size === 'desktop' && 'min-h-0 flex-1')}
+          style={{
+            gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
+            gridTemplateRows:
+              size !== 'desktop'
+                ? undefined
+                : layout.shortFirstRow
+                  ? 'auto minmax(240px, 1fr)'
+                  : `repeat(${layout.rows}, minmax(${layout.rows === 1 ? 320 : 164}px, 1fr))`,
+          }}
+        >
+          {layout.blocks.map((block) => (
+            <div
+              key={block.id}
+              className="min-h-0 min-w-0"
+              style={{ gridColumn: `span ${block.cols}`, gridRow: `span ${block.tall}` }}
+            >
+              {render(block)}
             </div>
+          ))}
+        </section>
+      ) : (
+        <EmptyState
+          icon="home"
+          title={t('empty.modulesTitle')}
+          actions={
+            <Button asChild variant="primary">
+              <Link to="/settings/$seccion" params={{ seccion: 'modules' }}>
+                {t('empty.modulesAction')}
+              </Link>
+            </Button>
           }
         >
-          {t('empty.projects')}
+          {t('empty.modules')}
         </EmptyState>
-      ) : (
-        <>
-          {/* Una sola franja: en el teléfono, cuatro tarjetas grandes con ceros se comían la pantalla. */}
-          <Card
-            aria-label={t('stats.label')}
-            className="grid shrink-0 grid-cols-4 divide-x divide-border-subtle"
-          >
-            <Stat
-              label={t('stats.dueToday')}
-              value={data.dueToday.length}
-              total={data.dueToday.length + dueTodayDone}
-            />
-            <Stat label={t('stats.inProgress')} value={data.inProgress.length} />
-            <Stat label={t('stats.overdue')} value={data.overdue.length} tone="danger" />
-            <Stat label={t('stats.doneWeek')} value={weekTotal} />
-          </Card>
-
-          {totalTasks === 0 ? (
-            <EmptyState
-              icon="check"
-              title={t('empty.tasksTitle')}
-              actions={newTask}
-              preview={
-                <div className="flex flex-col gap-2 pb-6">
-                  <Ghost className="h-9" />
-                  <Ghost className="h-9 w-4/5" />
-                </div>
-              }
-            >
-              {t('empty.tasks')}
-            </EmptyState>
-          ) : null}
-
-          {/*
-           * Una sola rejilla para los tres tamaños (ADR-0054): una columna en el teléfono, dos en tablet y tres en el
-           * ordenador. `grid-cols-1` no sobra: sin columnas explícitas, la pista implícita se estira hasta el ancho de
-           * un título largo y la pantalla se sale por la derecha. En el ordenador, «Próximos días» pasa al final de la
-           * segunda fila y cada lista hace scroll dentro de su tarjeta (ADR-0050).
-           */}
-          <section
-            className={cn(
-              'grid grid-cols-1 gap-3 md:grid-cols-2 lg:min-h-0 lg:flex-1 lg:grid-cols-3',
-              totalTasks === 0
-                ? 'lg:grid-rows-[minmax(180px,1fr)]'
-                : 'lg:grid-rows-[minmax(180px,1fr)_minmax(180px,1fr)]',
-            )}
-          >
-            {totalTasks === 0 ? null : (
-              <>
-                <Card className="@container flex min-w-0 flex-col md:col-span-2 lg:min-h-0">
-                  <CardHeader
-                    title={t('myTasks.title')}
-                    description={t('myTasks.description')}
-                    action={
-                      <Link to="/projects" className="text-sm text-accent hover:text-accent-hover">
-                        {t('myTasks.boards')}
-                      </Link>
-                    }
-                  />
-                  {todayTasks.length === 0 && doneToday.length === 0 ? (
-                    <Clear next={upcoming[0] ?? data.upcoming[0]} today={today} />
-                  ) : (
-                    <ul className="min-h-0 overflow-y-auto">
-                      {rows(todayTasks)}
-                      {rows(doneToday, true)}
-                    </ul>
-                  )}
-                </Card>
-
-                <Card className="@container flex min-w-0 flex-col lg:min-h-0">
-                  <CardHeader
-                    title={t('inProgress.title')}
-                    description={t('inProgress.description')}
-                  />
-                  {data.inProgress.length === 0 ? (
-                    <p className="border-t border-border-subtle px-4 py-6 text-center text-sm text-fg-muted">
-                      {t('inProgress.empty')}
-                    </p>
-                  ) : (
-                    <ul className="min-h-0 overflow-y-auto">{rows(data.inProgress)}</ul>
-                  )}
-                </Card>
-              </>
-            )}
-
-            <Card className="flex min-w-0 flex-col lg:order-last lg:min-h-0">
-              <CardHeader title={t('upcoming.title')} description={t('upcoming.description')} />
-              {upcoming.length === 0 ? (
-                <p className="border-t border-border-subtle px-4 py-6 text-center text-sm text-fg-muted">
-                  {data.upcoming.length ? t('upcoming.allInProgress') : t('upcoming.empty')}
-                </p>
-              ) : (
-                <ul className="min-h-0 overflow-y-auto">
-                  {upcoming.slice(0, 6).map((task) => (
-                    <li
-                      key={task.id}
-                      className="flex items-center gap-2.5 border-t border-border-subtle px-4 py-3 first:border-t-0 md:py-2.5"
-                    >
-                      <ColorDot color={color.get(task.projectId) ?? 'gray'} />
-                      <Link
-                        to="/projects/$projectId/tasks/$taskId"
-                        params={{ projectId: task.projectId, taskId: task.id }}
-                        className="min-w-0 flex-1 text-md max-md:line-clamp-2 md:truncate md:text-sm"
-                      >
-                        {task.title}
-                      </Link>
-                      {task.dueDate ? (
-                        <DueDate due={task.dueDate} today={today} className="shrink-0 text-xs" />
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-
-            <Card className="flex min-w-0 flex-col gap-3.5 overflow-y-auto p-4 lg:min-h-0">
-              <div className="flex items-center">
-                <h2 className="text-md font-semibold">{t('projects.title')}</h2>
-                <Link
-                  to="/projects"
-                  className="ml-auto text-sm text-accent hover:text-accent-hover"
-                >
-                  {t('projects.all')}
-                </Link>
-              </div>
-              {data.projects.map((p) => {
-                const total = p.open + p.done
-                return (
-                  <Link
-                    key={p.id}
-                    to="/projects/$projectId"
-                    params={{ projectId: p.id }}
-                    className="flex flex-col gap-1.5 rounded-sm"
-                  >
-                    <span className="flex items-center gap-2 text-md md:text-sm">
-                      <ColorDot color={p.color} />
-                      <span className="truncate">{p.name}</span>
-                      <span className="ml-auto shrink-0 text-xs text-fg-subtle tabular">
-                        {total
-                          ? t('projects.progress', { done: p.done, total })
-                          : t('projects.noTasks')}
-                      </span>
-                    </span>
-                    <ProgressBar
-                      value={total ? p.done / total : 0}
-                      color={p.color}
-                      label={t('projects.progressLabel', { name: p.name })}
-                    />
-                  </Link>
-                )
-              })}
-            </Card>
-
-            <Card className="flex min-w-0 flex-col gap-3 p-4">
-              <div className="flex items-baseline gap-2">
-                <h2 className="text-md font-semibold">{t('week.title')}</h2>
-                <span className="ml-auto text-xs text-fg-subtle">
-                  {t('week.done', { count: weekTotal })}
-                </span>
-              </div>
-              <div
-                role="img"
-                aria-label={t('week.chart', {
-                  days: week.map((d) => `${weekdayShort(d.date)} ${d.count}`).join(', '),
-                })}
-                className="grid min-h-[96px] flex-1 grid-cols-7 items-end gap-2 md:min-h-[130px]"
-              >
-                {week.map((d, i) => {
-                  const isToday = i === week.length - 1
-                  return (
-                    <div
-                      key={d.date}
-                      className="flex h-full flex-col items-center justify-end gap-1.5"
-                    >
-                      <span className="text-2xs text-fg-subtle tabular">{d.count || ''}</span>
-                      {/* Las barras crecen con la tarjeta: alto en % del hueco libre, mínimo 4 px. */}
-                      <div className="flex min-h-[52px] w-full flex-1 items-end md:min-h-[84px]">
-                        <div
-                          title={t('week.bar', { count: d.count })}
-                          className={cn(
-                            'min-h-1 w-full rounded-xs',
-                            isToday ? 'bg-accent' : 'bg-border-strong',
-                          )}
-                          style={{ height: `${(d.count / weekMax) * 100}%` }}
-                        />
-                      </div>
-                      <span
-                        className={cn(
-                          'text-[11.5px]',
-                          isToday ? 'font-semibold text-fg' : 'text-fg-subtle',
-                        )}
-                      >
-                        {isToday ? t('dates.today', { ns: 'common' }) : weekdayShort(d.date)}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            </Card>
-          </section>
-        </>
       )}
+
+      {txDialog.loaded ? (
+        <Suspense fallback={null}>
+          <NewTransaction
+            open={txDialog.open}
+            onOpenChange={(open: boolean) => setTxDialog((d) => ({ ...d, open }))}
+          />
+        </Suspense>
+      ) : null}
     </Page>
   )
 }
