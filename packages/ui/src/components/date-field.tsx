@@ -1,4 +1,3 @@
-import { Popover } from 'radix-ui'
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -13,6 +12,7 @@ import { icons } from '../icons'
 import { useUiLocale } from '../locale'
 import { Button, IconButton } from './button'
 import { Field, type FieldChrome, fieldBox } from './forms'
+import { Popover, PopoverContent, PopoverTrigger } from './popover'
 
 // Módulo propio (no en forms.tsx): así Popover solo viaja en los chunks que piden fechas o meses.
 
@@ -165,7 +165,7 @@ export function Calendar({
   }
 
   return (
-    <div className="flex w-[252px] flex-col gap-2">
+    <div className="flex w-[252px] flex-col gap-2 max-md:w-full max-md:px-2">
       <div className="flex items-center gap-1">
         <span id={labelId} aria-live="polite" className="flex-1 pl-1.5 text-sm font-semibold">
           {capital(f.month.format(utc(first)))}
@@ -174,12 +174,14 @@ export function Calendar({
           aria-label={labels.prevMonth}
           icon={<icons.chevronLeft size={14} />}
           size="sm"
+          className="max-md:size-11"
           onClick={() => setActive(addMonths(active, -1))}
         />
         <IconButton
           aria-label={labels.nextMonth}
           icon={<icons.chevronRight size={14} />}
           size="sm"
+          className="max-md:size-11"
           onClick={() => setActive(addMonths(active, 1))}
         />
       </div>
@@ -221,7 +223,7 @@ export function Calendar({
                       onClick={() => onSelect(day)}
                       onFocus={() => setActive(day)}
                       className={cn(
-                        'relative mx-auto grid size-8 cursor-pointer place-items-center rounded-md text-sm tabular outline-none transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-accent',
+                        'relative mx-auto grid size-8 max-md:size-11 cursor-pointer place-items-center rounded-md text-sm tabular outline-none transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-accent',
                         isSelected
                           ? 'bg-accent font-semibold text-accent-fg'
                           : cn(
@@ -248,11 +250,21 @@ export function Calendar({
       </table>
 
       <div className="flex items-center justify-between border-t border-border-subtle pt-2">
-        <Button size="sm" variant="ghost" onClick={() => onSelect(today)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="max-md:h-11 max-md:text-base"
+          onClick={() => onSelect(today)}
+        >
           {labels.today}
         </Button>
         {onClear && selected ? (
-          <Button size="sm" variant="ghost" onClick={onClear}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="max-md:h-11 max-md:text-base"
+            onClick={onClear}
+          >
             {labels.clearDate}
           </Button>
         ) : null}
@@ -287,32 +299,25 @@ export function DatePicker({
     setOpen(false)
   }
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>{children}</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align={align}
-          sideOffset={6}
-          collisionPadding={12}
-          // El calendario enfoca su día activo: Radix no debe mover el foco antes.
-          onOpenAutoFocus={(e) => e.preventDefault()}
-          className={popoverBox}
-        >
-          <Calendar
-            value={value}
-            onSelect={pick}
-            today={today}
-            onClear={clearable ? () => pick('') : undefined}
-            autoFocus
-          />
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>{children}</PopoverTrigger>
+      <PopoverContent
+        align={align}
+        // El calendario enfoca su día activo: Radix no debe mover el foco antes.
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        className="p-2.5"
+      >
+        <Calendar
+          value={value}
+          onSelect={pick}
+          today={today}
+          onClear={clearable ? () => pick('') : undefined}
+          autoFocus
+        />
+      </PopoverContent>
+    </Popover>
   )
 }
-
-const popoverBox =
-  'glass-floating z-50 origin-(--radix-popover-content-transform-origin) rounded-md border border-border-strong p-2.5 shadow-popover outline-none data-[state=open]:animate-pop-in'
 
 /** Mes `AAAA-MM` desplazado `n` meses. */
 const shiftYm = (ym: string, n: number) => addMonths(`${ym}-01`, n).slice(0, 7)
@@ -373,12 +378,13 @@ export function MonthCalendar({
   }
 
   return (
-    <div className="flex w-[252px] flex-col gap-2">
+    <div className="flex w-[252px] flex-col gap-2 max-md:w-full max-md:px-2">
       <div className="flex items-center gap-1">
         <IconButton
           aria-label={labels.prevYear}
           icon={<icons.chevronLeft size={14} />}
           size="sm"
+          className="max-md:size-11"
           onClick={() => setActive(shiftYm(active, -12))}
         />
         <span
@@ -392,6 +398,7 @@ export function MonthCalendar({
           aria-label={labels.nextYear}
           icon={<icons.chevronRight size={14} />}
           size="sm"
+          className="max-md:size-11"
           onClick={() => setActive(shiftYm(active, 12))}
         />
       </div>
@@ -418,7 +425,7 @@ export function MonthCalendar({
               onClick={() => onSelect(ym)}
               onFocus={() => setActive(ym)}
               className={cn(
-                'relative grid h-10 cursor-pointer place-items-center rounded-md text-sm capitalize outline-none transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-accent',
+                'relative grid h-10 max-md:h-12 cursor-pointer place-items-center rounded-md text-sm capitalize outline-none transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-accent',
                 isSelected
                   ? 'bg-accent font-semibold text-accent-fg'
                   : cn('text-fg hover:bg-surface-hover', isCurrent && 'font-semibold text-accent'),
@@ -437,7 +444,12 @@ export function MonthCalendar({
       </fieldset>
 
       <div className="flex items-center border-t border-border-subtle pt-2">
-        <Button size="sm" variant="ghost" onClick={() => onSelect(current)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="max-md:h-11 max-md:text-base"
+          onClick={() => onSelect(current)}
+        >
           {labels.thisMonth}
         </Button>
       </div>
@@ -465,28 +477,20 @@ export function MonthPicker({
 }: MonthPickerProps) {
   const [open, setOpen] = useState(false)
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>{children}</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align={align}
-          sideOffset={6}
-          collisionPadding={12}
-          onOpenAutoFocus={(e) => e.preventDefault()}
-          className={popoverBox}
-        >
-          <MonthCalendar
-            value={value}
-            current={current}
-            onSelect={(ym) => {
-              onChange(ym)
-              setOpen(false)
-            }}
-            autoFocus
-          />
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>{children}</PopoverTrigger>
+      <PopoverContent align={align} onOpenAutoFocus={(e) => e.preventDefault()} className="p-2.5">
+        <MonthCalendar
+          value={value}
+          current={current}
+          onSelect={(ym) => {
+            onChange(ym)
+            setOpen(false)
+          }}
+          autoFocus
+        />
+      </PopoverContent>
+    </Popover>
   )
 }
 

@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../cn'
 import { icons } from '../icons'
 import { Kbd } from './display'
+import { FloatingSheetBody, floatingSheet, floatingSheetClass } from './floating-sheet'
 
 // Módulo propio (no en overlays.tsx): así DropdownMenu solo viaja en los chunks que usan menús.
 
@@ -10,12 +11,18 @@ export const Menu = DropdownMenu.Root
 export const MenuTrigger = DropdownMenu.Trigger
 export const MenuSub = DropdownMenu.Sub
 
+/** Junto a su botón; en el teléfono, hoja inferior (ADR-0093). */
 export function MenuContent({
   className,
   sideOffset = 6,
   align = 'end',
+  title,
+  children,
   ...props
-}: ComponentProps<typeof DropdownMenu.Content>) {
+}: Omit<ComponentProps<typeof DropdownMenu.Content>, 'title'> & {
+  /** Qué se elige, a la vista en la hoja del teléfono. */
+  title?: string
+}) {
   return (
     <DropdownMenu.Portal>
       <DropdownMenu.Content
@@ -23,10 +30,14 @@ export function MenuContent({
         align={align}
         className={cn(
           'glass-floating z-50 min-w-[200px] rounded-md border border-border-strong p-1 shadow-popover outline-none data-[state=open]:animate-pop-in',
+          floatingSheetClass,
           className,
         )}
+        {...floatingSheet}
         {...props}
-      />
+      >
+        <FloatingSheetBody title={title}>{children}</FloatingSheetBody>
+      </DropdownMenu.Content>
     </DropdownMenu.Portal>
   )
 }
@@ -42,7 +53,7 @@ export function MenuItem({ icon, shortcut, danger, className, children, ...props
   return (
     <DropdownMenu.Item
       className={cn(
-        'flex h-8 cursor-pointer select-none items-center gap-2.5 rounded-sm px-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-hover',
+        'flex h-8 max-md:h-12 max-md:gap-3.5 max-md:px-3 max-md:text-md cursor-pointer select-none items-center gap-2.5 rounded-sm px-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-hover',
         danger ? 'text-danger' : 'text-fg',
         className,
       )}
@@ -68,7 +79,7 @@ export function MenuSubTrigger({
   return (
     <DropdownMenu.SubTrigger
       className={cn(
-        'flex h-8 cursor-pointer select-none items-center gap-2.5 rounded-sm px-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-hover data-[state=open]:bg-surface-hover',
+        'flex h-8 max-md:h-12 max-md:gap-3.5 max-md:px-3 max-md:text-md cursor-pointer select-none items-center gap-2.5 rounded-sm px-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-hover data-[state=open]:bg-surface-hover',
         danger ? 'text-danger' : 'text-fg',
         className,
       )}
@@ -86,18 +97,27 @@ export function MenuSubTrigger({
 export function MenuSubContent({
   className,
   sideOffset = 6,
+  title,
+  children,
   ...props
-}: ComponentProps<typeof DropdownMenu.SubContent>) {
+}: Omit<ComponentProps<typeof DropdownMenu.SubContent>, 'title'> & {
+  /** El texto de quien lo abre: en el teléfono la hoja lo tapa. */
+  title?: string
+}) {
   return (
     <DropdownMenu.Portal>
       <DropdownMenu.SubContent
         sideOffset={sideOffset}
         className={cn(
           'glass-floating z-50 min-w-[180px] rounded-md border border-border-strong p-1 shadow-popover outline-none data-[state=open]:animate-pop-in',
+          floatingSheetClass,
           className,
         )}
+        {...floatingSheet}
         {...props}
-      />
+      >
+        <FloatingSheetBody title={title}>{children}</FloatingSheetBody>
+      </DropdownMenu.SubContent>
     </DropdownMenu.Portal>
   )
 }

@@ -59,6 +59,9 @@ botón «Ir a Módulos»), se abre la hoja ya en ese ajuste, encima de lo que es
 Todas las hojas que suben desde abajo (un movimiento nuevo, los filtros, cambiar una fecha…) se cierran igual: arrastra la
 rayita de arriba hacia abajo, toca fuera o pulsa la **X**. Si la sueltas antes de bajarla lo bastante, vuelve a su sitio.
 
+En el móvil también suben desde abajo los menús **⋯** y las listas para elegir (una categoría, la prioridad, el mes…). No tienen **X**:
+elige una opción, toca fuera o arrastra la rayita. Las fechas se eligen con el calendario de tu teléfono.
+
 ### Elegir las pestañas de abajo
 
 En **Ajustes › Barra de abajo** (en la hoja de tu cuenta) eliges qué pestañas quieres y en qué orden:
