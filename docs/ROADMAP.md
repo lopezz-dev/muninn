@@ -491,7 +491,7 @@ Inglés por defecto y español con prefijo `/es`, i18next y rutas en inglés (AD
 - Centro de notificaciones persistente (campana con historial: agentes, GitHub, cobros) además de las píldoras efímeras
 - Widgets personalizables por pestaña (qué se ve y en qué orden), ocupando todo el espacio disponible.
   Primer paso, sin configurar nada: Inicio según los módulos activos ([ADR-0092](adr/0092-inicio-por-bloques-segun-los-modulos.md),
-  propuesto; [lienzo «Muninn — Inicio por módulos»](https://claude.ai/artifact/VuTPSckGKA2Q2B7BC8zw1Z))
+  hecho; [lienzo «Muninn — Inicio por módulos»](https://claude.ai/artifact/VuTPSckGKA2Q2B7BC8zw1Z))
 - Logo definitivo (lo diseña Alex; el actual es provisional). Al cambiarlo, regenerar el favicon y los iconos de la web
   (`pnpm --filter @muninn/web icons` y la imagen social), los de escritorio (`pnpm --filter @muninn/desktop icons`) y el del
   conector MCP (`packages/mcp/src/icon.ts`)

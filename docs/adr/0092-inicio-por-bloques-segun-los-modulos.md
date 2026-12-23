@@ -1,6 +1,6 @@
 # ADR-0092: Inicio se compone de bloques, y cada módulo activo aporta los suyos
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-22
 - **Área:** web
 - **Reemplaza a:** en parte a [ADR-0028](0028-modulos-activables-solo-en-la-interfaz.md) (solo la consecuencia «Inicio, con `tasks` desactivado, es
@@ -54,8 +54,7 @@ Vale para Inicio y para cualquier panel de resumen que se haga o se rehaga; las 
   celdas.
 - **La franja de cifras desaparece:** lo de hoy y lo vencido ya lo dice la frase bajo el saludo.
 - **«Saltar» un cobro** pasa al detalle de la suscripción; en Inicio queda «Apuntar», que es lo habitual.
-- **Con un solo módulo, sus bloques llenan la pantalla; con varios, `finance` y `notes` se resumen** para que las tareas sigan siendo lo
-  primero: «Este mes» se queda en la cifra y su barra, y Últimos movimientos no sale. Es la misma pieza con dos tamaños.
+- **El primer módulo activo sale en grande y los demás se resumen.** Con tareas y finanzas, las tareas siguen siendo lo primero: «Este mes» se queda en la cifra y su barra, y Últimos movimientos no sale. Sin tareas, manda Finanzas. Es la misma pieza con dos tamaños.
 - **El botón principal crea en el primer módulo activo con acción**, en ese mismo orden. Con varios, el resto sigue a un toque en su
   sección. Sin ninguno, no hay botón de crear.
 - **La frase bajo el saludo** también sale de ese primer módulo: «2 tareas para hoy» o «2 cobros en los próximos días».
@@ -65,7 +64,7 @@ Vale para Inicio y para cualquier panel de resumen que se haga o se rehaga; las 
   parpadeo de contenido ajeno. El resto del shell sigue como dice el ADR-0028.
 - **Las cifras son las de su pantalla.** «Este mes» sale del informe del mes de `m.finance` ([ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md));
   Inicio no calcula nada propio.
-- El código se parte en `screens/inicio/`, un fichero por módulo. Los bloques que no son de `tasks` se cargan en diferido.
+- El código se parte en `screens/inicio/`, un fichero por módulo; qué bloques salen y con cuántas filas lo decide `layout.ts`, lógica pura con tests. Los bloques que no son de `tasks` se cargan en diferido.
 
 ## Alternativas consideradas
 

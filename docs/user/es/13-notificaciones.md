@@ -38,7 +38,7 @@ Si borras Muninn de la pantalla de inicio, ese iPhone deja de recibir avisos y d
   sus **días de aviso**, por ejemplo «Mañana te cobran Spotify · 9,99 €». Los días de aviso se eligen en cada suscripción
   ([Finanzas](10-finanzas.md)); por defecto, 3. Al tocar el aviso se abre **Finanzas › Suscripciones**, donde lo apuntas o lo saltas.
 - Cada cobro avisa **una sola vez**. Cuando lo apuntas o lo saltas, el siguiente cobro volverá a avisar cuando toque.
-- Los cobros ya vencidos no avisan por el móvil: siguen en **Inicio › Próximos cobros** hasta que los apuntes o los saltes.
+- Los cobros ya vencidos no avisan por el móvil: siguen en **Próximos cobros** hasta que los apuntes o los saltes.
 
 ## Tus dispositivos
 
