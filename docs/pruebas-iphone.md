@@ -51,7 +51,7 @@ proyecto de Muninn con la etiqueta `iphone`.
 | Ajustes › Módulos: desactivar Finanzas | Quedan 3 pestañas que se reparten el ancho |
 | Tocar tu foto (abajo a la derecha) | Sube la hoja «Tu cuenta»; se cierra tocando fuera, arrastrando el asa hacia abajo o con la X, y sigues en la misma pantalla |
 | Hoja › Barra de abajo: quitar, añadir (Buscar) y mover pestañas | La barra cambia al momento; «Deshacer» la deja como estaba; en otro dispositivo con la misma cuenta sale igual |
-| Cerrar la app del todo y abrirla en Inicio (con pocos datos) | La barra está pegada abajo desde el primer momento, sin hueco debajo |
+| Cerrar la app del todo y abrirla en Inicio (con pocos datos) | La barra sale **entera** desde el primer momento y sin una franja vacía grande debajo |
 | Con la app abierta un rato, cambiar de sección, salir a la pantalla de inicio y volver | La barra sigue entera por encima de la barra de gestos: nunca se corta por abajo |
 | Inicio con títulos de tarea largos | Nada se sale por la derecha; los títulos ocupan hasta dos líneas |
 | iPad en vertical y en horizontal | En vertical, raíl de iconos con tooltips; en horizontal, la barra lateral completa |
@@ -59,6 +59,7 @@ proyecto de Muninn con la etiqueta `iphone`.
 | Hoja «Tu cuenta» › una sección de Ajustes | Se abre dentro de la hoja y «‹ Tu cuenta» vuelve a la lista; el contenido hace scroll sin mover la pantalla de detrás |
 | Abrir un enlace a `/settings/notifications` (pegado en Safari, o desde la app instalada) | Se abre Inicio con la hoja ya en Notificaciones |
 | Finanzas › Movimientos: el botón de filtro | Se abre una hoja con tipo, categorías y cuenta; la búsqueda y el botón caben en una línea |
+| En esa hoja, los botones de abajo | Quedan por encima de la barra de gestos y alineados con el título y las opciones |
 | Finanzas › «Movimiento» y el filtro: arrastrar la rayita de la hoja hacia abajo | La hoja se cierra al soltar; si la sueltas antes, vuelve a su sitio (antes solo cerraba la X) |
 
 ## 5. Sin conexión y tiempo real

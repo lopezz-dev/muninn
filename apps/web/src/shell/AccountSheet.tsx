@@ -315,7 +315,7 @@ export function AccountSheet() {
         <div
           key={stack.join('/')}
           ref={(el) => el?.parentElement?.scrollTo(0, 0)}
-          className="animate-fade-in pb-[env(safe-area-inset-bottom)]"
+          className="animate-fade-in"
         >
           {section ? <SectionView section={section} /> : <Root />}
         </div>

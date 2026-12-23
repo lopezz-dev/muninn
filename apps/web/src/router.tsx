@@ -42,7 +42,12 @@ const rootRoute = createRootRoute({
     return { auth: await getAuth() }
   },
   component: Outlet,
-  notFoundComponent: NotFound,
+  // Fuera del shell no hay quien ponga los márgenes.
+  notFoundComponent: () => (
+    <div className="flex min-h-dvh px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-8 md:px-10">
+      <NotFound />
+    </div>
+  ),
 })
 
 type Namespace = (typeof NAMESPACES)[number]

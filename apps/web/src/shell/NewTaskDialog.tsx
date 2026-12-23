@@ -199,7 +199,7 @@ export function NewTaskDialog({
       ) : (
         // En el teléfono, hoja desde abajo como «Nuevo movimiento» (fase 3 del rediseño móvil).
         <SheetContent side="bottom" title={t('newTask.title')}>
-          <div className="flex flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
+          <div className="flex flex-col gap-4">
             <p className="text-sm text-fg-muted">
               {projects.length ? t('newTask.description') : t('newTask.needsProject')}
             </p>
