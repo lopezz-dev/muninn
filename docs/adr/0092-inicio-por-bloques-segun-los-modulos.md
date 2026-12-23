@@ -87,7 +87,8 @@ Vale para Inicio y para cualquier panel de resumen que se haga o se rehaga; las 
   - Hay más combinaciones que probar: solo finanzas, solo notas, solo tareas, varias y ninguna, en los tres tamaños del
     [ADR-0054](0054-shell-responsive-en-tres-tamanos.md).
   - Se ven menos filas de cada cosa, y hay que medir cada panel nuevo en los tamaños de referencia.
-  - Finanzas › Resumen todavía no cumple la regla: se adapta aparte, con su propio diseño.
+  - Finanzas › Resumen se adaptó aparte, con su propio diseño ([lienzo](https://claude.ai/artifact/FzrKypjre3he4rEc8g18o5)): las filas
+    del plan son las que caben, y el detalle se abre en una hoja.
 - Fuera de este ADR: ordenar u ocultar bloques, y los widgets de otras pestañas.
 - Relacionado: `apps/web/src/screens/Inicio.tsx`, `apps/web/src/lib/modules.ts`, `apps/web/src/screens/finanzas/PlanPanel.tsx`. El
   aspecto se decide en el lienzo, no aquí.

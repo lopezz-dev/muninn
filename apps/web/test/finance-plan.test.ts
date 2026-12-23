@@ -1,20 +1,15 @@
-import {
-  createMemoryStore,
-  createMuninn,
-  type FinanceCategory,
-  type MonthPlan,
-  type PlanGroup,
-} from '@muninn/core'
+import { createMemoryStore, createMuninn, type MonthPlan, type PlanGroup } from '@muninn/core'
 import { notify } from '@muninn/ui'
 import { QueryClient } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  byUrgency,
   type DraftGroup,
   draftInput,
   eurosText,
-  groupIcon,
   meterMax,
   monthInText,
+  overviewRows,
   planSegments,
   shareText,
   stepTarget,
@@ -119,11 +114,39 @@ describe('reparto · editor', () => {
     expect(moved.map((d) => d.categoryIds)).toEqual([[], ['x']])
     expect(toggleCategory(moved, 'b', 'x').map((d) => d.categoryIds)).toEqual([[], []])
   })
-  it('el icono sale de las categorías de serie', () => {
-    const c = (key: string | null) => ({ key }) as FinanceCategory
-    expect(groupIcon([c('leisure'), c('housing')])).toBe('home')
-    expect(groupIcon([c('restaurants')])).toBe('leisure')
-    expect(groupIcon([c(null)])).toBeNull()
+})
+
+describe('reparto · lo que cabe en el Resumen', () => {
+  const state = {
+    size: 'phone',
+    notices: 2,
+    hasPlan: true,
+    estimated: false,
+    overspent: false,
+    noSalary: false,
+  } as const
+
+  it('primero los grupos en los que te pasas; el resto, en el orden del plan', () => {
+    const list = [
+      group({ groupId: 'a', left: 100 }),
+      group({ groupId: 'b', left: -5 }),
+      group({ groupId: 'c', left: null }),
+      group({ groupId: 'd', left: -900 }),
+    ]
+    expect(byUrgency(list).map((g) => g.groupId)).toEqual(['b', 'd', 'a', 'c'])
+    expect(list[0]?.groupId).toBe('a')
+  })
+  it('cada aviso y cada línea de más quitan una fila', () => {
+    expect(overviewRows(state)).toBe(5)
+    expect(overviewRows({ ...state, notices: 0 })).toBe(7)
+    expect(overviewRows({ ...state, estimated: true })).toBe(4)
+    expect(overviewRows({ ...state, hasPlan: false })).toBe(4)
+    expect(overviewRows({ ...state, size: 'tablet' })).toBeGreaterThan(overviewRows(state))
+  })
+  it('nunca se queda sin filas', () => {
+    expect(
+      overviewRows({ ...state, notices: 2, hasPlan: false, estimated: true, noSalary: true }),
+    ).toBeGreaterThanOrEqual(2)
   })
 })
 

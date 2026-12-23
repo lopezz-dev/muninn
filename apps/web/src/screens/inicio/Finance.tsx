@@ -13,7 +13,7 @@ import {
   percentText,
   signedAmount,
 } from '../../lib/finance'
-import { eurosText, planSegments, points, shareText } from '../../lib/finance-plan'
+import { byUrgency, eurosText, planSegments, points, shareText } from '../../lib/finance-plan'
 import {
   monthReportQuery,
   monthTransactionsQuery,
@@ -185,9 +185,7 @@ export function Month({ block, size }: Props) {
   const { keep, base } = plan
   const over = keep !== null && keep.amount < 0
   // Los que se pasan, primero: es lo que hay que ver si no caben todos.
-  const groups = plan.groups
-    .filter((g) => g.groupId !== null)
-    .sort((a, b) => Number((b.left ?? 0) < 0) - Number((a.left ?? 0) < 0))
+  const groups = byUrgency(plan.groups.filter((g) => g.groupId !== null))
   const worst = groups
     .filter((g) => (g.left ?? 0) < 0)
     .sort((a, b) => (a.left ?? 0) - (b.left ?? 0))[0]

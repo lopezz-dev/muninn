@@ -2,6 +2,7 @@ import type { AccountWithBalance, Transaction } from '@muninn/core'
 import {
   Button,
   Card,
+  cn,
   Dialog,
   DialogContent,
   Icon,
@@ -15,7 +16,7 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState, Ghost, Page, PageHeader } from '../components/Page'
-import { monthLabel, shiftMonth } from '../lib/finance'
+import { monthLabel, monthShort, shiftMonth } from '../lib/finance'
 import { useMuninn } from '../lib/muninn'
 import { useIsDesktop } from '../lib/use-media'
 import type { FinanceView } from '../router'
@@ -23,7 +24,7 @@ import { AccountDialog, Accounts } from './finanzas/Accounts'
 import { Investments } from './finanzas/Investments'
 import { Movements } from './finanzas/Movements'
 import { Overview } from './finanzas/Overview'
-import { SubscriptionsView, UpcomingCharges } from './finanzas/Subscriptions'
+import { SubscriptionsView } from './finanzas/Subscriptions'
 import { TransactionForm } from './finanzas/TransactionForm'
 import { useFinanceBase } from './finanzas/use-finance'
 
@@ -63,14 +64,30 @@ export function Finanzas() {
     editing?: AccountWithBalance
   }>({ open: false })
 
+  // Al llegar a Movimientos desde un grupo del plan, ya filtrados por su categoría.
+  const [categoryId, setCategoryId] = useState<string | null>(null)
+
   const setView = (next: FinanceView) =>
     navigate({ to: '/finance', search: next === 'overview' ? {} : { view: next }, replace: true })
   const openTx = (tx?: Transaction) => setTxDialog({ open: true, editing: tx })
 
   const hasAccounts = Boolean(accounts?.some((a) => !a.archivedAt))
+  const hasMonth = view === 'transactions' || view === 'overview'
   // En escritorio, la vista Movimientos lleva el alta fija a la derecha (como el diseño).
   const inlineForm = desktop && view === 'transactions'
 
+  const monthButton = (
+    <MonthPicker value={month} onChange={setMonth} current={today.slice(0, 7)}>
+      <button
+        type="button"
+        aria-label={t('month.pick', { month: monthLabel(month) })}
+        className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-medium outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent data-[state=open]:bg-surface-hover"
+      >
+        <span aria-live="polite">{`${monthShort(month)} ${month.slice(0, 4)}`}</span>
+        <icons.chevronDown size={12} className="text-fg-subtle" />
+      </button>
+    </MonthPicker>
+  )
   const monthNav = (
     <div className="flex items-center gap-1">
       <IconButton
@@ -78,13 +95,13 @@ export function Finanzas() {
         icon={<icons.chevronLeft />}
         variant="secondary"
         onClick={() => setMonth((mo) => shiftMonth(mo, -1))}
-        className="size-11 md:size-8"
+        className="size-8"
       />
       <MonthPicker value={month} onChange={setMonth} current={today.slice(0, 7)}>
         <button
           type="button"
           aria-label={t('month.pick', { month: monthLabel(month) })}
-          className="inline-flex h-11 min-w-[100px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent data-[state=open]:bg-surface-hover md:h-8 md:min-w-[120px]"
+          className="inline-flex h-8 min-w-[120px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent data-[state=open]:bg-surface-hover"
         >
           <span aria-live="polite">{monthLabel(month)}</span>
           <icons.chevronDown size={12} className="text-fg-subtle" />
@@ -95,7 +112,7 @@ export function Finanzas() {
         icon={<icons.chevronRight />}
         variant="secondary"
         onClick={() => setMonth((mo) => shiftMonth(mo, 1))}
-        className="size-11 md:size-8"
+        className="size-8"
       />
     </div>
   )
@@ -171,6 +188,7 @@ export function Finanzas() {
         categories={categories}
         accountById={accountById}
         categoryById={categoryById}
+        initialCategoryId={categoryId}
         onOpen={openTx}
       />
     )
@@ -197,7 +215,11 @@ export function Finanzas() {
         categories={categories}
         categoryById={categoryById}
         onAddIncome={() => setTxDialog({ open: true, salary: true })}
-        notices={<UpcomingCharges today={today} />}
+        onSubscriptions={() => void setView('subscriptions')}
+        onTransactions={(id) => {
+          setCategoryId(id ?? null)
+          void setView('transactions')
+        }}
       />
     )
   }
@@ -205,11 +227,11 @@ export function Finanzas() {
   const title = txDialog.editing ? t('editTransaction') : t('newTransaction')
 
   return (
-    <Page className={inlineForm ? 'lg:min-h-0' : undefined}>
+    <Page className={cn('max-md:gap-2.5', (inlineForm || view === 'overview') && 'lg:min-h-0')}>
       {/* Cabecera y pestañas fijas en todas las vistas: al cambiar de pestaña no se mueve nada de arriba. */}
       <PageHeader
         title={t('title')}
-        description={t('description')}
+        description={desktop ? t('description') : undefined}
         inlineActions
         actions={
           hasAccounts && !inlineForm ? (
@@ -222,14 +244,17 @@ export function Finanzas() {
                 {t('transactionButton')}
               </Button>
             ) : (
-              // En el teléfono, el + redondo junto al título, como en Proyectos y Notas: no gasta una fila.
-              <IconButton
-                aria-label={t('newTransaction')}
-                icon={<icons.plus />}
-                variant={view === 'investments' ? 'secondary' : 'primary'}
-                onClick={() => openTx()}
-                className="size-11"
-              />
+              // En el teléfono, el mes y el + junto al título, como en Proyectos y Notas: no gastan una fila.
+              <>
+                {hasMonth ? monthButton : null}
+                <IconButton
+                  aria-label={t('newTransaction')}
+                  icon={<icons.plus />}
+                  variant={view === 'investments' ? 'secondary' : 'primary'}
+                  onClick={() => openTx()}
+                  className="size-11"
+                />
+              </>
             )
           ) : null
         }
@@ -241,13 +266,16 @@ export function Finanzas() {
             <SegmentedControl
               aria-label={t('sectionNav')}
               value={view}
-              onValueChange={setView}
+              onValueChange={(next) => {
+                setCategoryId(null)
+                void setView(next)
+              }}
               options={VIEWS.map((v) => ({ value: v, label: t(`views.${v}`) }))}
               size={desktop ? 'md' : 'lg'}
               className="w-max"
             />
           </div>
-          {view === 'transactions' || view === 'overview' ? monthNav : null}
+          {desktop && hasMonth ? monthNav : null}
         </div>
       ) : null}
       {body}

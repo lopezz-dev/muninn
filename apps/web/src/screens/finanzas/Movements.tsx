@@ -29,6 +29,8 @@ interface Props {
   categories: FinanceCategory[]
   accountById: Map<string, AccountWithBalance>
   categoryById: Map<string, FinanceCategory>
+  /** Categoría ya filtrada al entrar. */
+  initialCategoryId?: string | null
   onOpen: (tx: Transaction) => void
 }
 
@@ -40,12 +42,16 @@ export function Movements({
   categories,
   accountById,
   categoryById,
+  initialCategoryId = null,
   onOpen,
 }: Props) {
   const { t } = useTranslation('finance')
   const m = useMuninn()
   const list = useQuery(monthTransactionsQuery(m, month))
-  const [filter, setFilter] = useState<TxFilter>(NO_TX_FILTER)
+  const [filter, setFilter] = useState<TxFilter>({
+    ...NO_TX_FILTER,
+    categoryId: initialCategoryId,
+  })
   const shown = useMemo(
     () => (list.data ? filterTransactions(list.data, filter, accountById) : []),
     [list.data, filter, accountById],

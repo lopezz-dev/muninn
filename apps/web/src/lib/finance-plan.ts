@@ -1,4 +1,4 @@
-import type { FinanceCategory, MonthPlan, PlanGroup, SavePlanInput } from '@muninn/core'
+import type { MonthPlan, PlanGroup, SavePlanInput } from '@muninn/core'
 import { currentLocale } from '../i18n'
 import { amountText, monthLabel, percentText } from './finance'
 
@@ -43,6 +43,38 @@ export function planSegments(
 export const meterMax = (groups: PlanGroup[]) =>
   Math.max(0.1, ...groups.flatMap((g) => [g.share ?? 0, (g.target ?? 0) / 100])) * 1.25
 
+/** Los grupos en los que te pasas, primero: es lo que hay que ver si no caben todos. El resto, en el orden del plan. */
+export const byUrgency = (groups: PlanGroup[]) =>
+  [...groups].sort((a, b) => Number((b.left ?? 0) < 0) - Number((a.left ?? 0) < 0))
+
+export type OverviewSize = 'phone' | 'tablet' | 'desktop'
+
+/**
+ * Cuántas filas enseña la lista del Resumen para que la pantalla quepa entera (ADR-0092). Cada aviso y cada línea de más
+ * le quita una. En el ordenador no se calcula: se mide lo que cabe (`useFit`).
+ */
+export function overviewRows(state: {
+  size: 'phone' | 'tablet'
+  /** Avisos de «Pendiente» que se enseñan. */
+  notices: number
+  hasPlan: boolean
+  /** La nómina es estimada: una línea más bajo la barra. */
+  estimated: boolean
+  /** Has gastado más que la nómina: su frase baja a otra línea. */
+  overspent: boolean
+  /** No hay ninguna nómina: en vez de la cifra salen un texto y un botón. */
+  noSalary: boolean
+}) {
+  const most = state.size === 'phone' ? 7 : 9
+  const taken =
+    state.notices +
+    (state.hasPlan ? 0 : 1) +
+    (state.estimated ? 1 : 0) +
+    (state.overspent ? 1 : 0) +
+    (state.noSalary ? 2 : 0)
+  return Math.max(2, most - taken)
+}
+
 // ─── Editor del plan ─────────────────────────────────────────────────────────
 
 export interface DraftGroup {
@@ -85,12 +117,3 @@ export const draftInput = (groups: DraftGroup[]): SavePlanInput => ({
     categoryIds: g.categoryIds,
   })),
 })
-
-const HOME = ['housing', 'groceries', 'transport', 'health']
-const LEISURE = ['leisure', 'restaurants']
-
-/** El icono de un grupo sale de sus categorías de serie; sin ninguna, se pinta su inicial. */
-export function groupIcon(categories: Pick<FinanceCategory, 'key'>[]): 'home' | 'leisure' | null {
-  const has = (keys: string[]) => categories.some((c) => c.key && keys.includes(c.key))
-  return has(HOME) ? 'home' : has(LEISURE) ? 'leisure' : null
-}
