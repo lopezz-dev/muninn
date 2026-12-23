@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.1](https://github.com/lopezz-dev/muninn/compare/v0.16.0...v0.16.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **web,ui:** la barra de abajo no se corta en el iPhone y márgenes iguales ([a2f64f4](https://github.com/lopezz-dev/muninn/commit/a2f64f41b2ab5d1cae9bf5d97f0ef9de018de369))
+* **web,ui:** la barra de abajo no se corta en el iPhone y márgenes iguales ([4b49f7e](https://github.com/lopezz-dev/muninn/commit/4b49f7e9a01f5892b28eec0337e5ac36fa390c39))
+
 ## [0.16.0](https://github.com/lopezz-dev/muninn/compare/v0.15.0...v0.16.0) (2026-12-23)
 
 
