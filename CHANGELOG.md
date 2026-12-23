@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.16.0](https://github.com/lopezz-dev/muninn/compare/v0.15.0...v0.16.0) (2026-12-23)
+
+
+### Features
+
+* **ui,web:** menús y selectores como hoja inferior en el teléfono ([2cf917a](https://github.com/lopezz-dev/muninn/commit/2cf917a09c88a93d6a9e4af4512b89dca68b4a49))
+* **ui,web:** menús y selectores como hoja inferior en el teléfono ([2ea7343](https://github.com/lopezz-dev/muninn/commit/2ea73430d27722a44f62583d1815c615123ff265))
+* **web:** Finanzas › Resumen entero en una pantalla ([08ba28c](https://github.com/lopezz-dev/muninn/commit/08ba28c364df7992a11ba169a93c003554db65a0))
+* **web:** Finanzas › Resumen entero en una pantalla ([a563613](https://github.com/lopezz-dev/muninn/commit/a56361358b2c970b92a9a7153816b1f76d5f577e))
+* **web:** Inicio por módulos, entero en una pantalla ([23d0cdd](https://github.com/lopezz-dev/muninn/commit/23d0cddb75dbe96e9e1d367dffac8675cb02379d))
+* **web:** Inicio por módulos, entero en una pantalla ([792851e](https://github.com/lopezz-dev/muninn/commit/792851e4cc78b8963ab376fe66a0c441eca2975b))
+
+
+### Bug Fixes
+
+* **web:** en el teléfono, los formularios se abren como hoja inferior ([925a514](https://github.com/lopezz-dev/muninn/commit/925a514da47824019e8fecb7fc40486bc4470b74))
+* **web:** en el teléfono, los formularios se abren como hoja inferior ([4b96871](https://github.com/lopezz-dev/muninn/commit/4b968717d7b35bb97421b4b4da2e5074b7712769))
+* **web:** la frecuencia de una suscripción ya no se sale del diálogo ([a9458b1](https://github.com/lopezz-dev/muninn/commit/a9458b1c3cf40a62fa4cf066aa8d099116a80495))
+
 ## [0.15.0](https://github.com/lopezz-dev/muninn/compare/v0.14.0...v0.15.0) (2026-12-22)
 
 
