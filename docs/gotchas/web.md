@@ -267,20 +267,19 @@
   CSS (la barra de pestañas, ADR-0054, usa una transición de `flex-basis`). Para verificar fotograma a fotograma en un panel oculto, sustituye temporalmente
   `requestAnimationFrame` por `cb => setTimeout(() => cb(performance.now()), 16)`.
 
-### La barra de pestañas flota por encima del borde en la app instalada del iPhone
+### En la app instalada del iPhone, la barra de pestañas se corta o flota por encima del borde
 
-- **Síntoma:** en la app añadida a la pantalla de inicio (iOS, barra de estado `black-translucent`), al abrirla la barra
-  queda unos 55 pt por encima del borde de abajo, con fondo vacío debajo. Al cambiar de sección se coloca bien. En Safari
-  no pasa.
-- **Causa:** a veces iOS calcula el visor de la app instalada como la pantalla menos la barra de estado, así que
-  `position: fixed; bottom: 0` termina a esa altura. Es un fallo de WebKit, no de nuestro CSS.
-- **Solución:** `useStandaloneGap` en `shell/TabBar.tsx` compara `screen` con `innerHeight` solo si `navigator.standalone`,
-  y baja la barra la diferencia (como mucho 80 px; si no hay diferencia, no hace nada). Solo se puede comprobar en un iPhone real: va en
-  [pruebas-iphone](../pruebas-iphone.md).
-- **Ojo:** iOS corrige después el visor sin lanzar siempre `resize`. Si la corrección se queda puesta, la barra baja de más y se
-  corta por debajo del borde (visto el 28 de octubre en el iPhone). Por eso se vuelve a medir al cambiar de pantalla, al volver a la
-  app (`visibilitychange`), con `visualViewport` y a los 250 ms y 1 s. Para simularlo en el navegador: `navigator.standalone = true` y
-  `screen.height` = `innerHeight + 47` con `Object.defineProperty`, navega, y después iguala `screen.height` y navega otra vez.
+- **Síntoma:** en la app añadida a la pantalla de inicio (barra de estado `black-translucent`), al abrirla la barra sale cortada por
+  abajo o lejos del borde, con una franja vacía debajo. En una pantalla con scroll se ve bien. En Safari no pasa.
+- **Causa:** iOS calcula a veces el visor como la pantalla menos la barra de estado (956 − 62 = 894 pt en un iPhone de 440 pt de
+  ancho). **Lo que queda por debajo no se pinta.** Es un fallo de WebKit. Hasta la 0.16.0 bajábamos la barra a esa franja, y por eso se
+  cortaba; se notó más al caber Inicio en una pantalla, porque sin scroll iOS no corrige el visor.
+- **Solución:** `useStandaloneViewport` (`lib/standalone-viewport.ts`) da al shell el alto de la pantalla (`--screen-h`): con el visor corto
+  la página es más alta que él y iOS lo corrige; con el visor bien miden lo mismo y no aparece scroll. Mientras quede hueco, la barra
+  resta ese hueco de su margen. **No la muevas con `translate` por debajo del visor.**
+- **Para simularlo:** `navigator.standalone = true` y `screen` de 440 × 956 con `Object.defineProperty`, ventana de 440 × 894, y cambia de
+  pantalla. `env(safe-area-inset-*)` vale 0 en el navegador: sustitúyelo en las hojas de estilo por 62 px y 34 px. La corrección de iOS
+  solo se comprueba en un iPhone ([pruebas-iphone](../pruebas-iphone.md)).
 
 ### En escritorio la ventana no hace scroll: lo hace `<main>`
 

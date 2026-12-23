@@ -5,50 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { accountSheet, useAccountSheet } from '../lib/account-sheet'
 import { useDockTabs } from '../lib/dock'
 import { useAuth } from '../lib/muninn'
+import { useStandaloneViewport } from '../lib/standalone-viewport'
 import { DOCK_TAB, SECTIONS, sectionOf, tabIndexOf } from './nav'
 import { useShell } from './shell-context'
-
-/** Hueco máximo que se corrige: la barra de estado más alta de un iPhone (59 pt) con margen. */
-const MAX_GAP = 80
-
-/**
- * App instalada en iOS (`navigator.standalone`): a veces, al abrirla, el visor mide la pantalla menos la
- * barra de estado y `position: fixed; bottom: 0` queda ese tanto por encima del borde. Devuelve cuánto falta para bajar la
- * barra (0 si el visor mide lo mismo que la pantalla, que es lo normal). iOS corrige luego el visor sin avisar siempre con
- * `resize`: por eso se vuelve a medir al cambiar de pantalla, al volver a la app y un poco después de cada medida; una
- * corrección que se quedara puesta empujaría la barra fuera de la pantalla. Ver docs/gotchas/web.md.
- */
-function useStandaloneGap(resetKey: string) {
-  const [gap, setGap] = useState(0)
-  useEffect(() => {
-    void resetKey
-    if ((navigator as { standalone?: boolean }).standalone !== true) return
-    const measure = () => {
-      const portrait = window.innerHeight >= window.innerWidth
-      const { width: w, height: h } = window.screen
-      const full = portrait ? Math.max(w, h) : Math.min(w, h)
-      const visible = Math.max(window.innerHeight, window.visualViewport?.height ?? 0)
-      const diff = Math.round(full - visible)
-      setGap(diff > 0 && diff <= MAX_GAP ? diff : 0)
-    }
-    const timers = [0, 250, 1000].map((ms) => setTimeout(measure, ms))
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') measure()
-    }
-    window.addEventListener('resize', measure)
-    window.addEventListener('pageshow', measure)
-    window.visualViewport?.addEventListener('resize', measure)
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      for (const t of timers) clearTimeout(t)
-      window.removeEventListener('resize', measure)
-      window.removeEventListener('pageshow', measure)
-      window.visualViewport?.removeEventListener('resize', measure)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
-  }, [resetKey])
-  return gap
-}
 
 /**
  * La barra se encoge al bajar por la página (deja solo la pestaña activa) y vuelve al subir o cerca del principio.
@@ -92,22 +51,27 @@ export function TabBar({ className }: { className?: string }) {
   // Con un módulo desactivado, su pestaña desaparece y las demás se reparten el ancho.
   const tabs = useDockTabs()
   const active = tabIndexOf(sectionOf(pathname), tabs)
-  const gap = useStandaloneGap(pathname)
+  const gap = useStandaloneViewport(pathname)
   const [compact, setCompact] = useCompactOnScroll(pathname)
   // Encogida, solo queda la pestaña activa; si la pantalla no tiene pestaña, no se encoge.
   const shrunk = compact && active >= 0
 
   return (
-    <div
-      className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-30', className)}
-      style={gap ? { translate: `0 ${gap}px` } : undefined}
-    >
+    <div className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-30', className)}>
       {/* Fundido para que el contenido no choque con la barra al hacer scroll. */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-[calc(110px+env(safe-area-inset-bottom))] bg-linear-to-b from-transparent to-bg to-70%"
       />
-      <div className="relative mx-2.5 mb-[calc(14px+env(safe-area-inset-bottom))] flex h-16 items-stretch gap-1.5">
+      <div
+        className="relative mx-2.5 mb-[calc(14px+env(safe-area-inset-bottom))] flex h-16 items-stretch gap-1.5"
+        // Con el visor corto de iOS, ese hueco ya separa la barra del borde.
+        style={
+          gap
+            ? { marginBottom: `max(8px, calc(14px + env(safe-area-inset-bottom) - ${gap}px))` }
+            : undefined
+        }
+      >
         <nav
           aria-label={t('shell.dockNav')}
           className={cn(

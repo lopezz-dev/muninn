@@ -1,13 +1,4 @@
-import {
-  Button,
-  cn,
-  Dialog,
-  DialogContent,
-  Icon,
-  IconButton,
-  icons,
-  SheetContent,
-} from '@muninn/ui'
+import { Button, Dialog, DialogContent, Icon, IconButton, icons, SheetContent } from '@muninn/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -79,15 +70,12 @@ export function ArchivedTasks({ projectId, open, onOpenChange }: ArchivedTasksPr
           {t('archived.empty')}
         </p>
       ) : (
-        // A sangre: el relleno del diálogo es de 5 y el de la hoja, de 6.
-        <ul className={cn('border-y border-border-subtle', desktop ? '-mx-5' : '-mx-6')}>
+        // A sangre: el relleno del diálogo y el de la hoja son de 5.
+        <ul className="-mx-5 border-y border-border-subtle">
           {tasks.map((task) => (
             <li
               key={task.id}
-              className={cn(
-                'flex min-h-14 items-center gap-3 border-t border-border-subtle first:border-t-0 md:min-h-12',
-                desktop ? 'px-5' : 'px-6',
-              )}
+              className="flex min-h-14 items-center gap-3 border-t border-border-subtle px-5 first:border-t-0 md:min-h-12"
             >
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center gap-1.5 text-sm">

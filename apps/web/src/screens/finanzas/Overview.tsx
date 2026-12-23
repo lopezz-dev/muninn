@@ -136,6 +136,7 @@ export function Overview({
   const upcoming = useQuery(upcomingChargesQuery(m))
   const tablet = useIsDesktop()
   const wide = useMediaQuery('(min-width: 1024px)')
+  const short = useMediaQuery('(max-height: 899px)')
   const size = wide ? 'desktop' : tablet ? 'tablet' : 'phone'
   const [editing, setEditing] = useState(false)
   const [reviewing, setReviewing] = useState(false)
@@ -182,6 +183,7 @@ export function Overview({
           estimated,
           overspent: keep !== null && keep.amount < 0,
           noSalary: base === null,
+          short: size === 'phone' && short,
         })
   const group =
     typeof shown === 'object' ? groups.find((g) => g.groupId === shown.groupId) : undefined

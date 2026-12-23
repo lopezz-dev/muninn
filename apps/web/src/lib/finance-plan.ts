@@ -64,6 +64,8 @@ export function overviewRows(state: {
   overspent: boolean
   /** No hay ninguna nómina: en vez de la cifra salen un texto y un botón. */
   noSalary: boolean
+  /** Teléfono de menos de 900 px: la barra de estado y la de gestos del iPhone se comen una fila. */
+  short?: boolean
 }) {
   const most = state.size === 'phone' ? 7 : 9
   const taken =
@@ -71,7 +73,8 @@ export function overviewRows(state: {
     (state.hasPlan ? 0 : 1) +
     (state.estimated ? 1 : 0) +
     (state.overspent ? 1 : 0) +
-    (state.noSalary ? 2 : 0)
+    (state.noSalary ? 2 : 0) +
+    (state.short ? 1 : 0)
   return Math.max(2, most - taken)
 }
 

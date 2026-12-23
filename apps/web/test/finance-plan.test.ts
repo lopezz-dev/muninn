@@ -141,6 +141,7 @@ describe('reparto · lo que cabe en el Resumen', () => {
     expect(overviewRows({ ...state, notices: 0 })).toBe(7)
     expect(overviewRows({ ...state, estimated: true })).toBe(4)
     expect(overviewRows({ ...state, hasPlan: false })).toBe(4)
+    expect(overviewRows({ ...state, short: true })).toBe(4)
     expect(overviewRows({ ...state, size: 'tablet' })).toBeGreaterThan(overviewRows(state))
   })
   it('nunca se queda sin filas', () => {
