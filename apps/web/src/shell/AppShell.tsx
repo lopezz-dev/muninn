@@ -227,7 +227,7 @@ export function AppShell() {
        * alto de la ventana (`Page fit`) y llevar el scroll dentro de su lista. En el móvil sigue el scroll de la
        * página, que es el que conocen Safari y la barra de pestañas.
        */}
-      <div className="flex min-h-dvh md:h-dvh">
+      <div className="flex min-h-[max(100dvh,var(--screen-h,0px))] md:h-dvh md:min-h-dvh">
         <Sidebar className="hidden md:flex" />
         <main
           id="contenido"
@@ -237,7 +237,7 @@ export function AppShell() {
           className={cn(
             // overflow-x-clip: red de seguridad para que nada empuje la pantalla hacia los lados en el teléfono. No
             // crea contenedor de scroll, así que los `sticky` siguen pegándose a la ventana.
-            'flex min-w-0 flex-1 flex-col px-5 max-md:overflow-x-clip pt-[calc(env(safe-area-inset-top)+24px)] outline-none md:overflow-y-auto md:px-7 md:pt-7 md:pb-8 lg:px-10',
+            'flex min-w-0 flex-1 flex-col px-5 max-md:overflow-x-clip pt-[max(24px,calc(env(safe-area-inset-top)+10px))] outline-none md:overflow-y-auto md:px-7 md:pt-7 md:pb-8 lg:px-10',
             immersive
               ? 'pb-[calc(env(safe-area-inset-bottom)+104px)]'
               : 'pb-[calc(env(safe-area-inset-bottom)+112px)]',

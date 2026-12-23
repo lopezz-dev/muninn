@@ -83,7 +83,8 @@ export function Composer({
         'sticky z-10 -mx-2 mt-auto flex flex-col gap-2 px-2 pt-6 pb-2',
         'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:backdrop-blur-md before:[mask-image:linear-gradient(to_top,black_70%,transparent)]',
         inSheet
-          ? '-bottom-5 pb-[calc(env(safe-area-inset-bottom)+12px)]'
+          ? // La hoja ya deja sitio para la barra de gestos: el desenfoque lo cubre.
+            '-bottom-5 -mb-[env(safe-area-inset-bottom)] pb-[calc(env(safe-area-inset-bottom)+12px)]'
           : 'bottom-[calc(env(safe-area-inset-bottom)+96px)] md:bottom-4',
       )}
     >
