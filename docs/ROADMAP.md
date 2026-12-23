@@ -329,6 +329,7 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   - [x] Barra de abajo configurable (1–4 pestañas, en tu cuenta) con tu avatar en lugar del botón del Asistente, hoja «Tu cuenta»
     en lugar de «Más» y de la pantalla de Ajustes en el móvil, y menú de usuario (⌘⇧U) y «Plegar barra» en el ordenador
     ([ADR-0072](adr/0072-dock-configurable-hoja-de-cuenta-y-menu-de-usuario.md); 30 de octubre)
+  - [x] Menús «⋯», listas para elegir y selector de mes como hoja inferior en el teléfono ([ADR-0093](adr/0093-menus-y-selectores-como-hoja-en-el-telefono.md))
   - [ ] Fase 4: Finanzas, Notas y el Asistente como hoja; repasar todas las pantallas a 390, 820 y 1280 px
   - [ ] Estilo nuevo, paso 2 ([ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md)): rehacer cada pantalla con la cifra
     protagonista, las listas de filas altas y las tarjetas sin borde. El paso 1 (tokens, componentes y la barra en cápsula) está

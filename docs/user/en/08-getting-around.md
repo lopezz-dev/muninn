@@ -59,6 +59,9 @@ top down or press the **X**: you stay on the screen you were on. If you open a l
 All the sheets that slide up from the bottom (a new transaction, filters, changing a date…) close the same way: drag the
 little bar at the top down, tap outside or press the **X**. If you let go before pulling it down far enough, it goes back to its place.
 
+On your phone, the **⋯** menus and the lists to choose from (a category, the priority, the month…) slide up from the bottom too. They have no
+**X**: pick an option, tap outside or drag the handle. Dates are picked with your phone's own calendar.
+
 ### Choose the bottom tabs
 
 In **Settings › Bottom bar** (in your account sheet) you choose which tabs you want and in what order:

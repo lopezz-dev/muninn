@@ -54,6 +54,8 @@ export function LinkMenu({ ask }: { ask: LinkAsk }) {
         />
       </PopoverAnchor>
       <PopoverContent
+        // Junto al enlace también en el teléfono: dice adónde lleva ese y no otro (ADR-0073).
+        anchored
         side="bottom"
         align="start"
         aria-label={t('link.outside')}

@@ -1,9 +1,10 @@
 import { Dialog as RDialog } from 'radix-ui'
-import { type ComponentProps, type PointerEvent, type ReactNode, useRef } from 'react'
+import { type ComponentProps, type ReactNode, useRef } from 'react'
 import { cn } from '../cn'
 import { icons } from '../icons'
 import { useUiLocale } from '../locale'
 import { IconButton } from './button'
+import { SheetHandle } from './sheet-handle'
 
 // ─── Diálogo ─────────────────────────────────────────────────────────────────
 
@@ -127,47 +128,6 @@ export interface SheetContentProps extends Omit<ComponentProps<typeof RDialog.Co
   onDragClose?: () => void
 }
 
-/** Lo que hay que bajar el asa para que la hoja se cierre al soltar. */
-const DRAG_CLOSE_PX = 120
-
-/**
- * Arrastre del asa de una hoja inferior: la hoja sigue al dedo y, al soltar, se cierra si bajó lo bastante o vuelve a su
- * sitio. Se mueve con `translate` en línea, sin transición mientras se arrastra.
- */
-function useDragToClose(onClose?: () => void) {
-  const ref = useRef<HTMLDivElement>(null)
-  const start = useRef<number | null>(null)
-  const place = (dy: number | null) => {
-    const el = ref.current
-    if (!el) return
-    el.style.translate = dy ? `0 ${dy}px` : ''
-    el.style.transition = dy === null ? 'translate 200ms var(--mn-motion-ease-out)' : 'none'
-  }
-  const handle = onClose
-    ? {
-        onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
-          start.current = e.clientY
-          e.currentTarget.setPointerCapture(e.pointerId)
-        },
-        onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
-          if (start.current !== null) place(Math.max(0, e.clientY - start.current))
-        },
-        onPointerUp: (e: PointerEvent<HTMLDivElement>) => {
-          if (start.current === null) return
-          const dy = e.clientY - start.current
-          start.current = null
-          place(null)
-          if (dy > DRAG_CLOSE_PX) onClose()
-        },
-        onPointerCancel: () => {
-          start.current = null
-          place(null)
-        },
-      }
-    : null
-  return { ref, handle }
-}
-
 export function SheetContent({
   title,
   hideTitle,
@@ -184,14 +144,10 @@ export function SheetContent({
   const Close = icons.close
   // Sin `onDragClose`, el asa pulsa el botón de cerrar: así cierra igual que la X y avisa al `Dialog`.
   const closeRef = useRef<HTMLButtonElement>(null)
-  const drag = useDragToClose(
-    side === 'bottom' ? (onDragClose ?? (() => closeRef.current?.click())) : undefined,
-  )
   return (
     <RDialog.Portal>
       <RDialog.Overlay className={overlay} />
       <RDialog.Content
-        ref={drag.ref}
         aria-describedby={undefined}
         className={cn(
           'glass-floating fixed z-50 flex flex-col border-border-strong outline-none',
@@ -202,16 +158,8 @@ export function SheetContent({
         )}
         {...props}
       >
-        {drag.handle ? (
-          // Zona de agarre más grande que el asa que se ve, para el dedo.
-          <div
-            aria-hidden="true"
-            data-sheet-handle=""
-            className="flex shrink-0 cursor-grab touch-none justify-center pt-2 pb-1 active:cursor-grabbing"
-            {...drag.handle}
-          >
-            <span className="h-1 w-9 rounded-full bg-border-strong" />
-          </div>
+        {side === 'bottom' ? (
+          <SheetHandle onClose={onDragClose ?? (() => closeRef.current?.click())} />
         ) : null}
         <div
           className={cn(
