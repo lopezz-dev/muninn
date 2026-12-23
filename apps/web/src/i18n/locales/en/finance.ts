@@ -123,6 +123,16 @@ export const finance = {
     monthCol: 'Month',
   },
   plan: {
+    pendingTitle: 'To do',
+    moreCharges_one: 'and {{count}} more charge',
+    moreCharges_other: 'and {{count}} more charges',
+    seeAllGroups: 'See all {{count}}',
+    seeAllCategories: 'See all {{count}}',
+    historyShort: 'Month by month',
+    moneyIn: 'In',
+    moneyOut: 'Out',
+    seeTransactions: 'See all transactions',
+    inviteShort: 'Set a limit for each part and see how much is left.',
     title: 'Your plan',
     change: 'Change',
     create: 'Create my plan',
@@ -197,8 +207,6 @@ export const finance = {
     left_other: '{{count}} more to review',
     pending_one: '{{count}} income to review',
     pending_other: '{{count}} incomes to review',
-    pendingHint_one: '{{what}}. Does it pay back an expense?',
-    pendingHint_other: '{{what}} in total. Do they pay back any expense?',
     review: 'Review',
   },
   movements: {
@@ -258,6 +266,7 @@ export const finance = {
     },
   },
   subs: {
+    log: 'Log: {{name}}',
     title: 'Subscriptions',
     perMonth: '{{amount}}/mo',
     perMonthYear: '{{month}} a month · {{year}} a year',

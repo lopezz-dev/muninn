@@ -309,6 +309,7 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   - [x] Lienzo del Resumen: [«Muninn — Reparto de la nómina»](https://claude.ai/artifact/CvoYgDRm3J6bav39xr567R), aprobado el 22 de diciembre
   - [x] Core, MCP y migración `20261222170000_reparto_nomina` (hay que aplicarla antes de publicar)
   - [x] Web y guías
+  - [x] El Resumen, entero en una pantalla: [«Muninn — Resumen en una pantalla»](https://claude.ai/artifact/FzrKypjre3he4rEc8g18o5)
   - [x] Suscripciones trimestrales
 - [ ] (v2) Importar CSV de Imagin / conexión bancaria. Fuera de la sesión del 21–22 de octubre por alcance; el modelo ya lo admite
   (movimientos en céntimos con concepto y fecha: `parseAmount`/`centsFromEuros` en el borde)

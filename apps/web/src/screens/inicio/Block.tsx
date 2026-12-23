@@ -1,7 +1,8 @@
 import { Card, cn } from '@muninn/ui'
 import { Link } from '@tanstack/react-router'
-import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useFit } from '../../lib/use-fit'
 import type { FinanceView } from '../../router'
 
 /** A dónde lleva la acción de un bloque: su sección. */
@@ -60,30 +61,6 @@ export function Block({
       {children}
     </Card>
   )
-}
-
-/** Cuántas filas enteras caben en la lista. Todas miden lo mismo: basta con la primera. */
-function useFit(enabled: boolean, total: number) {
-  const [fit, setFit] = useState(4)
-  const ref = useRef<HTMLUListElement | null>(null)
-  const measure = useCallback(() => {
-    const list = ref.current
-    const row = list?.firstElementChild?.getBoundingClientRect().height
-    if (list && row) setFit(Math.max(1, Math.floor((list.clientHeight + 1) / row)))
-  }, [])
-  // También al repintar: al cambiar los módulos cambia el alto del bloque o el de sus filas.
-  useLayoutEffect(() => {
-    if (enabled) measure()
-  })
-  // biome-ignore lint/correctness/useExhaustiveDependencies: con la primera fila (`total` deja de ser 0) hay que observar.
-  useLayoutEffect(() => {
-    const list = ref.current
-    if (!enabled || !list) return
-    const ro = new ResizeObserver(measure)
-    ro.observe(list)
-    return () => ro.disconnect()
-  }, [enabled, measure, total > 0])
-  return { ref, fit }
 }
 
 /**

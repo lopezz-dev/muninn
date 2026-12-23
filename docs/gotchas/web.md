@@ -307,6 +307,15 @@
 - **Solución:** alto fijo por fila y texto con `truncate`. Tras un cambio, mira las 15 combinaciones de tareas, finanzas, notas y
   noticias a 390 × 844 y 1280 × 720, con cobros y listas largas. El test de `layout.ts` solo comprueba que no quedan huecos.
 
+### Finanzas › Resumen tampoco hace scroll: cada línea de más cuesta una fila
+
+- **Síntoma:** añades una línea a la cifra o un aviso a «Pendiente» y, en el teléfono, la última tarjeta queda bajo la barra.
+- **Causa:** por debajo de 1024 px las filas del plan las decide `overviewRows` (`lib/finance-plan.ts`) según los avisos, la nómina
+  estimada, el gasto de más o la falta de nómina. En el ordenador se miden (`useFit`) y hay que darle el alto mínimo de fila: como se
+  reparten el hueco, medir la primera daría siempre las que ya hay.
+- **Solución:** descuenta ahí lo que añadas y mira los casos con y sin plan, con 2 avisos, a 390 × 844, 768 × 1024 y 1280 × 720. En el
+  teléfono mide el documento y la distancia a la barra: `<main>` no hace scroll y siempre dice que cabe.
+
 ### El buscador ⌘K no usa `cmdk`
 
 - Es un *combobox* propio (`shell/CommandPalette.tsx`) con la lógica pura en `palette-items.ts` (con tests).

@@ -36,7 +36,10 @@ export function PageHeader({
       className={cn(
         'flex gap-4',
         inlineActions
-          ? 'items-start gap-3 md:flex-wrap md:items-end md:gap-4'
+          ? cn(
+              description ? 'items-start' : 'items-center',
+              'gap-3 md:flex-wrap md:items-end md:gap-4',
+            )
           : 'flex-wrap items-end',
       )}
     >
