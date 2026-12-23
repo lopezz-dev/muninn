@@ -5,19 +5,11 @@ import {
   sessionDeviceLabel,
   type UserSettings,
 } from '@muninn/core'
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  IconButton,
-  icons,
-  notify,
-  Switch,
-  TextField,
-} from '@muninn/ui'
+import { Button, IconButton, icons, notify, Switch, TextField } from '@muninn/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FormSheet } from '../../components/FormSheet'
 import { currentLocale } from '../../i18n'
 import { timeAgo } from '../../lib/dates'
 import { rememberDeviceName } from '../../lib/device-name'
@@ -80,40 +72,37 @@ function RenameDialog({
   }
 
   return (
-    <Dialog
+    <FormSheet
       open={open}
       onOpenChange={(o) => {
         if (o) setValue(session.deviceName ?? '')
         onOpenChange(o)
       }}
+      title={t('sessions.renameTitle')}
+      description={t('sessions.renameDescription', {
+        device: sessionDeviceLabel(session.userAgent, session.appName, currentLocale()),
+      })}
     >
-      <DialogContent
-        title={t('sessions.renameTitle')}
-        description={t('sessions.renameDescription', {
-          device: sessionDeviceLabel(session.userAgent, session.appName, currentLocale()),
-        })}
-      >
-        <form onSubmit={(e) => void save(e)} className="flex flex-col gap-4">
-          <TextField
-            label={t('sessions.nameLabel')}
-            hint={session.current ? t('sessions.nameHintHere') : t('sessions.nameHint')}
-            placeholder={t('sessions.namePlaceholder')}
-            value={value}
-            maxLength={40}
-            autoFocus
-            onChange={(e) => setValue(e.target.value)}
-          />
-          <div className="flex justify-end gap-2">
-            <Button type="button" onClick={() => onOpenChange(false)}>
-              {t('sessions.cancel')}
-            </Button>
-            <Button type="submit" variant="primary" disabled={busy}>
-              {t('sessions.saveName')}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <form onSubmit={(e) => void save(e)} className="flex flex-col gap-4">
+        <TextField
+          label={t('sessions.nameLabel')}
+          hint={session.current ? t('sessions.nameHintHere') : t('sessions.nameHint')}
+          placeholder={t('sessions.namePlaceholder')}
+          value={value}
+          maxLength={40}
+          autoFocus
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <div className="flex justify-end gap-2">
+          <Button type="button" onClick={() => onOpenChange(false)}>
+            {t('sessions.cancel')}
+          </Button>
+          <Button type="submit" variant="primary" disabled={busy}>
+            {t('sessions.saveName')}
+          </Button>
+        </div>
+      </form>
+    </FormSheet>
   )
 }
 

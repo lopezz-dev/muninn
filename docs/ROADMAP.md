@@ -204,9 +204,9 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   conector remoto de claude.ai, que usa el mismo catálogo: −8,53 € en el MCP y en la app.)*
 
 ### F3 · Avisos push (fase final)
-> Montado el 28 de octubre sin desplegar: falta todo lo de [gotchas/web › Web Push](gotchas/web.md#publicar-la-pwa-y-activar-web-push-pasos-manuales)
-> (claves, migración, función, cron, variable en Vercel). Pasos en [fase-final.md](fase-final.md), 4b y 5.
-- [ ] `curl` a `/push/send` sin secreto da 401; con secreto, `{ users, results, pruned }`
+> Activado en producción el 22 de diciembre con los pasos de [gotchas/web › Web Push](gotchas/web.md#publicar-la-pwa-y-activar-web-push-pasos-manuales);
+> falta probarlo en un móvil. Pasos en [fase-final.md](fase-final.md), 4b y 5.
+- [x] `curl` a `/push/send` sin secreto da 401; con secreto, `{ users, results, pruned }`
 - [ ] En el iPhone instalado: Ajustes › Notificaciones › activar, **Permitir**, «Enviar prueba» llega y al tocarlo abre Notificaciones
 - [ ] Una suscripción «Prueba final» que cobra mañana: tras lanzar el cron a mano, llega «Mañana te cobran…» y abre Finanzas › Suscripciones
 - [ ] Lanzar el cron otra vez no repite el aviso; quitar el dispositivo con «Deshacer» lo recupera; cerrar sesión lo quita de la lista
@@ -283,9 +283,9 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   - [x] Publicar la web: **https://muninn-sepia.vercel.app** desde el 26 de octubre (equipo Kodemaru, rama `develop` mientras dura la fase
     final). Falta la *Site URL* de Supabase y probarla en el iPhone: [fase final](fase-final.md), pasos 4 y 5
   - [x] Implementar la suscripción (Ajustes › Notificaciones, con dispositivos y «Deshacer»), las tablas `push_subscriptions` y `push_log`
-    (migración `20261028180000_push_subscriptions`, **sin aplicar**), `m.push` en el core con tests y la Edge Function `push` con cron
+    (migración `20261028180000_push_subscriptions`, aplicada), `m.push` en el core con tests y la Edge Function `push` con cron
     diario (28 de octubre); guía [Notificaciones](user/es/13-notificaciones.md)
-  - [ ] Claves VAPID, migración, despliegue de `push`, cron y `VITE_VAPID_PUBLIC_KEY` en Vercel, y probarlo en el iPhone:
+  - [ ] Claves VAPID, función, cron y variable de Vercel, puestos el 22 de diciembre. Falta probarlo en el iPhone:
     [fase final](fase-final.md), paso 4b
 - [ ] Finanzas: cuentas, gastos, ingresos, ahorro, inversión, categorías
   - [x] Modelo de datos (ADR-0037): cuentas con saldo derivado, categorías de serie y propias, movimientos (gasto, ingreso, traspaso)
@@ -309,6 +309,7 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   - [x] Lienzo del Resumen: [«Muninn — Reparto de la nómina»](https://claude.ai/artifact/CvoYgDRm3J6bav39xr567R), aprobado el 22 de diciembre
   - [x] Core, MCP y migración `20261222170000_reparto_nomina` (hay que aplicarla antes de publicar)
   - [x] Web y guías
+  - [x] El Resumen, entero en una pantalla: [«Muninn — Resumen en una pantalla»](https://claude.ai/artifact/FzrKypjre3he4rEc8g18o5)
   - [x] Suscripciones trimestrales
 - [ ] (v2) Importar CSV de Imagin / conexión bancaria. Fuera de la sesión del 21–22 de octubre por alcance; el modelo ya lo admite
   (movimientos en céntimos con concepto y fecha: `parseAmount`/`centsFromEuros` en el borde)
@@ -328,6 +329,7 @@ que se cierra añade aquí sus comprobaciones; así se revisa todo de una vez. M
   - [x] Barra de abajo configurable (1–4 pestañas, en tu cuenta) con tu avatar en lugar del botón del Asistente, hoja «Tu cuenta»
     en lugar de «Más» y de la pantalla de Ajustes en el móvil, y menú de usuario (⌘⇧U) y «Plegar barra» en el ordenador
     ([ADR-0072](adr/0072-dock-configurable-hoja-de-cuenta-y-menu-de-usuario.md); 30 de octubre)
+  - [x] Menús «⋯», listas para elegir y selector de mes como hoja inferior en el teléfono ([ADR-0093](adr/0093-menus-y-selectores-como-hoja-en-el-telefono.md))
   - [ ] Fase 4: Finanzas, Notas y el Asistente como hoja; repasar todas las pantallas a 390, 820 y 1280 px
   - [ ] Estilo nuevo, paso 2 ([ADR-0087](adr/0087-estilo-nuevo-capsula-radios-y-margenes.md)): rehacer cada pantalla con la cifra
     protagonista, las listas de filas altas y las tarjetas sin borde. El paso 1 (tokens, componentes y la barra en cápsula) está
@@ -489,7 +491,9 @@ Inglés por defecto y español con prefijo `/es`, i18next y rutas en inglés (AD
 - Posición de las notificaciones configurable en Ajustes › Apariencia (arriba o abajo; en móvil, abajo queda
   encima del dock). Hoy van arriba en el centro por ADR-0019: el cambio necesita un ADR que lo actualice
 - Centro de notificaciones persistente (campana con historial: agentes, GitHub, cobros) además de las píldoras efímeras
-- Widgets personalizables por pestaña (qué se ve y en qué orden), ocupando todo el espacio disponible
+- Widgets personalizables por pestaña (qué se ve y en qué orden), ocupando todo el espacio disponible.
+  Primer paso, sin configurar nada: Inicio según los módulos activos ([ADR-0092](adr/0092-inicio-por-bloques-segun-los-modulos.md),
+  hecho; [lienzo «Muninn — Inicio por módulos»](https://claude.ai/artifact/VuTPSckGKA2Q2B7BC8zw1Z))
 - Logo definitivo (lo diseña Alex; el actual es provisional). Al cambiarlo, regenerar el favicon y los iconos de la web
   (`pnpm --filter @muninn/web icons` y la imagen social), los de escritorio (`pnpm --filter @muninn/desktop icons`) y el del
   conector MCP (`packages/mcp/src/icon.ts`)

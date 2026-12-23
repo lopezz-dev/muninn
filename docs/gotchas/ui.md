@@ -113,6 +113,21 @@
   números de 4 cifras («1284,30» en vez de «1.284,30»).
 - **Ref:** [ADR-0018](../adr/0018-dinero-en-centimos.md)
 
+### Un formulario en `DialogContent` sale centrado también en el teléfono
+
+- **Síntoma:** en el móvil, un formulario se abre como ventana centrada y no como hoja desde abajo.
+- **Causa:** `DialogContent` no mira el ancho de la pantalla. Hay que elegir entre `DialogContent` y `SheetContent side="bottom"`.
+- **Solución:** usa `FormSheet` (`apps/web/src/components/FormSheet.tsx`): diálogo desde 768 px y hoja inferior por debajo.
+  Solo el buscador (⌘K) usa `DialogContent` en el teléfono, a propósito.
+
+### Un menú o un popover en el teléfono es una hoja: su posición la pone `theme.css`
+
+- **Síntoma:** en el móvil, un menú ignora `align`, `side`, `w-80` o `max-h-72`; o tras actualizar Radix vuelve a flotar junto al botón.
+- **Causa:** por debajo de 768 px `MenuContent` y `PopoverContent` son hojas inferiores ([ADR-0093](../adr/0093-menus-y-selectores-como-hoja-en-el-telefono.md)).
+  Radix escribe la posición en línea en `[data-radix-popper-content-wrapper]`, y una regla con `!important` la anula.
+- **Solución:** lo que pases en `className` vale desde 768 px; para el teléfono, `max-md:`. Si de verdad tiene que ir junto a su
+  disparador, `anchored` en `PopoverContent`. No uses `Popover.Content` de Radix directamente.
+
 ### Notificaciones: solo con `notify`, y `<Toaster />` una sola vez
 
 - Importa `notify` / `Toaster` de `@muninn/ui`, nunca `sonner`. `<Toaster />` va una vez en la raíz (`apps/web/src/main.tsx`):

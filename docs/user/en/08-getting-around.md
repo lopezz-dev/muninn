@@ -59,6 +59,9 @@ top down or press the **X**: you stay on the screen you were on. If you open a l
 All the sheets that slide up from the bottom (a new transaction, filters, changing a date…) close the same way: drag the
 little bar at the top down, tap outside or press the **X**. If you let go before pulling it down far enough, it goes back to its place.
 
+On your phone, the **⋯** menus and the lists to choose from (a category, the priority, the month…) slide up from the bottom too. They have no
+**X**: pick an option, tap outside or drag the handle. Dates are picked with your phone's own calendar.
+
 ### Choose the bottom tabs
 
 In **Settings › Bottom bar** (in your account sheet) you choose which tabs you want and in what order:
@@ -82,16 +85,29 @@ as usual.
 
 ## Home
 
-The first screen sums up your day: at the top, the date and a line with what matters ("Nothing due today · 4 in progress"),
-and a strip with four numbers: **Due today**, **In progress**, **Overdue** and **Done · 7 days**. Below that, your overdue tasks,
-today's and the ones you've completed today (if there are none, you'll see "All clear" and what your next task is); what
-you have **in progress**; what's due in the **coming days** and you haven't started yet (what's already in progress isn't repeated);
-each **project** with its progress ("3 of 8") and a chart of the **last 7 days**. With Finance turned on, you also see
-the **Upcoming charges** for your subscriptions. Tick a
-task's checkbox to complete it; tick it again to reopen it. If something doesn't apply, you'll see a message in its place (for example,
-"Nothing is due today or overdue."), not a gap.
+The first screen sums up your day with **what you use**: each module that's on adds its blocks, and anything you've turned off
+doesn't show up. It's designed to be seen in full at a glance, without scrolling, on your phone and on your computer. On a smaller
+screen, or with larger text, you'll need to scroll a little.
 
-If you don't have any projects or tasks yet, Home tells you so and offers to create the first one.
+| Module | What you'll see on Home |
+|---|---|
+| **Tasks and projects** | Your overdue tasks, today's and the ones you've completed today; what's **in progress**; what's **coming up**; each **project** with its progress and a chart of the **last 7 days** |
+| **Finance** | Your **upcoming charges**, how much of your salary you keep **this month** and your **latest transactions** |
+| **Notes** | Your pinned notes and the last ones you've touched |
+| **News** | The most recent headlines |
+
+- At the top, under the greeting, there's a line with what matters, and the **+** button creates something in the first module you
+  have on: a task, a transaction or a note.
+- **If you only use one module**, it takes up the whole screen. With Finance, for example, you also see how each group in your plan
+  is going.
+- **If you use several**, tasks come first and the rest is summarised. On your phone only the main things stay; projects, what's coming
+  up or your latest transactions are in their own section.
+- Each block shows the most urgent items. If there are more, it says so ("See all 7") and takes you to its section.
+- Tick a task's checkbox to complete it; tick it again to reopen it. **Log** saves a charge. To skip it, press its name and do it
+  from **Subscriptions**.
+
+If you don't have any projects, tasks or accounts yet, Home tells you so and offers to create the first one. And if none of these
+modules is on, it takes you to choose them. For now you can't reorder the blocks or hide them one by one.
 
 ## Documentation
 

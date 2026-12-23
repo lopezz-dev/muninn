@@ -126,6 +126,16 @@ export const finance: Messages<typeof en> = {
     monthCol: 'Mes',
   },
   plan: {
+    pendingTitle: 'Pendiente',
+    moreCharges_one: 'y {{count}} cobro más',
+    moreCharges_other: 'y {{count}} cobros más',
+    seeAllGroups: 'Ver los {{count}}',
+    seeAllCategories: 'Ver las {{count}}',
+    historyShort: 'Mes a mes',
+    moneyIn: 'Entró',
+    moneyOut: 'Salió',
+    seeTransactions: 'Ver todos los movimientos',
+    inviteShort: 'Pon un tope a cada parte y verás cuánto te queda.',
     title: 'Tu plan',
     change: 'Cambiar',
     create: 'Crear mi plan',
@@ -200,8 +210,6 @@ export const finance: Messages<typeof en> = {
     left_other: 'Quedan {{count}} más por revisar',
     pending_one: '{{count}} ingreso por revisar',
     pending_other: '{{count}} ingresos por revisar',
-    pendingHint_one: '{{what}}. ¿Te devuelve un gasto?',
-    pendingHint_other: '{{what}} en total. ¿Te devuelven algún gasto?',
     review: 'Revisar',
   },
   movements: {
@@ -261,6 +269,7 @@ export const finance: Messages<typeof en> = {
     },
   },
   subs: {
+    log: 'Apuntar: {{name}}',
     title: 'Suscripciones',
     perMonth: '{{amount}}/mes',
     perMonthYear: '{{month}} al mes · {{year}} al año',

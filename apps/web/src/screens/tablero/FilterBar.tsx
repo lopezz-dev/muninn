@@ -111,7 +111,7 @@ function FilterMenu({ g }: { g: ReturnType<typeof groups>[number] }) {
           <icons.chevronDown size={12} className="text-fg-subtle" />
         </button>
       </MenuTrigger>
-      <MenuContent align="start" className="max-h-72 min-w-44 overflow-y-auto">
+      <MenuContent title={g.label} align="start" className="max-h-72 min-w-44 overflow-y-auto">
         {g.options.length === 0 ? (
           <p className="px-2.5 py-2 text-xs text-fg-subtle">{g.empty}</p>
         ) : (

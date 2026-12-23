@@ -48,13 +48,15 @@ When you save, a notification with **Undo** shows up, in case you made a mistake
 
 ## View and search
 
-- **Overview**: how much of your salary you keep and where the rest goes. Change month with the arrows, or press the month's name to
-  jump to any month and year. It's explained in [Your plan](#your-plan). You'll also see:
-  - **What you keep, month by month**: the last six months (on large screens).
+- **Overview**: how much of your salary you keep and where the rest goes, on a single screen. To change month, press its name
+  and pick any month and year; on a computer you also have the arrows. It's explained in [Your plan](#your-plan). You'll also see:
+  - **To do**: what's waiting for you, the upcoming charges (with **Log**) and the income to review. If there's nothing, it isn't shown.
+  - **Month by month**: how much you kept in each of the last six months (on large screens).
   - **Movement in your accounts**: everything that came in and went out that month, including what you were paid back. **To your
     savings** and **Invested** show how much your savings and investment accounts grew that month, whichever account the money came
     into; if you pay for something straight from a savings jar, it subtracts. Investment counts what you **put in**, not what your
     portfolio gains or loses (you see that in Investments). **Day to day** is how much the rest of your accounts grew (or shrank).
+    On your phone it's one line with what came in, what went out and the day to day: tap it to see everything.
 - **Transactions**: the month's transactions, grouped by day with each day's total. Change month just like in the Overview and filter by text,
   type, category or account. On your phone, type, category and account are behind the filter button (the funnel), next to the
   search. If you filter by an account, transfers show up with a sign: what goes out (−) and what comes in (+).
@@ -76,7 +78,8 @@ They're a starting point, not advice: raise or lower each limit with **−** and
 categories that count in it. When you save, you can **Undo**.
 
 In the Overview, each group shows how much you've spent, its limit (the mark on the bar) and whether you have room left or have gone over.
-Tap it to see its categories. What you spend in a category without a group shows up separately, under **No group**. Without a plan you'll
+The groups you've gone over come first, and if they don't all fit, **See all 7** (or however many you have) opens them. Tap a group to see
+its categories, and a category to go to its transactions. What you spend in a category without a group shows up separately, under **No group**. Without a plan you'll
 still see how much of your salary goes to each category.
 
 **Which salary is used.** The sum of that month's income whose category is your salary. If you get paid at the end of the month, the salary
@@ -120,11 +123,12 @@ when you log a transaction and in the filters. A notification with **Undo** show
 In the **Subscriptions** tab you add what you pay every week, month, quarter or year (Spotify, car insurance, a domain): name, amount,
 account, category, next charge and how many days before you want the reminder (3 by default). You'll see how much they add up to per month and per year.
 
-When a charge is coming up, it shows up in **Upcoming charges**, on Home and in Finance, and if you turned on notifications you'll get one on your phone
+When a charge is coming up, it shows up on Home, in the Overview and in the **Subscriptions** tab, and if you turned on notifications you'll get one on your phone
 ([Notifications](13-notifications.md)):
 
 - **Log** saves it as an expense (with a repeat icon in the list) and moves the subscription on to the next period.
-- **Skip** moves on to the next period without logging anything (you weren't charged that month).
+- **Skip** moves on to the next period without logging anything (you weren't charged that month). It's in the
+  **Subscriptions** tab; Home and the Overview only have **Log**.
 
 Both have **Undo**. **Muninn never logs a charge on its own**: it isn't connected to your bank and doesn't know whether you were actually charged,
 whether the price changed or whether you cancelled. If you don't open the app, the charge stays "overdue" until you log it or skip it.

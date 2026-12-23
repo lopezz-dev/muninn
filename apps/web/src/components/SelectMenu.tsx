@@ -44,8 +44,6 @@ export function SelectMenu<T extends string>({
   className,
 }: SelectMenuProps<T>) {
   const current = options.find((o) => o.value === value)
-  // Con pistas, cada fila ocupa todo el ancho para alinearlas a la derecha.
-  const withHints = options.some((o) => o.hint)
   return (
     <Menu>
       <MenuTrigger asChild disabled={disabled}>
@@ -68,7 +66,7 @@ export function SelectMenu<T extends string>({
           <icons.chevronDown size={12} className="shrink-0 text-fg-subtle" />
         </button>
       </MenuTrigger>
-      <MenuContent align="start" className="max-h-72 overflow-y-auto">
+      <MenuContent title={label} align="start" className="max-h-72 overflow-y-auto">
         {options.map((o) => (
           <MenuItem
             key={o.value}
@@ -76,7 +74,12 @@ export function SelectMenu<T extends string>({
             disabled={o.disabled}
             className={o.tone}
           >
-            <span className={cn('flex items-center gap-2', withHints && 'w-full')}>
+            <span
+              className={cn(
+                'flex w-full items-center gap-2',
+                o.value === value && 'max-md:font-medium',
+              )}
+            >
               {o.dot ? <ColorDot color={o.dot} /> : null}
               {o.icon}
               {o.label}

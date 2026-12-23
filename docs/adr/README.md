@@ -147,6 +147,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0063](0063-codigos-con-casillas-sobre-un-solo-campo.md) — Códigos de una sola vez con casillas sobre un solo campo, y el segundo factor en su diálogo
 - [ADR-0068](0068-vista-calendario-del-tablero.md) — Vista Calendario del tablero: arrastrar cambia solo la fecha, bandeja «Sin fecha» y móvil sin arrastre *(sin red, en ADR-0034)*
 - [ADR-0073](0073-menu-de-enlace-externo-en-tactil.md) — En táctil, un enlace que sale de Muninn abre antes un menú «Abrir enlace · Copiar enlace»
+- [ADR-0093](0093-menus-y-selectores-como-hoja-en-el-telefono.md) — En el teléfono, los menús y los selectores se abren como hoja inferior
 - [ADR-0078](0078-editor-de-notas-en-sitio-con-tiptap.md) — Notas editadas en sitio con TipTap, guardando Markdown; en el teléfono, para leer y comentar
 - [ADR-0087](0087-estilo-nuevo-capsula-radios-y-margenes.md) — Estilo nuevo: barra de abajo en cápsula, radios más grandes por papel, superficies sin borde y cifra protagonista
 - [ADR-0091](0091-reparto-de-la-nomina-y-devoluciones.md) — Reparto de la nómina en grupos con objetivo, y devoluciones enlazadas a su gasto
@@ -185,6 +186,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0054](0054-shell-responsive-en-tres-tamanos.md) — Shell en tres tamaños: barra de pestañas en el teléfono, raíl en tablet y barra lateral en el ordenador *(reemplazado en parte por ADR-0072)*
 - [ADR-0072](0072-dock-configurable-hoja-de-cuenta-y-menu-de-usuario.md) — Dock configurable con tu avatar y hoja «Tu cuenta» en el teléfono; menú de usuario en el ordenador *(aspecto de la barra del teléfono: ADR-0087)*
 - [ADR-0090](0090-asistente-como-hoja-en-el-telefono.md) — En el teléfono, el Asistente se abre como hoja sobre la pantalla en la que estás
+- [ADR-0092](0092-inicio-por-bloques-segun-los-modulos.md) — Inicio se compone de bloques, y cada módulo activo aporta los suyos; un panel cabe en una pantalla
 - [ADR-0055](0055-imagen-de-proyecto-en-storage.md) — Imagen de proyecto en Supabase Storage, reducida en el navegador y sin borrar la anterior *(reemplazado en parte por ADR-0056)*
 - [ADR-0056](0056-logo-y-portada-de-proyecto-con-color-del-logo.md) — Logo y portada de proyecto por separado, con el color del logo como color del proyecto
 - [ADR-0061](0061-seguridad-de-la-cuenta.md) — Seguridad de la cuenta (sesiones, segundo factor y permisos OAuth) en Ajustes › Cuenta, a través del core *(avisos al cerrar sesiones: ADR-0074; códigos de recuperación: ADR-0075)*
@@ -201,6 +203,7 @@ Estados: `Propuesto` · `Aceptado` · `Reemplazado por ADR-NNNN` · `Descartado`
 - [ADR-0069](0069-noticias-equilibradas-por-fuente.md) — Noticias equilibradas por fuente: rachas plegadas en «Todas» y resumen repartido
 - [ADR-0070](0070-staletime-global-de-30-segundos.md) — Lo leído vale 30 s (`staleTime` global): el tiempo real invalida y volver a la pestaña refresca lo caducado
 - [ADR-0073](0073-menu-de-enlace-externo-en-tactil.md) — En táctil, un enlace que sale de Muninn abre antes un menú «Abrir enlace · Copiar enlace»
+- [ADR-0093](0093-menus-y-selectores-como-hoja-en-el-telefono.md) — En el teléfono, los menús y los selectores se abren como hoja inferior
 - [ADR-0074](0074-avisos-push-atados-a-la-sesion.md) — Cada suscripción push va atada a su sesión de Auth y se borra en cascada al cerrarla
 - [ADR-0075](0075-codigos-de-recuperacion-del-segundo-factor.md) — Códigos de recuperación del segundo factor con la API experimental de Supabase
 - [ADR-0076](0076-guias-publicas-prerenderizadas-y-url-unica.md) — Guías públicas y prerenderizadas en el build, y la URL pública en un solo sitio (`SITE_URL`)

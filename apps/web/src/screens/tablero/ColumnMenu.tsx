@@ -92,7 +92,7 @@ export function ColumnMenu({ column, columns, taskCount, onEdit, size = 'md' }: 
             <MenuSubTrigger danger icon={<icons.trash />}>
               {t('columnMenu.deleteAndMove', { count: taskCount })}
             </MenuSubTrigger>
-            <MenuSubContent>
+            <MenuSubContent title={t('columnMenu.deleteAndMove', { count: taskCount })}>
               {others.map((c) => (
                 <MenuItem key={c.id} onSelect={() => deleteColumn(m, qc, column, c)}>
                   {c.name}

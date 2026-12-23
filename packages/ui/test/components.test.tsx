@@ -19,6 +19,9 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   ProgressBar,
   SegmentedControl,
   SheetContent,
@@ -217,6 +220,54 @@ describe('overlays', () => {
       )
       expect(document.querySelector('[data-sheet-handle]')).toBeNull()
     })
+  })
+
+  it('Menu y Popover llevan el asa de la hoja del teléfono, que cierra solo la capa de arriba', async () => {
+    render(
+      <Dialog defaultOpen>
+        <SheetContent title="Formulario" side="bottom">
+          <Menu>
+            <MenuTrigger>Prioridad: Alta</MenuTrigger>
+            <MenuContent title="Prioridad">
+              <MenuItem>Alta</MenuItem>
+            </MenuContent>
+          </Menu>
+        </SheetContent>
+      </Dialog>,
+    )
+    screen.getByRole('button', { name: 'Prioridad: Alta' }).focus()
+    await userEvent.keyboard('{Enter}')
+    const menu = screen.getByRole('menu')
+    expect(menu).toHaveAttribute('data-floating-sheet')
+    expect(menu).toHaveTextContent('Prioridad')
+    const handle = menu.querySelector('[data-sheet-handle]') as HTMLElement
+    fireEvent.pointerDown(handle, { clientY: 100 })
+    fireEvent.pointerMove(handle, { clientY: 260 })
+    expect(menu.style.translate).toBe('0 160px')
+    fireEvent.pointerUp(handle, { clientY: 260 })
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('un Popover anclado no se convierte en hoja', () => {
+    render(
+      <>
+        <Popover open>
+          <PopoverTrigger>Abrir</PopoverTrigger>
+          <PopoverContent aria-label="Normal">a</PopoverContent>
+        </Popover>
+        <Popover open>
+          <PopoverTrigger>Abrir</PopoverTrigger>
+          <PopoverContent anchored aria-label="Anclado">
+            b
+          </PopoverContent>
+        </Popover>
+      </>,
+    )
+    expect(screen.getByLabelText('Normal')).toHaveAttribute('data-floating-sheet')
+    const anchored = screen.getByLabelText('Anclado')
+    expect(anchored).not.toHaveAttribute('data-floating-sheet')
+    expect(anchored.querySelector('[data-sheet-handle]')).toBeNull()
   })
 
   it('Menu se abre con teclado y ejecuta la acción', async () => {

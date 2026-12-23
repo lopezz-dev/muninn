@@ -38,11 +38,10 @@ function addOne(iso: string) {
 }
 
 /**
- * Cobros que hay que avisar (dentro de sus días de aviso, o vencidos), con «Apuntar» y «Saltar». Lo usan Inicio y
- * Finanzas › Resumen. No pinta nada si no hay ninguno.
+ * Cobros que hay que avisar (dentro de sus días de aviso, o vencidos), con «Apuntar» y «Saltar». Lo usa
+ * Suscripciones. No pinta nada si no hay ninguno.
  */
 export function UpcomingCharges({ today, className }: { today: string; className?: string }) {
-  // También lo pinta Inicio: así carga `finance` antes de que «Apuntar» o «Saltar» avisen.
   const { t } = useTranslation('finance')
   const m = useMuninn()
   const qc = useQueryClient()

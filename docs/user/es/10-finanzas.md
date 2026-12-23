@@ -48,13 +48,15 @@ Al guardar sale un aviso con **Deshacer**, por si te equivocas.
 
 ## Ver y buscar
 
-- **Resumen**: qué parte de tu nómina te quedas y en qué se va el resto. Cambia de mes con las flechas, o pulsa el nombre del mes para
-  saltar a cualquier mes y año. Lo tienes explicado en [Tu plan](#tu-plan). Además verás:
-  - **Lo que te quedas, mes a mes**: los últimos seis meses (en pantallas grandes).
+- **Resumen**: qué parte de tu nómina te quedas y en qué se va el resto, en una sola pantalla. Para cambiar de mes, pulsa su
+  nombre y elige cualquier mes y año; en el ordenador también tienes las flechas. Lo tienes explicado en [Tu plan](#tu-plan). Además verás:
+  - **Pendiente**: lo que espera algo de ti, los próximos cobros (con **Apuntar**) y los ingresos por revisar. Si no hay nada, no sale.
+  - **Mes a mes**: qué parte te quedaste en los últimos seis meses (en pantallas grandes).
   - **Movimiento de tus cuentas**: todo lo que entró y salió ese mes, también lo que te devolvieron. **A tus huchas** e **Invertido**
     dicen cuánto crecieron ese mes tus cuentas de ahorro y de inversión, entre el dinero por donde entre; si pagas algo desde la
     hucha, resta. En inversión cuenta lo que **aportas**, no lo que sube o baja la cartera (eso lo ves en Inversiones). **Día a día**
-    es lo que creció (o bajó) el resto de tus cuentas.
+    es lo que creció (o bajó) el resto de tus cuentas. En el móvil es una línea con lo que entró, lo que salió y el día a día: tócala
+    para verlo todo.
 - **Movimientos**: los del mes, agrupados por día y con el total de cada día. Cambia de mes igual que en el Resumen y filtra por texto,
   tipo, categoría o cuenta. En el móvil, el tipo, la categoría y la cuenta están tras el botón de filtro (el embudo), junto a la
   búsqueda. Si filtras una cuenta, los traspasos salen con signo: lo que sale (−) y lo que entra (+).
@@ -75,8 +77,9 @@ Pulsa **Crear mi plan** en el Resumen y empieza por una plantilla:
 Son un punto de partida, no un consejo: sube o baja cada tope con **−** y **+**, y toca un grupo para cambiarle el nombre, el color o
 las categorías que cuentan en él. Al guardar puedes **Deshacer**.
 
-En el Resumen, cada grupo enseña cuánto llevas, su tope (la marca de la barra) y si te queda margen o te has pasado. Tócalo para ver sus
-categorías. Lo que gastes en una categoría sin grupo sale aparte, en **Sin grupo**. Sin plan también verás qué parte de la nómina se va en
+En el Resumen, cada grupo enseña cuánto llevas, su tope (la marca de la barra) y si te queda margen o te has pasado. Los grupos en los
+que te pasas salen primero, y si no caben todos, **Ver los 7** (o los que tengas) los abre. Toca un grupo para ver sus categorías, y una
+categoría para ir a sus movimientos. Lo que gastes en una categoría sin grupo sale aparte, en **Sin grupo**. Sin plan también verás qué parte de la nómina se va en
 cada categoría.
 
 **Qué nómina se usa.** La suma de los ingresos de ese mes cuya categoría sea tu nómina. Si cobras a final de mes, la nómina cuenta para el
@@ -119,11 +122,12 @@ al apuntar un movimiento y en los filtros. Sale un aviso con **Deshacer**.
 En la pestaña **Suscripciones** apuntas lo que pagas cada semana, mes, trimestre o año (Spotify, el seguro del coche, un dominio): nombre, importe,
 cuenta, categoría, próximo cobro y cuántos días antes quieres el aviso (3 por defecto). Verás cuánto suman al mes y al año.
 
-Cuando se acerca un cobro, sale en **Próximos cobros**, en Inicio y en Finanzas, y si activaste los avisos te llega uno al móvil
+Cuando se acerca un cobro, sale en Inicio, en el Resumen y en la pestaña **Suscripciones**, y si activaste los avisos te llega uno al móvil
 ([Notificaciones](13-notificaciones.md)):
 
 - **Apuntar** lo guarda como gasto (con un icono de repetición en la lista) y pasa la suscripción al siguiente periodo.
-- **Saltar** pasa al siguiente periodo sin apuntar nada (ese mes no te cobraron).
+- **Saltar** pasa al siguiente periodo sin apuntar nada (ese mes no te cobraron). Está en la pestaña **Suscripciones**; en Inicio y en
+  el Resumen solo sale **Apuntar**.
 
 Los dos tienen **Deshacer**. **Muninn nunca apunta un cobro solo**: no está conectado a tu banco y no sabe si al final te lo cobraron,
 si cambió el precio o si cancelaste. Si no abres la app, el cobro se queda como «vencido» hasta que lo apuntes o lo saltes.
